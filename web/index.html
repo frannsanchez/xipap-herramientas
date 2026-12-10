@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XIPAP · Herramientas internas</title>
+<meta name="claude:search" content="Portal interno de herramientas por sector de una empresa de tecnología hospitalaria, con el logo de la empresa en azul, verde y gris. El inicio muestra el logo y un código QR para conectar el celular; un menú lateral lleva a los sectores. El sector Stock tiene la herramienta de armado de pedidos: se pegan las tablas de reserva del mail, se completan número de serie, lote y número de reserva desde el celular, se agregan observaciones, se eligen las reservas que van a la planilla A4 y se eliminan las terminadas con confirmación. Servicio técnico genera el Informe de Control Técnico desde el PDF del fabricante y Servicio arma el listado mensual de llamados preventivos desde dos Excel. Funciona en la PC del trabajo y en el teléfono como extensión, dentro de la red local.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: portal interno de una empresa de tecnología hospitalaria: limpio, confiable, rápido de usar con una mano
+   IDEA: las órbitas del logo XIPAP; cada sector es un punto que gira alrededor de la empresa
+   PICTURE: el logo grande en el inicio, rodeado de órbitas finas que siguen las del logo, con un punto azul y uno verde
+   COLOUR and TYPE: blanco; azul XIPAP #0043F0 para acciones, verde #24C700 para lo sincronizado y completo, gris #7F7F7F; Albert Sans
+   LAYOUT: barra superior fija con logo chico y migas; inicio con logo y sectores; herramienta en dos columnas en PC, una en el celular */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1020);--ink:light-dark(#17202e,#eef2f9);--mute:light-dark(#5b6574,#9ba6b9);--line:light-dark(#e1e6ee,#26304a);--soft:light-dark(#f3f6fb,#121a30);--blue:light-dark(#0043f0,#5b86ff);--blueInk:light-dark(#fff,#0b1020);--green:light-dark(#1a8700,#45dc30);--gfill:#24c700;--gray:#7f7f7f;--danger:light-dark(#c62828,#ff7070);--dangerInk:light-dark(#fff,#0b1020)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Albert Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1320px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0;font-weight:600}
+a{color:var(--blue)}button,input,select,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--ink)}.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--blueInk)}.btn.danger{background:var(--danger);border-color:var(--danger);color:var(--dangerInk)}.btn.sm{padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 12px}.none{color:var(--mute);font-size:15px;margin:8px 0}
+.lg-d{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-l{display:none}:root:not([data-theme=light]) .lg-d{display:block}}
+:root[data-theme=dark] .lg-l{display:none}:root[data-theme=dark] .lg-d{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-v="inicio">
+
+<style>
+.tb{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:8px max(4vw,16px);min-height:60px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tb-logo{flex:none;display:block}.tb-logo img{height:32px;width:auto}
+body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
+#miga{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:15px;color:var(--mute)}
+#miga a{color:var(--mute);text-decoration:none;padding:10px 0}#miga a:hover{color:var(--blue)}#miga span{color:var(--ink);font-weight:600}#miga i{font-style:normal;color:var(--line);flex:none}
+.sync{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mute);white-space:nowrap;margin-left:auto}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--gray);flex:none}
+.sync[data-s=ok] i{background:var(--gfill);box-shadow:0 0 0 3px color-mix(in srgb,var(--gfill) 25%,transparent)}.sync[data-s=off] i{background:var(--danger)}
+.mbtn{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.mbtn:hover{border-color:var(--blue);color:var(--blue)}.mbtn svg{width:22px;height:22px}
+.dr-bg{position:fixed;inset:0;z-index:15;background:rgba(8,12,24,.45)}
+.dr{position:fixed;top:0;left:0;bottom:0;z-index:16;width:min(330px,86vw);display:flex;flex-direction:column;gap:4px;padding:14px 12px;overflow-y:auto;background:var(--bg);border-right:1px solid var(--line);box-shadow:12px 0 40px rgba(0,0,0,.2);animation:drIn .22s ease-out}
+.dr[hidden],.dr-bg[hidden]{display:none}
+@keyframes drIn{from{transform:translateX(-100%)}}
+.dr-h{display:flex;align-items:center;justify-content:space-between;padding:0 4px 12px;margin-bottom:6px;border-bottom:1px solid var(--line)}.dr-h img{height:38px;width:auto}
+.dr a{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:6px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600}
+.dr a:hover{background:var(--soft)}.dr a[aria-current=page]{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue)}
+.dr .sl-s{margin-top:10px;font-size:14px;color:var(--mute)}.dr .sub{padding-left:26px;font-weight:500}
+.dr a em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--green);white-space:nowrap}
+.dr-f{margin-top:auto;padding:14px 4px 4px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.dr-v{margin:0;font-size:13px;color:var(--mute)}
+@media(max-width:560px){.mbtn span{display:none}.mbtn{padding:0 10px}.sync span{display:none}#miga{font-size:14px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}#miga>*{display:none}#miga>:last-child{display:inline;overflow:hidden;text-overflow:ellipsis}.tb-logo img{height:26px}}
+</style>
+<header class="tb">
+  <button class="mbtn" id="bMenu" type="button" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Menú</span></button>
+  <a class="tb-logo" href="#inicio" aria-label="Inicio"><img class="lg-l" src="logo.png" alt="XIPAP"><img class="lg-d" src="logo-oscuro.png" alt="XIPAP"></a>
+  <nav id="miga" aria-label="Ubicación"></nav>
+  <span id="sync" class="sync" data-s="wait"><i></i><span>Conectando…</span></span>
+</header>
+<div id="mbg" class="dr-bg" hidden></div>
+<nav id="menu" class="dr" aria-label="Menú" hidden></nav>
+
+<style>
+.home{position:relative;overflow:hidden;min-height:calc(100svh - 61px);display:grid;place-items:center;padding:clamp(24px,5vw,56px) 16px;background:var(--soft)}
+.orb{position:absolute;inset:0;pointer-events:none}.orb svg{width:100%;height:100%}
+.home-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(22px,4vw,40px);width:100%;max-width:520px;text-align:center}
+.hero-lg{width:clamp(240px,42vw,460px);height:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cel{width:100%;padding:22px;border-radius:18px;background:var(--bg);border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(10,30,80,.35)}
+.cel h2{font-size:20px}.cel p{margin:8px 0;color:var(--mute)}
+.qr{background:#fff;padding:10px;border-radius:12px;display:inline-block;margin:6px 0}.qr img,.qr canvas{display:block}
+.url{font-size:21px;font-weight:600;color:var(--ink)!important;overflow-wrap:anywhere}
+.pt{font-size:clamp(30px,3.6vw,42px);font-weight:600}.lead{color:var(--mute);margin:6px 0 22px;font-size:17px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.tool{display:flex;gap:18px;padding:22px;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);background:var(--bg)}
+.tool:hover{border-color:var(--blue)}
+.tool-ic{flex:none;width:64px;height:64px;border-radius:14px;background:var(--soft);display:grid;place-items:center}
+.tool h2{font-size:24px;color:var(--blue)}.tool p{margin:6px 0;color:var(--mute)}.tool em{font-style:normal;color:var(--green);font-weight:600;font-size:14px}
+</style>
+
+<style>
+.ah{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 20px}
+.aa{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 16px}
+.st1{padding:14px 16px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.st1 b{display:block;font-size:clamp(28px,4vw,40px);line-height:1;font-weight:700;color:var(--blue)}
+.st1 span{display:block;margin-top:6px;font-size:14px;color:var(--mute);line-height:1.3}
+.st1.ok b{color:var(--green)}
+@media(max-width:560px){.res{gap:8px}.st1{padding:10px 12px}.st1 span{font-size:12.5px}}
+@media(max-width:699px){.aa{display:none}.res{margin-top:14px}}
+.add{border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.add summary{cursor:pointer;min-height:52px;display:flex;align-items:center;padding:0 16px;font-weight:600;font-size:17px;list-style:none}
+.add summary::-webkit-details-marker{display:none}.add summary::before{content:"+";color:var(--blue);font-size:24px;width:24px;font-weight:400}
+.add[open] summary::before{content:"–"}
+.paste{padding:0 16px 16px;max-width:760px}
+#paste{width:100%;min-height:84px;border:2px dashed var(--line);border-radius:10px;background:var(--bg);padding:12px;font-size:16px;resize:vertical}
+#paste:focus{border-color:var(--blue);border-style:solid;outline:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#msg{display:block;font-size:14px;font-weight:600;margin-top:10px;min-height:1.3em}#msg.bad{color:var(--danger)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.sec{font-size:22px;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.sec span{font-size:14px;font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:2px 10px;color:var(--mute)}
+.sec+.hint{margin-top:-6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:14px;align-items:start}
+.rc{border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.rl{display:block;padding:16px 16px 10px;text-decoration:none;color:var(--ink)}
+.tg{display:flex;gap:10px;align-items:center;min-height:46px;padding:0 16px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--mute);cursor:pointer}
+.tg input{width:20px;height:20px;accent-color:var(--blue)}.tg:has(input:checked){color:var(--blue)}
+.sl2 li.nr{border-top:1.5px dashed var(--line)}
+.rc:hover{border-color:var(--blue);box-shadow:0 10px 28px -18px color-mix(in srgb,var(--blue) 70%,transparent)}
+.rc.ok{border-color:color-mix(in srgb,var(--gfill) 55%,var(--line))}
+.rh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rh b{display:block;font-size:18px;line-height:1.25}.rh small{display:block;color:var(--mute);font-size:14px}
+.pg{flex:none;font-size:14px;font-weight:700;padding:4px 12px;border-radius:20px;background:var(--soft);color:var(--blue);white-space:nowrap}
+.rc.ok .pg{background:color-mix(in srgb,var(--gfill) 18%,transparent);color:var(--green)}
+.bar{height:6px;border-radius:3px;background:var(--soft);margin:12px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:3px}.rc.ok .bar i{background:var(--gfill)}
+.sl2{list-style:none;margin:0;padding:0}
+.sl2 li{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
+.sl2 li::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--line);align-self:center;box-sizing:border-box}
+.sl2 li.y::before{border-color:var(--gfill);background:var(--gfill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-4.8' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.sl2 li.n{font-weight:600}.sl2 li.y .nm{color:var(--mute)}
+.sl2 .nm{flex:1}.sl2 .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.sl2 .vl{flex:none;max-width:48%;text-align:right;font:600 14px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.sl2 li.n .vl{font:600 13px "Albert Sans",system-ui,sans-serif;color:var(--danger)}
+.ob{margin:10px 0 0;font-size:14px;font-style:italic;padding-top:8px;border-top:1px solid var(--line)}
+</style>
+
+<style>
+.dw{max-width:780px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none;font-size:16px}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:6px 0 18px}
+.dh h1{font-size:clamp(26px,5vw,36px)}.dh p{margin:4px 0 0;color:var(--mute)}
+.gs{flex:none;font-size:13px;color:var(--mute);padding-top:8px;white-space:nowrap}.gs.ok{color:var(--green)}.gs.bad{color:var(--danger)}
+.ir{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:var(--bg)}
+.ir-i small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.ir-i b{display:block;font-size:17px;line-height:1.3}
+.ir-i code{font:700 14px ui-monospace,Menlo,Consolas,monospace;color:var(--mute)}
+.sl{width:100%;margin-top:10px;min-height:48px;font-size:18px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}
+.sl:focus{border-color:var(--blue);background:var(--bg);outline:0}
+.sl.full{border-color:color-mix(in srgb,var(--gfill) 70%,var(--line));background:var(--bg)}
+.tls{display:grid;gap:8px;margin-top:8px}
+.tlr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center}
+.tlr span{font-weight:700;font-size:15px}.tlr .sl{margin:0}
+.tlr.rq span{color:var(--blue)}
+.obs{display:flex;flex-direction:column;gap:6px;font-weight:600;margin:18px 0}
+.obs textarea,.datos input,.datos textarea{font-size:16px;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%;font-weight:400}
+.datos{border:1px solid var(--line);border-radius:14px;margin:18px 0}
+.datos summary{cursor:pointer;min-height:52px;display:flex;align-items:center;padding:0 16px;font-weight:600;list-style:none}
+.datos summary::-webkit-details-marker{display:none}.datos summary::after{content:"›";margin-left:auto;font-size:22px;transform:rotate(90deg);color:var(--mute)}
+.dx{padding:0 16px 16px}
+.dx label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600;color:var(--mute);margin-top:10px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}.g2 .w{grid-column:1/-1}
+.ih{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px}.ih h3{font-size:18px}
+.it{display:grid;gap:6px;margin-bottom:8px;align-items:center}
+.it.eq{grid-template-columns:64px minmax(0,1fr) 44px}
+.it.in{grid-template-columns:64px minmax(0,1fr) 72px 44px;grid-template-areas:"q k t x" "d d d d";padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.it .q{grid-area:q}.it .k{grid-area:k}.it .d{grid-area:d}.it .t{grid-area:t}.it .x{grid-area:x}
+.it.eq .q,.it.eq .d,.it.eq .x{grid-area:auto}
+.it input{min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.it input[type=number]{appearance:textfield;-moz-appearance:textfield}.it input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.x{min-height:44px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--mute);border-radius:8px}.x:hover{color:var(--danger)}
+.ir.nro{border-width:1.5px;border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.dtg{border:1px solid var(--line);border-radius:14px;margin:0 0 6px}
+.fin{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.fin p{margin:0;color:var(--mute);font-size:15px}.fin p b{color:var(--ink)}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(8,12,24,.55);display:grid;place-items:center;padding:16px}
+#modal[hidden]{display:none}
+.mb{background:var(--bg);color:var(--ink);border-radius:16px;padding:22px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mb h2{font-size:22px}.mb p{color:var(--mute);margin:10px 0 0}.mb input{width:100%;margin-top:14px;min-height:48px;font-size:18px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.ma{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:20px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px);padding:12px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:30}
+#toast[hidden]{display:none}
+</style>
+<style>
+.tw{max-width:900px}
+.msg{border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px;line-height:1.45;border:1px solid}
+.msg.info{background:color-mix(in srgb,var(--blue) 8%,var(--bg));border-color:color-mix(in srgb,var(--blue) 30%,var(--line))}
+.msg.warn{background:color-mix(in srgb,var(--danger) 8%,var(--bg));border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+.msg.ok{background:color-mix(in srgb,var(--gfill) 12%,var(--bg));border-color:color-mix(in srgb,var(--gfill) 45%,var(--line))}
+.msg code{font-size:13px;overflow-wrap:anywhere}
+.stp{border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;background:var(--bg)}
+.stp h2{font-size:20px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.stp h2 i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--blue);color:var(--blueInk);display:grid;place-items:center;font-size:15px;font-weight:700}
+.stp h2 i.ok{background:var(--gfill);color:#fff}
+.stp h3{font-size:18px;margin-bottom:6px}
+.stp.off{opacity:.5}.stp.okc{border-color:color-mix(in srgb,var(--gfill) 55%,var(--line))}
+.fn{font:700 18px ui-monospace,Menlo,Consolas,monospace;margin:0 0 4px;overflow-wrap:anywhere}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;padding:18px;border:2px dashed var(--line);border-radius:14px;background:var(--soft);cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
+.drop:hover,.drop.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--soft))}
+.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.drop b{font-size:18px}.drop span{color:var(--mute);font-size:14px}
+.fl{display:flex;flex-wrap:wrap;gap:12px 32px}
+.dato small{display:block;font-size:13px;color:var(--mute)}.dato b{font:700 22px ui-monospace,Menlo,Consolas,monospace}
+.g3f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.g3f{grid-template-columns:minmax(0,1fr)}}
+.g3f label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.g3f input,.nota input,.exa input,#llq{min-height:46px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.g3f input:focus,.nota input:focus,.exa input:focus,#llq:focus{border-color:var(--blue);outline:0}
+.nota{display:grid;grid-template-columns:16px minmax(0,1fr) 44px;gap:6px;align-items:center;margin-bottom:6px}
+.nota span{color:var(--mute);font-weight:700}
+.lnk{border:0;background:none;padding:0;color:var(--blue);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left;font-size:inherit;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:16px 0 6px}
+.btn.big{min-height:52px;padding:0 24px;font-size:17px}
+.btn:disabled{opacity:.45;cursor:default}
+.fls{list-style:none;margin:0;padding:0}
+.fls li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fls li span{color:var(--mute);font-size:14px}
+.xls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.xls{grid-template-columns:minmax(0,1fr)}}
+.xl{align-items:flex-start;text-align:left;min-height:0;gap:8px}
+.xl-t b{display:block;font:700 17px ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}.xl-t small{display:block;color:var(--mute);font-size:14px}
+.xl-e{font-size:14px;font-weight:600;color:var(--green)}.xl-e.viejo,.xl-e.falta{color:var(--danger)}
+.xl-m{font-size:14px;font-weight:600}.xl-m.ok{color:var(--green)}.xl-m.bad{color:var(--danger)}
+.rhd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.rhd h2{font-size:26px}.rhd .row{margin:0}
+.st1.bad b{color:var(--danger)}
+.stp.rv{border-left-width:4px}
+.al{list-style:none;margin:6px 0 0;padding:0}
+.al li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:8px 0 8px 22px;border-top:1px solid var(--line);position:relative}
+.al li::before{content:"";position:absolute;left:2px;top:15px;width:9px;height:9px;border-radius:50%;background:var(--blue)}
+.al li.n::before{background:var(--danger)}
+.al li span{flex-basis:100%;color:var(--mute);font-size:14px}.al small{color:var(--mute)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.dt{border:1px solid var(--line);border-radius:14px;margin:12px 0;background:var(--bg)}
+.dt summary{cursor:pointer;min-height:52px;display:flex;align-items:center;padding:0 16px;font-weight:600;list-style:none}
+.dt summary::-webkit-details-marker{display:none}.dt summary::after{content:"›";margin-left:auto;font-size:22px;transform:rotate(90deg);color:var(--mute);transition:transform .15s}
+.dt[open] summary::after{transform:rotate(-90deg)}
+.cnt{list-style:none;margin:0;padding:0}.cnt li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+.cnt li.tot{font-weight:700;border-top:2px solid var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px;min-width:560px}
+.tbl th{text-align:left;font-size:12.5px;color:var(--mute);padding:8px;border-bottom:2px solid var(--ink)}
+.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl a{font-weight:600;white-space:nowrap}.tbl .falta{color:var(--danger);font-size:13px}
+.exg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.exg{grid-template-columns:minmax(0,1fr)}}
+.exb h3{font-size:17px}.exl{list-style:none;margin:8px 0;padding:0}
+.exl li{display:flex;align-items:center;gap:8px;padding:4px 0 4px 10px;border-top:1px solid var(--line);font-size:14px}.exl li span{flex:1;overflow-wrap:anywhere}
+.exa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.rg{margin-bottom:22px}.rg h3{font-size:18px;display:flex;align-items:center;gap:8px}
+.rg h3 span{font-size:13px;font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:1px 9px;color:var(--mute)}
+.rgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
+@media(max-width:760px){.rgs{grid-template-columns:minmax(0,1fr)}}
+#rgq,.aba input,.saf input,.ab-v{min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+#rgq:focus,.aba input:focus,.saf input:focus,.ab-v:focus{border-color:var(--blue);outline:0}
+.abl{max-height:460px;overflow-y:auto;margin:10px 0;border-top:1px solid var(--line)}
+.ab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto 44px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ab-e{font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
+.ab.no .ab-e{color:var(--mute);text-decoration:line-through}
+.ab .chk{flex-direction:row;margin:0;font-size:13px;font-weight:500;color:var(--ink);min-height:44px;white-space:nowrap}
+.ab-v:disabled{background:var(--soft);color:var(--mute)}
+@media(max-width:640px){.ab{grid-template-columns:minmax(0,1fr) auto 44px;grid-template-areas:"e e e" "v c x"}.ab-e{grid-area:e}.ab-v{grid-area:v}.ab .chk{grid-area:c}.ab .x{grid-area:x}}
+.aba{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px}
+@media(max-width:640px){.aba{grid-template-columns:minmax(0,1fr) auto}.aba #ab-e{grid-column:1/-1}}
+.saf{flex-basis:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-top:6px}
+@media(max-width:560px){.saf{grid-template-columns:minmax(0,1fr) auto}.saf input{grid-column:1/-1}}
+.al li.hecho::before{background:var(--gfill)}.al li span.ok{color:var(--green);font-weight:600}
+.al li b.mono{font-weight:600}
+.cnt-a{display:flex;align-items:center;gap:10px}.cnt-a .btn{min-height:40px}
+.msg.cambio{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+</style>
+<main id="app"></main>
+<div id="modal" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[.:]/g,' ').replace(/\s+/g,' ').trim();
+const clone=o=>JSON.parse(JSON.stringify(o));
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const nid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hoy=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`};
+const cantN=c=>Math.max(1,Math.min(20,parseInt(c)||1));
+const ls={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
+
+/* ---------- sectores y herramientas: para sumar uno nuevo, agregalo a esta lista ---------- */
+const SECTORES=[
+  {id:'stock',nombre:'Stock',desc:'Depósito, reservas y preparación de pedidos.',herr:[
+    {id:'armado',nombre:'Armado de pedidos',desc:'Pegá las tablas de reserva del mail, completá serie y lote desde el celular e imprimí la planilla si hace falta.'}]},
+  {id:'servicio-tecnico',nombre:'Servicio técnico',desc:'Informes de control técnico de equipos.',herr:[
+    {id:'informe',nombre:'Informe técnico',desc:'Generá el Informe de Control Técnico a partir del PDF de servicio del fabricante.'}]},
+  {id:'servicio',nombre:'Servicio',desc:'Seguimiento de pacientes con equipos alquilados.',herr:[
+    {id:'llamados',nombre:'Llamados preventivos',desc:'Armá el listado mensual de pacientes a llamar, cruzando alquilados y contactos.'}]}];
+const HERR=['armado','informe','llamados'];
+const secDe=t=>SECTORES.find(s=>s.herr.some(h=>h.id===t));
+
+/* ---------- lectura de la tabla del mail ---------- */
+const LABELS=[
+  ['cliente',/^(CLIENTE|PRESTADOR|FINANCIADOR|OBRA SOCIAL)$/],
+  ['paciente',/^(PACIENTE|NOMBRE( Y APELLIDO)?( DEL PACIENTE)?)$/],
+  ['domicilio',/^(DOMICILIO|DIRECCION)( DE ENTREGA)?$/],
+  ['telefono',/^(TEL|TELEFONO|TELEFONOS|CELULAR)( DE)?( CONTACTO)?$|^CONTACTO$/],
+  ['equipos',/^EQUIPOS?$/],['insumos',/^INSUMOS?$/],
+  ['observaciones',/^(OBSERVACIONES|OBSERVACION|OBS|NOTAS?)$/],
+  ['fecha',/^FECHA( DE)?( ENTREGA| RESERVA)?$/],
+  ['ref',/^(N|NRO|NUMERO|NO|N°)( DE)? (PROCESO|PEDIDO|REFERENCIA|ODV)$|^(PROCESO|REFERENCIA|PEDIDO|ODV|REF)$/]];
+const labelOf=s=>{const n=norm(s);for(const[k,re]of LABELS)if(re.test(n))return k;return null};
+function splitLabel(s,loose){
+  const m=s.match(/^([^:\n]{2,32}):\s*([\s\S]*)$/);
+  if(m&&labelOf(m[1]))return[labelOf(m[1]),m[2]];
+  if(loose){const w=s.split(/\s+/);for(let n=Math.min(4,w.length);n>=1;n--){const p=w.slice(0,n).join(' '),k=labelOf(p);if(k&&p===p.toUpperCase())return[k,w.slice(n).join(' ')]}}
+  return null;
+}
+function fromRows(rows,loose){
+  const recs=[];let o,at,orphan;
+  const nuevo=()=>{if(o&&o._hits>=2)recs.push(o);o={_hits:0};at=null;orphan=[]};nuevo();
+  const add=(k,v)=>{v=String(v||'').trim();if(v)o[k]=o[k]?o[k]+'\n'+v:v};
+  for(const raw of rows){
+    const cells=raw.map(c=>String(c||'').replace(/ /g,' ').replace(/^\s*"|"\s*$/g,'').trim());
+    const lead=cells[0]==='',cs=cells.filter(Boolean);
+    if(!cs.length)continue;
+    if(!lead&&/DATOS NECESARIOS/.test(norm(cs[0]))){
+      if(o._hits)nuevo();
+      let ref=cs.slice(1).join(' ');
+      if(!ref){const m=cs[0].match(/\s+([A-Za-z]{1,4}\s?-?\d{1,6}(?:\/\d{2,4})?)\s*$/);if(m)ref=m[1]}
+      if(ref)o.ref=ref;o._hits++;continue;
+    }
+    let k=null,rest=cs.slice(1);
+    if(!lead){k=labelOf(cs[0]);if(!k&&cs.length===1){const sp=splitLabel(cs[0],loose);if(sp){k=sp[0];rest=[sp[1]]}}}
+    if(k){if((k==='paciente'||k==='cliente')&&o[k])nuevo();o._hits++;at=k;add(k,rest.join('\n'));if(orphan.length){add(k,orphan.join('\n'));orphan=[]}continue}
+    if(at)add(at,cs.join('\n'));else if(o._hits)orphan.push(cs.join('\n'));
+  }
+  nuevo();return recs;
+}
+function cellText(td){
+  const c=td.cloneNode(true),tw=c.ownerDocument.createTreeWalker(c,NodeFilter.SHOW_TEXT);let nd;
+  while((nd=tw.nextNode()))nd.nodeValue=nd.nodeValue.replace(/[\s ]+/g,' ');
+  c.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));
+  c.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6').forEach(p=>p.append('\n'));
+  return c.textContent.split('\n').map(x=>x.trim()).filter(Boolean).join('\n');
+}
+function parseHTML(html){
+  const d=new DOMParser().parseFromString(html,'text/html'),out=[];
+  for(const t of d.querySelectorAll('table'))if(!t.querySelector('table'))out.push(...fromRows([...t.rows].map(tr=>[...tr.cells].map(cellText))));
+  return out;
+}
+const parseText=t=>{t=String(t||'').replace(/\r/g,'');return fromRows(t.split('\n').map(l=>l.split('\t')),!/\t/.test(t))};
+const UNIT='(?:UNIDADES|UNIDAD|UNID|UNI|UDS|UD|UN|U|PZAS|PZA|PZ|CAJAS|CAJA|CJ)';
+const RQ=new RegExp('(?:^|\\s)[-–:=xX×]?\\s*(\\d{1,5})\\s*'+UNIT+'\\.?\\s*$','i');
+function qty(s){
+  let t=String(s).replace(/\s+/g,' ').trim(),c=0,m;
+  if((m=t.match(RQ))){c=+m[1];t=t.slice(0,m.index)}
+  else if((m=t.match(/\s(?:[-–:=xX×]|CANT\.?|CANTIDAD)\s*(\d{1,5})\s*$/i))){c=+m[1];t=t.slice(0,m.index)}
+  else if((m=t.match(/\s*\(\s*[xX×]?\s*(\d{1,5})\s*(?:u\w*)?\s*\)\s*$/i))){c=+m[1];t=t.slice(0,m.index)}
+  else if((m=t.match(/^(\d{1,3})\s*(?:[xX×]|UNI\w*|U)?\.?\s+(?=[A-Za-zÁÉÍÓÚÑ])/i))){c=+m[1];t=t.slice(m[0].length)}
+  return{cant:c||1,t:t.replace(/[\s.\-–:,]+$/,'').trim()};
+}
+const isMask=n=>/MASC|PILLOW|ALMOHAD|OLIVAS? NASAL/.test(n);
+const TALLE_RE=/\bTALLES?\s*:?\s*(?:N°?\s*)?([A-Z0-9]{1,3}(?:\s*\/\s*[A-Z0-9]{1,3})?)(?![A-Z0-9])/i;
+function parseIns(s){
+  const{cant,t}=qty(s),n=norm(t);let codigo='',desc=t;
+  if(!/\s/.test(t)&&/\d/.test(t)&&t.length<=26){codigo=t.toUpperCase();desc=''}
+  else{const w=t.split(' ').find(x=>/^[A-Za-z]{1,5}-?\d{3,}[A-Za-z0-9]*$/.test(x));if(w)codigo=w.toUpperCase()}
+  const mask=isMask(n);let m=n.match(TALLE_RE);
+  if(!m&&mask)m=n.match(/(?:^|\s)T\s+(XXS|XS|S|M|L|XL|XXL)(?![A-Z0-9])/)||n.match(/\((XXS|XS|S|M|L|XL|XXL)\)/);
+  return{cant,codigo,desc,talle:m?m[1].replace(/\s/g,''):'',mask,lote:'',lotes:{}};
+}
+const parseEq=s=>{const{cant,t}=qty(s);return{cant,desc:t,series:[]}};
+const splitItems=t=>String(t||'').split(/\n|\s\+\s|;/).map(s=>s.replace(/^[\s\-–•*·>]+/,'').trim()).filter(s=>/[A-Za-z0-9]/.test(s));
+const maskName=d=>String(d||'').replace(TALLE_RE,'').replace(/\(\s*(XXS|XS|S|M|L|XL|XXL)\s*\)/i,'').replace(/\s+/g,' ').replace(/[\s\-–,]+$/,'').trim()||'MÁSCARA';
+function normalizar(p){
+  const r=Object.assign({id:nid(),ref:'',cliente:'',paciente:'',observaciones:'',nroReserva:'',enPlanilla:true,equipos:[],insumos:[]},p);
+  r.equipos=(r.equipos||[]).map(e=>Object.assign({cant:1,desc:'',series:[]},e,{series:Array.isArray(e.series)?e.series:[]}));
+  r.insumos=(r.insumos||[]).map(i=>Object.assign({cant:1,codigo:'',desc:'',talle:'',mask:false,lote:''},i,{lotes:i.lotes&&typeof i.lotes==='object'?i.lotes:{}}));
+  return r;
+}
+const toRes=o=>normalizar({ref:o.ref||'',cliente:o.cliente||'',paciente:o.paciente||'',observaciones:o.observaciones||'',equipos:splitItems(o.equipos).map(parseEq),insumos:splitItems(o.insumos).map(parseIns)});
+
+/* ---------- datos compartidos (servidor de la PC, en línea o solo este dispositivo) ---------- */
+let R=[],ready=false,modo='',store=null,info=null,pendRender=false,abrirDatos=false,clave=ls.get('xipap.clave')||'';
+let todos=ls.get('xipap.todos')!=='0';
+const dirty=new Set(),creando=new Set(),pend={},timers={};
+function setSync(s,t){const e=$('#sync');e.dataset.s=s;e.lastElementChild.textContent=t;e.title=t}
+function onData(remote){
+  const loc=new Map(R.map(x=>[x.id,x])),ids=new Set(remote.map(x=>x.id));
+  R=remote.map(x=>dirty.has(x.id)&&loc.has(x.id)?loc.get(x.id):normalizar(x));
+  creando.forEach(id=>{if(!ids.has(id)&&loc.has(id))R.push(loc.get(id))});
+  dirty.forEach(id=>{if(!ids.has(id)&&!creando.has(id)){dirty.delete(id);clearTimeout(timers[id])}});
+  R.sort((a,b)=>String(a.creado||'').localeCompare(String(b.creado||'')));
+  ready=true;refresh();
+}
+function tocar(r){
+  r.actualizado=new Date().toISOString();dirty.add(r.id);pend[r.id]=(pend[r.id]||0)+1;gs('Guardando…');
+  clearTimeout(timers[r.id]);timers[r.id]=setTimeout(()=>flush(r.id),700);
+}
+async function flush(id){
+  clearTimeout(timers[id]);const r=R.find(x=>x.id===id);if(!r){dirty.delete(id);return}
+  if(!store){timers[id]=setTimeout(()=>flush(id),2000);return}
+  const n=pend[id];
+  try{await store.put(clone(r));if(pend[id]===n)dirty.delete(id);gs('Guardado','ok')}
+  catch(e){if(e&&e.code==='clave')return;gs('Sin guardar: revisá la conexión','bad');timers[id]=setTimeout(()=>flush(id),5000)}
+}
+const flushAll=()=>[...dirty].forEach(id=>{if(timers[id])flush(id)});
+addEventListener('pagehide',flushAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});
+function crear(r){
+  R.push(r);creando.add(r.id);
+  if(!store){dirty.add(r.id);creando.delete(r.id);timers[r.id]=setTimeout(()=>flush(r.id),1500);return}
+  store.put(clone(r)).then(()=>creando.delete(r.id),()=>{creando.delete(r.id);dirty.add(r.id);toast('No se pudo guardar. Se reintenta solo.');timers[r.id]=setTimeout(()=>flush(r.id),4000)});
+}
+function localStore(){
+  const K='xipap.reservas.v3';let d={};try{d=JSON.parse(ls.get(K))||{}}catch(_){d={}}
+  const keep=()=>ls.set(K,JSON.stringify(d));
+  modo='local';setSync('local','Solo en este dispositivo');
+  store={put:async r=>{d[r.id]=clone(r);keep()},del:async id=>{delete d[id];keep()}};
+  onData(Object.values(d));
+}
+function apiStore(inf){
+  modo='api';info=inf;let ver=-1,pidiendo=false,fallos=0;
+  const H=j=>Object.assign(j?{'Content-Type':'application/json'}:{},clave?{'X-Clave':clave}:{});
+  const req=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:H(!!b),body:b?JSON.stringify(b):undefined,cache:'no-store'});if(r.status===401){pedirClave();throw{code:'clave'}}if(!r.ok)throw{code:'http'};return r.json()};
+  async function pull(){const j=await req('GET','/api/reservas');ver=j.version;onData(j.items||[])}
+  async function poll(){try{const j=await req('GET','/api/version');if(j.version!==ver)await pull();fallos=0;setSync('ok','Conectado a la PC')}catch(e){if(e&&e.code==='clave')return;if(++fallos>1)setSync('off','Sin conexión con la PC')}}
+  async function pedirClave(){if(pidiendo)return;pidiendo=true;setSync('off','Falta la clave');const v=await dialogo({titulo:'Clave de acceso',texto:'Ingresá la clave configurada en la PC. Se pide una sola vez en cada dispositivo.',si:'Entrar',input:true});pidiendo=false;if(v){clave=String(v).trim();ls.set('xipap.clave',clave);poll()}}
+  store={put:r=>req('PUT','/api/reservas/'+encodeURIComponent(r.id),r),del:id=>req('DELETE','/api/reservas/'+encodeURIComponent(id))};
+  setSync('wait','Conectando…');poll();
+  setInterval(()=>{if(!document.hidden)poll()},2500);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+}
+async function iniciar(){
+  if(/^https?:$/.test(location.protocol)){
+    let j=null;try{const r=await fetch('/api/info',{cache:'no-store'});if(r.ok)j=await r.json()}catch(_){j=null}
+    j&&j.servidor==='xipap'?apiStore(j):localStore();
+  }else localStore();
+  if(modo==='api')cargarVer();
+  if(['inicio','informe','llamados'].includes(vista))render();
+}
+
+/* ---------- progreso y resumen ---------- */
+function tallesDe(i){
+  const SZ=['XXS','XS','S','M','L','XL','XXL'],ped=String(i.talle||'').toUpperCase().replace(/\s/g,'');let ts=todos?['S','M','L']:[];
+  if(ped&&!ts.includes(ped)){ts.push(ped);const ix=t=>{const k=SZ.indexOf(t.split('/')[0]);return k<0?99:k};ts.sort((a,b)=>ix(a)-ix(b))}
+  return{ts:ts.length?ts:['_'],ped};
+}
+function slots(r){
+  const S=[],t=v=>String(v||'').trim();
+  r.equipos.filter(e=>t(e.desc)).forEach(e=>{const n=cantN(e.cant);for(let k=0;k<n;k++)S.push({nm:e.desc+(n>1?` (${k+1} de ${n})`:''),v:t((e.series||[])[k]),f:'Falta serie'})});
+  r.insumos.forEach(i=>{if(!t(i.codigo+i.desc))return;
+    if(i.mask)S.push({nm:maskName(i.desc)+(i.talle?' · talle '+i.talle:''),v:Object.entries(i.lotes||{}).filter(([,v])=>t(v)).map(([k,v])=>k==='_'?t(v):k+': '+t(v)).join(', '),f:'Falta lote'});
+    else S.push({nm:(i.cant>1?i.cant+'× ':'')+(i.desc||i.codigo),v:t(i.lote),f:'Falta lote',mono:!i.desc})});
+  S.push({nm:'N° de reserva',v:t(r.nroReserva),f:'Falta N°',nro:true});
+  return S;
+}
+function progreso(r){const S=slots(r),hecho=S.filter(x=>x.v).length;return{tot:S.length,hecho,ok:S.length>0&&hecho===S.length}}
+const enCurso=()=>{const n=R.filter(r=>!progreso(r).ok).length;return R.length?`${plural(R.length,'reserva','reservas')} en armado · ${n} por completar`:'Sin reservas en armado'};
+const resumen=r=>[...r.equipos.map(e=>(e.cant>1?e.cant+'× ':'')+e.desc),...r.insumos.map(i=>i.mask?maskName(i.desc)+(i.talle?' talle '+i.talle:''):(i.cant>1?i.cant+'× ':'')+(i.desc||i.codigo))].filter(s=>String(s).trim()).join(' · ');
+
+/* ---------- vistas ---------- */
+let vista='inicio',vid='';
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('reserva-')){vista='reserva';vid=h.slice(8)}else if(SECTORES.some(x=>x.id===h)){vista='sector';vid=h}else if(HERR.includes(h))vista=h;else vista='inicio';
+  pendRender=false;render();window.scrollTo(0,0);
+}
+let abrirPara='';
+addEventListener('hashchange',()=>{abrirDatos=false;cerrarMenu(false);route()});
+function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,informe:vInforme,llamados:vLlamados})[vista]();miga()}
+function refresh(){
+  if(vista==='armado')pintarArmado();
+  else if(vista==='reserva'){const a=document.activeElement;if(a&&app.contains(a)&&a.matches('input,textarea'))pendRender=true;else vReserva()}
+  else if(vista==='inicio'||vista==='sector')render();
+}
+app.addEventListener('focusout',()=>{if(pendRender)setTimeout(()=>{const a=document.activeElement;if(pendRender&&!(a&&app.contains(a)&&a.matches('input,textarea'))){pendRender=false;if(vista==='reserva')vReserva()}},0)});
+function miga(){
+  document.body.dataset.v=vista;
+  const t=vista==='reserva'?'armado':HERR.includes(vista)?vista:null,sc=vista==='sector'?SECTORES.find(x=>x.id===vid):t?secDe(t):null;
+  const L=[['inicio','Inicio']];if(sc)L.push([sc.id,sc.nombre]);if(t)L.push([t,sc.herr.find(x=>x.id===t).nombre]);
+  $('#miga').innerHTML=vista==='inicio'?'':L.map(([h,t],i)=>(i===L.length-1&&vista!=='reserva'?`<span aria-current="page">${t}</span>`:`<a href="#${h}"${i?'':' class="m0"'}>${t}</a>`)+(i<L.length-1?`<i${i?'':' class="m0"'}>›</i>`:'')).join('');
+}
+const ORB=`<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="rotate(-8 600 215)" fill="none" style="stroke:var(--line)" stroke-width="1.3"><ellipse cx="600" cy="215" rx="430" ry="150"/><ellipse cx="600" cy="215" rx="620" ry="215"/><ellipse cx="600" cy="215" rx="820" ry="285"/><circle cx="1017" cy="51" r="8" fill="#0043f0" stroke="none"/><circle cx="315" cy="338" r="7" fill="#24c700" stroke="none"/><circle cx="1188" cy="372" r="5" style="fill:var(--gray);stroke:none"/></g></svg>`;
+function vInicio(){
+  app.innerHTML=`<section class="home"><div class="orb">${ORB}</div><div class="home-in"><h1 class="vh">XIPAP · Herramientas internas</h1><img class="lg-l hero-lg" src="logo.png" alt="XIPAP · Tecnología hospitalaria a demanda"><img class="lg-d hero-lg" src="logo-oscuro.png" alt="XIPAP · Tecnología hospitalaria a demanda">${celPanel()}</div></section>`;
+  qr();
+}
+function celPanel(){
+  let b;
+  if(modo==='api'){
+    const urls=(info&&info.urls)||[],aca=!/^(localhost|127\.)/.test(location.hostname);
+    b=aca?`<p>Este dispositivo ya está conectado a la PC. Las herramientas están en el Menú.</p>`:`<p>Con el celular en el mismo Wi-Fi que esta PC, escaneá el código o escribí la dirección en el navegador.</p>${urls.length?`<div class="qr" id="qr"></div>${urls.map(u=>`<p class="url">${esc(u)}</p>`).join('')}`:'<p class="url">No se detectó la dirección de red de la PC.</p>'}`;
+  }else if(modo==='local')b=`<p>Ahora los datos quedan solo en este dispositivo. Para usar el celular, iniciá el servidor de la PC con <b>Iniciar.bat</b> (los pasos están en el LEEME).</p>`;
+  else b=`<p>Conectando…</p>`;
+  return`<aside class="cel"><h2>Conectar el celular</h2>${b}</aside>`;
+}
+function qr(){
+  const box=$('#qr');if(!box||!info||!info.urls||!info.urls[0])return;
+  const draw=()=>{box.innerHTML='';try{new window.QRCode(box,{text:info.urls[0],width:200,height:200,colorDark:'#111111',colorLight:'#ffffff'})}catch(_){box.remove()}};
+  if(window.QRCode)return draw();
+  const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=draw;s.onerror=()=>box.remove();document.head.append(s);
+}
+const ICOS={
+  armado:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="6" y="5" width="22" height="26" rx="3" stroke="#0043f0" stroke-width="2.2"/><rect x="12" y="2.5" width="10" height="5" rx="1.5" style="fill:var(--bg)" stroke="#0043f0" stroke-width="2.2"/><path d="M11 15.5l2.2 2.2L17 14M11 23.5l2.2 2.2L17 22" stroke="#24c700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 16h4M20 24h4" style="stroke:var(--gray)" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  informe:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M9 3h11l7 7v19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 3v7h7" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 17h10M12 21.5h10" style="stroke:var(--gray)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 26.5l2 2 4-4" stroke="#24c700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  llamados:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M8.5 5h4.2l2.3 6-3 1.9a15 15 0 0 0 7.1 7.1l1.9-3 6 2.3v4.2A2.5 2.5 0 0 1 24.5 26C15 25.5 8.5 19 8 9.5A2.5 2.5 0 0 1 8.5 5z" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 5.5a8 8 0 0 1 7.5 7.5M21 10a3.6 3.6 0 0 1 3 3" stroke="#24c700" stroke-width="2.2" stroke-linecap="round"/></svg>`};
+function vSector(){
+  const s=SECTORES.find(x=>x.id===vid);
+  app.innerHTML=`<section class="band"><div class="wrap"><h1 class="pt">${esc(s.nombre)}</h1><p class="lead">${esc(s.desc)}</p><div class="tools">${s.herr.map(h=>`<a class="tool" href="#${h.id}"><div class="tool-ic">${ICOS[h.id]||''}</div><div><h2>${esc(h.nombre)}</h2><p>${esc(h.desc)}</p>${h.id==='armado'&&ready?`<em>${enCurso()}</em>`:''}</div></a>`).join('')}</div></div></section>`;
+}
+function vArmado(){
+  app.innerHTML=`<section class="band"><div class="wrap">
+<div class="ah"><h1 class="pt">Armado de pedidos</h1><div class="aa"><label class="chk"><input type="checkbox" id="todos"${todos?' checked':''}> Talles S, M y L en máscaras</label><button class="btn" type="button" id="bPr" data-act="imprimir">Imprimir planilla</button></div></div>
+<div id="res" class="res"></div>
+<details class="add" id="add"><summary>Agregar reservas del mail</summary><div class="paste">
+  <p class="hint">Copiá la tabla de reserva del mail y pegala acá con Ctrl+V (en el celular: mantené apretado y Pegar). Si el mail trae varias tablas, se suman todas.</p>
+  <textarea id="paste" rows="3" placeholder="Pegá acá la tabla…" aria-label="Tabla del mail"></textarea>
+  <div class="row"><button class="btn sm" type="button" data-act="leer">Leer el texto pegado</button><button class="btn sm" type="button" data-act="mano">Agregar paciente a mano</button></div>
+  <span id="msg" role="status"></span></div></details>
+<div id="lista"></div>
+</div></section>`;
+  if(ready&&!R.length)$('#add').open=true;
+  pintarArmado();
+}
+function pintarArmado(){
+  if(!$('#lista'))return;
+  if(!ready){$('#res').innerHTML='';$('#lista').innerHTML='<p class="none">Cargando reservas…</p>';return}
+  const P=R.map(r=>{const S=slots(r);return{r,S,h:S.filter(x=>x.v).length}});
+  const comp=P.filter(x=>x.S.length&&x.h===x.S.length),inc=P.filter(x=>!comp.includes(x)),falt=P.reduce((a,x)=>a+x.S.length-x.h,0);
+  $('#res').innerHTML=R.length?`<div class="st1"><b>${inc.length}</b><span>${inc.length===1?'reserva por completar':'reservas por completar'}</span></div><div class="st1"><b>${falt}</b><span>${falt===1?'dato por cargar':'datos por cargar'}</span></div><div class="st1 ok"><b>${comp.length}</b><span>${comp.length===1?'reserva completa':'reservas completas'}</span></div>`:'';
+  const n=R.filter(r=>r.enPlanilla!==false).length;$('#bPr').textContent=`Imprimir planilla (${n})`;
+  const card=({r,S,h})=>{const ok=S.length&&h===S.length,pc=S.length?Math.round(h/S.length*100):0,inc=r.enPlanilla!==false;
+    return`<article class="rc${ok?' ok':''}"><a class="rl" href="#reserva-${esc(r.id)}"><div class="rh"><div><b>${esc(r.paciente)||'Paciente sin nombre'}</b><small>${esc([r.ref,r.cliente].filter(Boolean).join(' · '))}</small></div><span class="pg">${ok?'Completa':`${h} de ${S.length}`}</span></div><div class="bar"><i style="width:${pc}%"></i></div><ul class="sl2">${S.map(x=>`<li class="${x.v?'y':'n'}${x.nro?' nr':''}"><span class="nm${x.mono?' mono':''}">${esc(x.nm)}</span><span class="vl">${x.v?esc(x.v):x.f}</span></li>`).join('')}</ul>${String(r.observaciones||'').trim()?`<p class="ob">Obs.: ${esc(r.observaciones)}</p>`:''}</a><label class="tg"><input type="checkbox" data-pl="${esc(r.id)}"${inc?' checked':''}> Incluir en la planilla</label></article>`};
+  $('#lista').innerHTML=!R.length?'<p class="none">No hay reservas en armado. Pegá una tabla del mail para empezar.</p>':
+    (inc.length?`<h2 class="sec">Por completar <span>${inc.length}</span></h2><div class="cards">${inc.map(card).join('')}</div>`:'')+
+    (comp.length?`<h2 class="sec">Completas <span>${comp.length}</span></h2><p class="hint">Ya tienen todo cargado, incluido el N° de reserva. Cuando no las necesites más, entrá a cada una y eliminala.</p><div class="cards">${comp.map(card).join('')}</div>`:'');
+}
+function vReserva(){
+  const r=R.find(x=>x.id===vid);
+  if(!r){app.innerHTML=`<section class="band"><div class="wrap dw"><a class="back" href="#armado">‹ Reservas</a><p class="none">${ready?'Esta reserva ya no existe: puede que la hayan eliminado desde otro dispositivo.':'Cargando…'}</p></div></section>`;return}
+  app.innerHTML=`<section class="band"><div class="wrap dw"><a class="back" href="#armado">‹ Reservas</a>
+<header class="dh"><div><h1>${esc(r.paciente)||'Paciente sin nombre'}</h1><p>${esc([r.ref,r.cliente].filter(Boolean).join(' · '))}</p></div><span class="gs" id="gs"></span></header>
+<div id="its">${filas(r)}</div>
+<label class="obs">Observaciones<textarea data-p="observaciones" rows="3" placeholder="Agregá una nota si hace falta">${esc(r.observaciones)}</textarea></label>
+<details class="datos"${abrirDatos||abrirPara===r.id?' open':''}><summary>Editar datos de la reserva</summary><div class="dx">${formDatos(r)}</div></details>
+<label class="tg dtg"><input type="checkbox" data-pl="${esc(r.id)}"${r.enPlanilla!==false?' checked':''}> Incluir en la planilla</label>
+<div class="fin"><p id="prog"></p><button class="btn danger" type="button" data-act="borrar">Eliminar reserva</button></div>
+</div></section>`;
+  progTxt(r);
+}
+function filas(r){
+  const inp=(p,v,ph)=>`<input class="sl${String(v||'').trim()?' full':''}" data-p="${p}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="next">`;
+  let h='';
+  r.equipos.forEach((e,i)=>{if(!String(e.desc).trim())return;const n=cantN(e.cant);for(let k=0;k<n;k++)h+=`<div class="ir"><div class="ir-i"><small>${n>1?`Equipo ${k+1} de ${n}`:'Equipo'}</small><b>${esc(e.desc)}</b></div>${inp(`equipos.${i}.series.${k}`,(e.series||[])[k],'N° de serie')}</div>`});
+  r.insumos.forEach((it,j)=>{if(it.mask||!String(it.codigo+it.desc).trim())return;h+=`<div class="ir"><div class="ir-i"><small>Insumo · ${esc(it.cant)} u.${it.talle?' · talle '+esc(it.talle):''}</small><b>${it.desc?esc(it.desc):`<code>${esc(it.codigo)}</code>`}</b>${it.desc&&it.codigo&&!norm(it.desc).includes(norm(it.codigo))?`<code>${esc(it.codigo)}</code>`:''}</div>${inp(`insumos.${j}.lote`,it.lote,'Lote')}</div>`});
+  r.insumos.forEach((it,j)=>{if(!it.mask)return;const{ts,ped}=tallesDe(it);h+=`<div class="ir"><div class="ir-i"><small>Máscara · ${ped?`talle pedido ${esc(ped)}`:'talle no indicado'}${it.cant>1?' · '+esc(it.cant)+' u.':''}</small><b>${esc(maskName(it.desc))}</b>${it.codigo?`<code>${esc(it.codigo)}</code>`:''}</div><div class="tls">${ts.map(t=>`<label class="tlr${t===ped?' rq':''}"><span>${t==='_'?'Lote':'Talle '+esc(t)}</span>${inp(`insumos.${j}.lotes.${t}`,(it.lotes||{})[t],'Lote')}</label>`).join('')}</div></div>`});
+  if(!h)h='<p class="none">Esta reserva no tiene productos. Agregalos en "Editar datos de la reserva".</p>';
+  return h+`<div class="ir nro"><div class="ir-i"><small>Sistema de gestión</small><b>N° de reserva asignada</b></div>${inp('nroReserva',r.nroReserva,'N° de reserva')}</div>`;
+}
+function formDatos(r){
+  const a=(p,v,c,ph,ex='')=>`<input class="${c}" data-p="${p}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}"${ex}>`;
+  const q=(p,v)=>a(p,v,'q','Cant.',' type="number" min="1" inputmode="numeric" data-n="1"');
+  const f=(k,l,c='')=>`<label class="${c}">${l}<input data-p="${k}" value="${esc(r[k])}"></label>`;
+  return`<div class="g2">${f('paciente','Paciente','w')}${f('ref','Ref. / N° de proceso')}${f('cliente','Cliente')}</div>
+<div class="ih"><h3>Equipos</h3><button class="btn sm" type="button" data-act="ae">+ Equipo</button></div>${r.equipos.map((e,i)=>`<div class="it eq">${q(`equipos.${i}.cant`,e.cant)}${a(`equipos.${i}.desc`,e.desc,'d','Equipo')}<button class="x" type="button" data-act="qe" data-i="${i}" aria-label="Quitar equipo">×</button></div>`).join('')||'<p class="none">Sin equipos.</p>'}
+<div class="ih"><h3>Insumos</h3><button class="btn sm" type="button" data-act="ai">+ Insumo</button></div>${r.insumos.map((it,i)=>`<div class="it in">${q(`insumos.${i}.cant`,it.cant)}${a(`insumos.${i}.codigo`,it.codigo,'k','Código')}${a(`insumos.${i}.talle`,it.talle,'t','Talle')}<button class="x" type="button" data-act="qi" data-i="${i}" aria-label="Quitar insumo">×</button>${a(`insumos.${i}.desc`,it.desc,'d','Descripción')}</div>`).join('')||'<p class="none">Sin insumos.</p>'}`;
+}
+function progTxt(r){const p=progreso(r),e=$('#prog');if(!e)return;e.innerHTML=p.ok?'<b>Completa:</b> series, lotes y N° de reserva cargados.':`Datos cargados: <b>${p.hecho} de ${p.tot}</b>`}
+function gs(t,c){const e=$('#gs');if(e){e.textContent=t;e.className='gs'+(c?' '+c:'')}}
+function setPath(o,p,v){const k=p.split('.');let x=o;for(let i=0;i<k.length-1;i++){if(x[k[i]]==null||typeof x[k[i]]!=='object')x[k[i]]=/^\d+$/.test(k[i+1])?[]:{};x=x[k[i]]}x[k[k.length-1]]=v}
+
+/* ---------- menú lateral ---------- */
+const menu=$('#menu'),mbg=$('#mbg'),bMenu=$('#bMenu');
+function pintarMenu(){
+  const cur=vista==='reserva'?'armado':vista==='sector'?vid:vista,ac=h=>cur===h?' aria-current="page"':'';
+  const ver=VER&&VER.git?`<p class="dr-v">Versión del ${esc(VER.fecha)}</p>`:'';
+  menu.innerHTML=`<div class="dr-h"><img class="lg-l" src="logo.png" alt="XIPAP"><img class="lg-d" src="logo-oscuro.png" alt="XIPAP"><button class="x" type="button" data-cerrar aria-label="Cerrar menú">×</button></div><a href="#inicio"${ac('inicio')}>Inicio</a>${SECTORES.map(s=>`<a class="sl-s" href="#${s.id}"${ac(s.id)}>${esc(s.nombre)}</a>${s.herr.map(h=>`<a class="sub" href="#${h.id}"${ac(h.id)}><span>${esc(h.nombre)}</span>${h.id==='armado'&&ready?`<em>${R.filter(r=>!progreso(r).ok).length} por completar</em>`:''}</a>`).join('')}`).join('')}${modo==='api'?`<div class="dr-f">${ver}<button class="btn sm" type="button" data-actualizar>Buscar actualizaciones</button></div>`:''}`;
+}
+function abrirMenu(){pintarMenu();menu.hidden=false;mbg.hidden=false;bMenu.setAttribute('aria-expanded','true');const a=menu.querySelector('[aria-current]')||menu.querySelector('a');a&&a.focus()}
+function cerrarMenu(foco){if(menu.hidden)return;menu.hidden=true;mbg.hidden=true;bMenu.setAttribute('aria-expanded','false');if(foco)bMenu.focus()}
+bMenu.onclick=()=>menu.hidden?abrirMenu():cerrarMenu(true);
+mbg.onclick=()=>cerrarMenu(true);
+menu.addEventListener('click',e=>{if(e.target.closest('[data-actualizar]')){buscarAct(e.target.closest('[data-actualizar]'));return}if(e.target.closest('[data-cerrar]'))cerrarMenu(true);else{const a=e.target.closest('a');if(a&&a.getAttribute('href')===location.hash)cerrarMenu(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden)cerrarMenu(true)});
+
+/* ---------- versión y actualizaciones ---------- */
+let VER=null;
+async function cargarVer(){try{VER=await api('GET','/api/sistema/version')}catch(_){VER=null}}
+async function buscarAct(b){
+  b.disabled=true;b.textContent='Buscando…';
+  let r;try{r=await api('POST','/api/sistema/actualizar')}catch(e){toast(e.message);b.disabled=false;b.textContent='Buscar actualizaciones';return}
+  if(!r.hay){VER=r.version||VER;toast('Ya tenés la última versión.');b.disabled=false;b.textContent='Buscar actualizaciones';return}
+  cerrarMenu(false);
+  const n=r.cambios.length;
+  await dialogo({titulo:'Actualización instalada',texto:(n?`${n===1?'Cambio':n+' cambios'}: ${r.cambios.slice(0,6).join(' · ')}. `:'')+'El servidor se está reiniciando; la página se recarga sola en unos segundos.',si:'Entendido',unico:true});
+  const t0=Date.now();
+  const esperar=async()=>{try{const x=await fetch('/api/info',{cache:'no-store'});if(x.ok&&Date.now()-t0>2500){location.reload();return}}catch(_){}if(Date.now()-t0<90000)setTimeout(esperar,1500);else toast('El servidor no volvió. Abrí Iniciar.bat en la PC.')};
+  setTimeout(esperar,2500);
+}
+
+/* ---------- eventos ---------- */
+app.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.id==='todos')return;
+  if(el.dataset.if){INF.f[el.dataset.if]=el.value;return}
+  if(el.dataset.nota!==undefined){INF.f.notas[+el.dataset.nota]=el.value;return}
+  if(el.id==='rgq'){LL.cq=el.value;const a=$('#abl');if(a&&LL.cfg)a.innerHTML=abFilas();return}
+  if(el.id==='llq'){LL.q=el.value;const t=$('#llt');if(t&&LL.res)t.innerHTML=filasLL(LL.res);return}
+  if(vista!=='reserva'||!el.dataset.p)return;
+  const r=R.find(x=>x.id===vid);if(!r)return;
+  const p=el.dataset.p;setPath(r,p,el.dataset.n?(parseInt(el.value)||''):el.value);
+  if(/^insumos\.\d+\.desc$/.test(p))r.insumos[+p.split('.')[1]].mask=isMask(norm(el.value));
+  if(el.classList.contains('sl'))el.classList.toggle('full',!!el.value.trim());
+  tocar(r);progTxt(r);
+});
+app.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='todos'){todos=el.checked;ls.set('xipap.todos',todos?'1':'0');return}
+  if(el.id==='pdfIn'){subirPDF(el.files[0]);return}
+  if(el.dataset.xl){const f=el.files[0];el.value='';subirExcel(el.dataset.xl,f);return}
+  if(el.dataset.ab!==undefined){const k=el.dataset.ab,v=el.value.trim(),ant=LL.cfg.reglas.abreviaturas[k];if(!v){el.value=ant||'';toast('La abreviatura no puede quedar vacía. Si no querés que aparezca, marcá No incluir.');return}if(v!==ant)regla({lista:'abreviaturas',accion:'guardar',equipo:k,abreviatura:v},'Abreviatura guardada.',false);return}
+  if(el.dataset.abx!==undefined){const k=el.dataset.abx,inp=el.closest('.ab').querySelector('.ab-v');if(el.checked){regla({lista:'abreviaturas',accion:'guardar',equipo:k,abreviatura:null},'Ese equipo ya no se incluye.')}else{inp.disabled=false;inp.placeholder='Abreviatura';inp.focus();el.closest('.ab').classList.remove('no');toast('Escribí la abreviatura para volver a incluirlo.')}return}
+  if(el.dataset.pl){const r=R.find(x=>x.id===el.dataset.pl);if(r){r.enPlanilla=el.checked;tocar(r);if(vista==='armado')pintarArmado()}return}
+  if(vista==='reserva'&&el.closest('.datos')){const r=R.find(x=>x.id===vid);if(!r)return;$('#its').innerHTML=filas(r);$('.dh h1').textContent=r.paciente||'Paciente sin nombre';$('.dh p').textContent=[r.ref,r.cliente].filter(Boolean).join(' · ');progTxt(r)}
+});
+app.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(e.key==='Enter'&&t.dataset.nota!==undefined){e.preventDefault();const i=+t.dataset.nota+1;INF.f.notas.splice(i,0,'');$('#notas').innerHTML=notasHTML(false);app.querySelector(`[data-nota="${i}"]`).focus();return}
+  if(e.key==='Enter'&&t.id&&t.id.startsWith('rg-')){e.preventDefault();app.querySelector(`[data-act="rg-a"][data-l="${t.id.slice(3)}"]`).click();return}
+  if(e.key==='Enter'&&(t.id==='ab-v'||t.id==='ab-e')){e.preventDefault();app.querySelector('[data-act="ab-a"]').click();return}
+  if(e.key==='Enter'&&t.dataset.sa!==undefined){e.preventDefault();t.parentNode.querySelector('[data-act="sa-g"]').click();return}
+  if(e.key==='Enter'&&t.dataset.ab!==undefined){e.preventDefault();t.blur();return}
+  if(e.key==='Enter'&&e.target.classList.contains('sl')){e.preventDefault();const all=[...app.querySelectorAll('.sl')],i=all.indexOf(e.target);(all[i+1]||$('.obs textarea')).focus()}});
+app.addEventListener('paste',e=>{
+  if(e.target.id!=='paste')return;
+  const cd=e.clipboardData;if(!cd)return;
+  const html=cd.getData('text/html'),text=cd.getData('text/plain');let rs=[];
+  try{if(html&&/<t[dr][\s>]/i.test(html))rs=parseHTML(html)}catch(_){rs=[]}
+  if(!rs.length)rs=parseText(text);
+  e.target.value='';
+  setTimeout(()=>{if(agregar(rs))$('#paste').value='';else note(text?'No encontré la tabla de reserva. Revisá que esté completa o agregá el paciente a mano.':'Parece una imagen: copiá la tabla como texto desde el mail.',true)},0);
+});
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
+  if(act==='leer'){if(!agregar(parseText($('#paste').value)))note('No encontré los títulos de la tabla (Cliente, Paciente, Insumos…).',true);else $('#paste').value=''}
+  if(act==='mano'){const r=normalizar({});r.creado=r.actualizado=new Date().toISOString();crear(r);abrirPara=r.id;location.hash='#reserva-'+r.id;setTimeout(()=>{const i=app.querySelector('.datos input');i&&i.focus()},50)}
+  if(act==='imprimir')imprimir();
+  if(act==='inf-cambiar'){INF.lec=null;INF.err='';pintarInforme()}
+  if(act==='inf-nota'){INF.f.notas.push('');$('#notas').innerHTML=notasHTML(false);const l=app.querySelectorAll('[data-nota]');l[l.length-1].focus()}
+  if(act==='inf-qn'){INF.f.notas.splice(+b.dataset.i,1);if(!INF.f.notas.length)INF.f.notas.push('');$('#notas').innerHTML=notasHTML(false)}
+  if(act==='inf-generar')generarInforme();
+  if(act==='inf-otro'){INF.res=null;INF.err='';pintarInforme()}
+  if(act==='inf-ver'||act==='inf-abrir'){const n=act==='inf-ver'?INF.res:b.dataset.n;bajarArchivo('/api/informe/pdf?nombre='+encodeURIComponent(n),n,true)}
+  if(act==='inf-carpeta'||act==='ll-carpeta')api('POST',act==='inf-carpeta'?'/api/informe/abrir':'/api/llamados/abrir').then(()=>toast('Se abrió la carpeta en la PC.'),er=>toast(er.message));
+  if(act==='ll-gen')generarLL();
+  if(act==='ll-bajar')bajarArchivo('/api/llamados/excel?nombre='+encodeURIComponent(b.dataset.n),b.dataset.n,false);
+  if(act==='rg-a'){const l=b.dataset.l,i=$('#rg-'+l),v=i.value.trim();if(!v){i.focus();return}if(await regla({lista:l,accion:'agregar',texto:v},'Agregado. Se aplica al generar el informe.')){const n=$('#rg-'+l);n&&n.focus()}}
+  if(act==='rg-q'&&await dialogo({titulo:'¿Quitar de la lista?',texto:`Se quita "${b.dataset.t}" de las reglas del informe.`,si:'Sí, quitar',peligro:true}))regla({lista:b.dataset.l,accion:'quitar',texto:b.dataset.t},'Quitado. Se aplica al generar el informe.');
+  if(act==='ab-a'){const e=$('#ab-e'),v=$('#ab-v'),k=e.value.trim(),a=v.value.trim();if(!k){e.focus();return}if(!a){v.focus();return}const ya=LL.cfg.reglas.abreviaturas;if(k in ya&&!await dialogo({titulo:'Ese equipo ya tiene abreviatura',texto:`Hoy figura como "${ya[k]===null?'no incluido':ya[k]}". ¿La reemplazo por "${a}"?`,si:'Reemplazar'}))return;regla({lista:'abreviaturas',accion:'guardar',equipo:k,abreviatura:a},'Abreviatura agregada.')}
+  if(act==='ab-q'&&await dialogo({titulo:'¿Quitar esta abreviatura?',texto:`"${b.dataset.k}" va a aparecer con el nombre completo y como "sin abreviatura" hasta que le pongas una.`,si:'Sí, quitar',peligro:true}))regla({lista:'abreviaturas',accion:'quitar',equipo:b.dataset.k},'Abreviatura quitada.');
+  if(act==='sa-g'||act==='sa-x'){const k=b.dataset.k,i=b.parentNode.querySelector('[data-sa]'),v=act==='sa-x'?null:i.value.trim();if(act==='sa-g'&&!v){i.focus();toast('Escribí la abreviatura.');return}if(await regla({lista:'abreviaturas',accion:'guardar',equipo:k,abreviatura:v},null,!!$('#rgb .rg'))){LL.saOk[k]=v;const x=$('#llr');if(x&&LL.res)x.innerHTML=resLL(LL.res)}}
+  if(act==='of-i'&&await dialogo({titulo:'¿Incluir esta obra social?',texto:`Los pacientes de "${b.dataset.o}" van a entrar al informe a partir de la próxima vez que lo generes. Si es un error de tipeo, conviene corregirlo en Calipso.`,si:'Incluir'}))regla({lista:'obras_sociales',accion:'agregar',texto:b.dataset.o},'Obra social agregada. Volvé a generar para aplicarlo.');
+  const r=vista==='reserva'?R.find(x=>x.id===vid):null;if(!r)return;
+  if(act==='ae'||act==='ai'){act==='ae'?r.equipos.push({cant:1,desc:'',series:[]}):r.insumos.push({cant:1,codigo:'',desc:'',talle:'',mask:false,lote:'',lotes:{}});tocar(r);abrirDatos=true;vReserva();const l=app.querySelectorAll(`.datos .it.${act==='ae'?'eq':'in'} input:not(.q)`);l.length&&l[act==='ae'?l.length-1:l.length-3].focus()}
+  if(act==='qe'||act==='qi'){const k=act==='qe'?'equipos':'insumos',it=r[k][+b.dataset.i],nom=it&&(it.desc||it.codigo)||'este ítem';if(await dialogo({titulo:'¿Quitar este producto?',texto:`Se quita "${nom}" de la reserva de ${r.paciente||'este paciente'}, con la serie o el lote cargados.`,si:'Sí, quitar',peligro:true})){r[k].splice(+b.dataset.i,1);tocar(r);abrirDatos=true;vReserva()}}
+  if(act==='borrar')borrar(r);
+});
+function note(t,bad){const m=$('#msg');if(m){m.textContent=t;m.className=bad?'bad':''}}
+function heredar(n,o){
+  n.equipos.forEach(e=>{const v=o.equipos.find(x=>norm(x.desc)===norm(e.desc));if(v)e.series=v.series||[]});
+  n.insumos.forEach(i=>{const v=o.insumos.find(x=>norm(x.codigo||x.desc)===norm(i.codigo||i.desc));if(v){i.lote=v.lote||'';i.lotes=v.lotes||{}}});
+}
+function agregar(recs){
+  if(!recs.length)return false;
+  const nuevos=[],act=[],t=Date.now();
+  recs.map(toRes).forEach((p,i)=>{
+    const k=norm(p.paciente)+'|'+norm(p.ref),o=p.paciente?R.find(x=>norm(x.paciente)+'|'+norm(x.ref)===k):null;
+    if(o){heredar(p,o);Object.assign(o,{ref:p.ref,cliente:p.cliente,paciente:p.paciente,equipos:p.equipos,insumos:p.insumos});if(p.observaciones&&!String(o.observaciones).includes(p.observaciones))o.observaciones=(o.observaciones?o.observaciones+'\n':'')+p.observaciones;tocar(o);act.push(o)}
+    else{p.creado=p.actualizado=new Date(t+i).toISOString();crear(p);nuevos.push(p)}
+  });
+  pintarArmado();
+  const nom=a=>a.map(p=>p.paciente||'sin nombre').join(', '),sinNom=recs.some(o=>!o.paciente);
+  note((nuevos.length?'Sumado: '+nom(nuevos)+'. ':'')+(act.length?'Actualizado: '+nom(act)+'. ':'')+(sinNom?'Falta el nombre de un paciente: entrá a la reserva y completalo.':`Hay ${plural(R.length,'reserva','reservas')} en curso.`),sinNom);
+  return true;
+}
+async function borrar(r){
+  const p=progreso(r);
+  const ok=await dialogo({titulo:'¿Eliminar esta reserva?',texto:`${r.paciente||'Paciente sin nombre'}${r.ref?' · '+r.ref:''}. Se borra en la PC y en el celular, y no se puede deshacer.`+(!p.ok?` Ojo: todavía ${p.tot-p.hecho===1?'falta 1 dato':`faltan ${p.tot-p.hecho} datos`} por cargar (serie, lote o N° de reserva).`:''),si:'Sí, eliminar',peligro:true});
+  if(!ok)return;
+  clearTimeout(timers[r.id]);dirty.delete(r.id);
+  try{await store.del(r.id);R=R.filter(x=>x.id!==r.id);toast('Reserva eliminada.');location.hash='#armado'}
+  catch(_){toast('No se pudo eliminar. Revisá la conexión y probá de nuevo.')}
+}
+
+/* ---------- herramientas que corren en la PC ---------- */
+const enPC=()=>/^(localhost|127\.)/.test(location.hostname);
+const hoyISO=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+async function api(m,u,o={}){
+  const h=Object.assign(clave?{'X-Clave':clave}:{},o.headers||{});let body=o.raw;
+  if(o.json){body=JSON.stringify(o.json);h['Content-Type']='application/json'}
+  let r;try{r=await fetch(u,{method:m,headers:h,body,cache:'no-store'})}catch(_){throw new Error('No hay conexión con la PC. Revisá que la ventana del servidor siga abierta.')}
+  let j=null;try{j=await r.json()}catch(_){j=null}
+  if(r.status===401)throw new Error('Falta la clave de acceso: recargá la página e ingresala.');
+  if(!r.ok)throw new Error((j&&j.error)||'No se pudo completar la operación.');
+  return j;
+}
+async function bajarArchivo(url,nombre,abrir){
+  if(!clave){if(abrir)window.open(url,'_blank');else{const a=document.createElement('a');a.href=url;a.download=nombre;document.body.append(a);a.click();a.remove()}return}
+  const w=abrir?window.open('','_blank'):null;
+  try{const r=await fetch(url,{headers:{'X-Clave':clave}});if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());if(w)w.location=u;else{const a=document.createElement('a');a.href=u;a.download=nombre;document.body.append(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(u),60000)}
+  catch(_){if(w)w.close();toast('No se pudo abrir el archivo.')}
+}
+let TE=null;
+async function cargarEstado(){try{TE=await api('GET','/api/tareas/estado')}catch(_){TE=null}return TE}
+function avisoHerr(nombre,e){
+  if(!modo)return'<p class="none">Conectando…</p>';
+  if(modo!=='api')return`<div class="msg info"><b>${nombre} funciona en la PC del trabajo.</b> Usa archivos de esa PC, así que anda cuando abrís esta página desde el servidor local (Iniciar.bat).</div>`;
+  if(!e)return'<div class="msg warn">No se pudo consultar a la PC. Revisá que la ventana del servidor siga abierta y recargá la página.</div>';
+  if(e.plantilla===false)return'<div class="msg warn"><b>Falta la plantilla del informe.</b> Tiene que estar en datos\\plantillas\\Informe_de_Control_Tecnico.docx de la PC (no se sube a GitHub porque tiene firma y datos personales).</div>';
+  if(e.faltan.length)return`<div class="msg warn"><b>Faltan instalar en la PC: ${esc(e.faltan.join(', '))}.</b> Cerrá la ventana del servidor, ejecutá <b>Instalar_Dependencias.bat</b> y volvé a abrir Iniciar.bat.</div>`;
+  return'';
+}
+function cabHerr(t,lead){app.innerHTML=`<section class="band"><div class="wrap tw"><h1 class="pt">${t}</h1><p class="lead">${lead}</p><div id="hx"></div></div></section>`}
+function copiar(t){
+  const ok=()=>toast('Copiado.'),alt=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{document.execCommand('copy');ok()}catch(_){toast('No se pudo copiar.')}a.remove()};
+  try{navigator.clipboard.writeText(t).then(ok,alt)}catch(_){alt()}
+}
+
+/* informe técnico */
+const INF={lec:null,f:{cliente:'',marca:'',modelo:'',notas:['']},res:null,lista:null,busy:'',err:''};
+function sugInf(){let d;try{d=JSON.parse(ls.get('xipap.inf.sug'))}catch(_){d=null}return Object.assign({cliente:[],marca:[],modelo:[]},d||{})}
+function guardarSug(f){const d=sugInf();['cliente','marca','modelo'].forEach(k=>{d[k]=[f[k],...d[k].filter(v=>v!==f[k])].slice(0,40)});ls.set('xipap.inf.sug',JSON.stringify(d))}
+function vInforme(){
+  cabHerr('Informe técnico','Generá el Informe de Control Técnico a partir del informe de servicio del fabricante (RESMED).');
+  if(modo!=='api'){$('#hx').innerHTML=avisoHerr('El informe técnico',null);return}
+  $('#hx').innerHTML='<p class="none">Conectando con la PC…</p>';
+  cargarEstado().then(e=>{if(vista!=='informe')return;const a=avisoHerr('El informe técnico',e&&e.informe);if(a){$('#hx').innerHTML=a;return}pintarInforme();if(!INF.lista)api('GET','/api/informe/lista').then(l=>{INF.lista=l;pintarInfLista()}).catch(()=>{})});
+}
+function notasHTML(dis){return INF.f.notas.map((n,i)=>`<div class="nota"><span aria-hidden="true">–</span><input data-nota="${i}" value="${esc(n)}" placeholder="Escribí una observación y Enter para la siguiente" aria-label="Observación ${i+1}" enterkeyhint="next"${dis?' disabled':''}><button class="x" type="button" data-act="inf-qn" data-i="${i}" aria-label="Quitar observación"${dis?' disabled':''}>×</button></div>`).join('')}
+function pintarInforme(){
+  const L=INF.lec,f=INF.f,sg=sugInf(),dis=L?'':' disabled';
+  const dlist=(id,a)=>`<datalist id="${id}">${a.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+  if(INF.res){$('#hx').innerHTML=`<div class="stp okc"><h2><i class="ok">✓</i>Informe listo</h2><p class="fn">${esc(INF.res)}</p><p class="hint">Quedó guardado en la carpeta datos\\Informes tecnicos, con el informe del fabricante en las hojas siguientes.</p><div class="row"><button class="btn pri" type="button" data-act="inf-ver">Abrir PDF</button>${enPC()?'<button class="btn" type="button" data-act="inf-carpeta">Abrir carpeta en la PC</button>':''}<button class="btn" type="button" data-act="inf-otro">Hacer otro informe</button></div></div><div id="infl"></div>`;pintarInfLista();return}
+  $('#hx').innerHTML=`<div class="stp"><h2><i>1</i>PDF del fabricante</h2>${L?`<div class="fl"><div class="dato"><small>Fecha</small><b>${esc(L.fecha)}</b></div><div class="dato"><small>N° de serie</small><b>${esc(L.serie)}</b></div></div><p class="hint">Leídos de <b>${esc(L.archivo||'el PDF')}</b>. <button class="lnk" type="button" data-act="inf-cambiar">Cambiar PDF</button></p>${L.existe?`<div class="msg warn">Ya hay un informe guardado como <b>${esc(L.salida)}</b>. Si generás otro, se reemplaza.</div>`:''}`:`<label class="drop" id="drop"><input type="file" id="pdfIn" accept="application/pdf,.pdf" hidden><b>${INF.busy==='leer'?'Leyendo el PDF…':'Soltá acá el PDF de RESMED'}</b><span>o tocá para elegirlo</span></label>`}</div>
+<div class="stp${L?'':' off'}"><h2><i>2</i>Datos del equipo</h2><div class="g3f"><label>Cliente<input data-if="cliente" list="dlc" value="${esc(f.cliente)}" autocomplete="off"${dis}></label><label>Marca<input data-if="marca" list="dlm" value="${esc(f.marca)}" autocomplete="off"${dis}></label><label>Modelo<input data-if="modelo" list="dlo" value="${esc(f.modelo)}" autocomplete="off"${dis}></label></div>${dlist('dlc',sg.cliente)}${dlist('dlm',sg.marca)}${dlist('dlo',sg.modelo)}</div>
+<div class="stp${L?'':' off'}"><h2><i>3</i>Observaciones</h2><div id="notas">${notasHTML(!L)}</div><button class="btn sm" type="button" data-act="inf-nota"${dis}>+ Agregar nota</button></div>
+${INF.err?`<div class="msg warn" role="alert">${esc(INF.err)}</div>`:''}
+<div class="acts"><button class="btn pri big" type="button" data-act="inf-generar"${L&&!INF.busy?'':' disabled'}>${INF.busy==='gen'?'Generando informe…':'Generar informe'}</button>${INF.busy==='gen'?'<span class="hint">Completando la plantilla y convirtiendo a PDF; puede tardar unos segundos.</span>':''}</div><div id="infl"></div>`;
+  pintarInfLista();
+}
+function pintarInfLista(){const e=$('#infl');if(!e)return;const l=INF.lista||[];e.innerHTML=l.length?`<h2 class="sec">Informes generados</h2><ul class="fls">${l.map(x=>`<li><button class="lnk" type="button" data-act="inf-abrir" data-n="${esc(x.nombre)}">${esc(x.nombre)}</button><span>${esc(x.fecha)}</span></li>`).join('')}</ul>`:''}
+async function subirPDF(file){
+  if(!file)return;
+  if(!/\.pdf$/i.test(file.name)&&file.type!=='application/pdf'){INF.err='Elegí un archivo PDF.';pintarInforme();return}
+  INF.busy='leer';INF.err='';pintarInforme();
+  try{INF.lec=await api('POST','/api/informe/leer',{raw:file,headers:{'X-Nombre':encodeURIComponent(file.name)}})}catch(e){INF.err=e.message}
+  INF.busy='';if(vista!=='informe')return;pintarInforme();if(INF.lec){const i=app.querySelector('[data-if="cliente"]');i&&i.focus()}
+}
+async function generarInforme(){
+  const f=INF.f;['cliente','marca','modelo'].forEach(k=>{f[k]=f[k].trim()});
+  const falt=['cliente','marca','modelo'].filter(k=>!f[k]);
+  if(falt.length){INF.err='Completá '+falt.join(', ')+'.';pintarInforme();const i=app.querySelector(`[data-if="${falt[0]}"]`);i&&i.focus();return}
+  const notas=f.notas.map(n=>n.trim()).filter(Boolean);
+  if(!notas.length&&!await dialogo({titulo:'¿Generar sin observaciones?',texto:'El apartado de Observaciones del informe va a quedar vacío.',si:'Generar igual'}))return;
+  INF.busy='gen';INF.err='';pintarInforme();
+  try{const r=await api('POST','/api/informe/generar',{json:{id:INF.lec.id,cliente:f.cliente,marca:f.marca,modelo:f.modelo,notas}});guardarSug(f);INF.res=r.archivo;INF.lista=r.lista;INF.lec=null;INF.f={cliente:'',marca:'',modelo:'',notas:['']}}catch(e){INF.err=e.message}
+  INF.busy='';if(vista==='informe')pintarInforme();
+}
+
+/* llamados preventivos */
+const LL={res:null,lista:null,busy:'',err:'',cfg:null,cfgOpen:false,lstOpen:false,q:'',cq:'',cambio:false,saOk:{},msgs:{}};
+function vLlamados(){
+  cabHerr('Llamados preventivos','Armá el listado mensual de pacientes con equipos alquilados, cruzando el cubo de Calipso con los contactos.');
+  if(modo!=='api'){$('#hx').innerHTML=avisoHerr('Llamados preventivos',null);return}
+  $('#hx').innerHTML='<p class="none">Conectando con la PC…</p>';
+  Promise.all([cargarEstado(),api('GET','/api/llamados/ultimo').then(u=>{if(u.ultimo&&!LL.res)LL.res=u.ultimo;LL.lista=u.lista}).catch(()=>{})]).then(([e])=>{if(vista!=='llamados')return;const a=avisoHerr('Llamados preventivos',e&&e.llamados);if(a){$('#hx').innerHTML=a;return}pintarLlamados();if(LL.cfgOpen&&!LL.cfg)cargarReglas()});
+}
+function pintarLlamados(){
+  const e=TE.llamados,r=LL.res;
+  const card=(tipo,tit,desc)=>{const a=e[tipo],d=a?Math.floor((Date.now()-a.ts)/864e5):0,m=LL.msgs[tipo];
+    return`<label class="xl drop" data-tipo="${tipo}"><input type="file" data-xl="${tipo}" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><span class="xl-t"><b>${tit}</b><small>${desc}</small></span>${a?`<span class="xl-e${d>25?' viejo':''}">Actualizado el ${esc(a.fecha)}${d>=1?` · hace ${plural(d,'día','días')}`:''}</span>`:'<span class="xl-e falta">Todavía no se subió</span>'}<span class="btn sm">${LL.busy===tipo?'Subiendo…':a?'Subir el nuevo':'Subir archivo'}</span>${m?`<span class="xl-m ${m.ok?'ok':'bad'}">${esc(m.t)}</span>`:''}</label>`};
+  $('#hx').innerHTML=`<h2 class="sec">Archivos del mes</h2><div class="xls">${card('alquilados','ALQUILADOS.xlsx','Cubo del depósito ALQUILADOS de Calipso')}${card('contactos','Contactos.xlsx','Hoja de pacientes de Clientes y Proveedores')}</div>
+<p class="hint">Tocá un recuadro para elegir el Excel o arrastralo encima. Se guarda con el nombre correcto aunque el archivo se llame distinto.</p>
+${LL.err?`<div class="msg warn" role="alert">${esc(LL.err)}</div>`:''}
+<div class="acts"><button class="btn pri big" type="button" data-act="ll-gen"${e.alquilados&&!LL.busy?'':' disabled'}>${LL.busy==='gen'?'Generando…':'Generar informe del mes'}</button><span class="hint">Se guarda como Equipos_Alquilados_${hoyISO().slice(0,7)}.xlsx</span></div>
+<div id="cambio">${cambioHTML()}</div>
+<div id="llr">${r?resLL(r):''}</div>
+<details class="dt" id="rgd"${LL.cfgOpen?' open':''}><summary>Reglas del informe</summary><div class="dx" id="rgb">${LL.cfg?reglasHTML():'<p class="none">Cargando…</p>'}</div></details>
+<div id="lll">${listaLL()}</div>`;
+}
+function resLL(r){
+  const ac=r.alertasContactos||[],nRev=ac.length+r.malFormadas.length+r.variantes.length,sa=r.sinAbreviar.length;
+  const box=(t,b)=>`<div class="stp rv"><h3>${t}</h3>${b}</div>`;
+  return`<div class="rhd"><div><h2>Informe generado</h2><p class="hint">${esc(r.generado)} · ${esc(r.archivo)}</p></div><div class="row"><button class="btn pri" type="button" data-act="ll-bajar" data-n="${esc(r.archivo)}">Descargar Excel</button>${enPC()?'<button class="btn" type="button" data-act="ll-carpeta">Abrir carpeta en la PC</button>':''}</div></div>
+<div class="res"><div class="st1"><b>${r.pacientes}</b><span>${r.pacientes===1?'paciente en el informe':'pacientes en el informe'}</span></div><div class="st1 ${nRev?'bad':'ok'}"><b>${nRev}</b><span>${nRev===1?'punto para revisar':'puntos para revisar'}</span></div><div class="st1 ${sa?'bad':'ok'}"><b>${sa}</b><span>${sa===1?'equipo sin abreviatura':'equipos sin abreviatura'}</span></div></div>
+${r.hayAlertas?'<div class="msg warn"><b>Hay puntos para revisar antes de enviar el reporte.</b> Están acá abajo y también en la hoja "Control" del Excel.</div>':'<div class="msg ok"><b>Verificación OK:</b> no se encontraron alertas.</div>'}
+${r.contactos?'':'<div class="msg warn">No se encontró Contactos.xlsx: la columna Teléfono quedó vacía.</div>'}
+${r.excepciones.equipos||r.excepciones.pacientes?`<p class="hint">Se aplicaron ${plural(r.excepciones.equipos,'equipo forzado','equipos forzados')} y ${plural(r.excepciones.pacientes,'paciente forzado','pacientes forzados')}.</p>`:''}
+${ac.length?box('Contactos para revisar',`<ul class="al">${ac.map(a=>{const sin=/SIN COINC/i.test(a.problema);return`<li class="${sin?'n':'a'}"><b>${esc(a.paciente||'(sin nombre)')}</b> <small>${esc(a.obra)}</small><span>${sin?'No está en Contactos: agregalo a mano si corresponde.':esc(a.problema)+'. '+esc(a.detalle)}</span></li>`}).join('')}</ul>`):''}
+${r.malFormadas.length?box('Ubicaciones mal cargadas en Calipso',`<p class="hint">No tienen el guion que separa obra social y paciente.</p><ul class="al">${r.malFormadas.map(([c,p,u])=>`<li class="n"><b>${esc(u||'(vacía)')}</b><span>[${esc(c)}] ${esc(p)}</span></li>`).join('')}</ul>`):''}
+${r.variantes.length?box('Posibles duplicados',`<p class="hint">El mismo paciente escrito de dos formas genera dos filas.</p><ul class="al">${r.variantes.map(v=>`<li class="a"><span>${esc(v.join('   ·   '))}</span></li>`).join('')}</ul>`):''}
+${sa?box('Equipos sin abreviatura',`<p class="hint">Aparecen con el nombre completo. Escribí cómo querés que figuren (o marcá que no se incluyan) y volvé a generar.</p><ul class="al">${r.sinAbreviar.map(x=>{const h=LL.saOk[x];return`<li class="a sa${h!==undefined?' hecho':''}"><b class="mono">${esc(x)}</b>${h!==undefined?`<span class="ok">${h===null?'No se va a incluir.':'Guardado como '+esc(h)+'.'}</span>`:`<div class="saf"><input data-sa="${esc(x)}" placeholder="Abreviatura" aria-label="Abreviatura" autocomplete="off"><button class="btn sm" type="button" data-act="sa-g" data-k="${esc(x)}">Guardar</button><button class="btn sm" type="button" data-act="sa-x" data-k="${esc(x)}">No incluir</button></div>`}</li>`}).join('')}</ul>`):''}
+<details class="dt"><summary>Obras sociales que quedaron afuera (${r.obrasFuera.length})</summary><div class="dx"><p class="hint">Si alguna es Garrahan, PAMI o una Región mal escrita, es un error de tipeo en Calipso y esos pacientes se están perdiendo. Si una obra social nueva tiene que entrar, tocá Incluir.</p><ul class="cnt">${r.obrasFuera.map(([o,n])=>`<li><span>${esc(o)}</span><span class="cnt-a"><b>${n}</b><button class="btn sm" type="button" data-act="of-i" data-o="${esc(o)}">Incluir</button></span></li>`).join('')||'<li class="none">Ninguna.</li>'}</ul></div></details>
+<details class="dt"><summary>Control de cantidades (${r.total} equipos)</summary><div class="dx"><ul class="cnt">${r.baldes.map(([k,v])=>`<li><span>${esc(k)}</span><b>${v}</b></li>`).join('')}<li class="tot"><span>Total (tiene que dar ${r.total})</span><b>${r.baldes.reduce((a,b)=>a+b[1],0)}</b></li></ul></div></details>
+<details class="dt" id="lstd"${LL.lstOpen?' open':''}><summary>Listado del informe (${r.filas.length} pacientes)</summary><div class="dx"><input type="search" id="llq" placeholder="Buscar paciente, obra social o equipo" value="${esc(LL.q)}" aria-label="Buscar en el listado"><div class="scroll"><table class="tbl"><thead><tr><th>Obra social</th><th>Paciente</th><th>Equipos</th><th>Teléfono</th></tr></thead><tbody id="llt">${filasLL(r)}</tbody></table></div></div></details>`;
+}
+const telLinks=t=>esc(t).replace(/\+?\d[\d\s-]{6,}\d/g,m=>`<a href="tel:${m.replace(/[^\d+]/g,'')}">${m}</a>`);
+function filasLL(r){const q=norm(LL.q),f=r.filas.filter(x=>!q||norm(x.join(' ')).includes(q));return f.map(([o,p,e,t])=>`<tr><td>${esc(o)}</td><td><b>${esc(p)}</b></td><td>${esc(e)}</td><td class="nw">${t?telLinks(t):'<span class="falta">Sin teléfono</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="none">Sin resultados.</td></tr>'}
+function listaLL(){const l=LL.lista||[];return l.length?`<h2 class="sec">Informes anteriores</h2><ul class="fls">${l.map(x=>`<li><button class="lnk" type="button" data-act="ll-bajar" data-n="${esc(x.nombre)}">${esc(x.nombre)}</button><span>${esc(x.fecha)}</span></li>`).join('')}</ul>`:''}
+function cambioHTML(){return LL.cambio?'<div class="msg info cambio"><span>Cambiaste las reglas del informe: volvé a generarlo para aplicarlas.</span><button class="btn sm pri" type="button" data-act="ll-gen">Volver a generar</button></div>':''}
+function marcarCambio(){LL.cambio=true;const c=$('#cambio');if(c)c.innerHTML=cambioHTML()}
+function reglasHTML(){
+  const c=LL.cfg.reglas,sg=LL.cfg.sugerencias,ab=Object.keys(c.abreviaturas).length;
+  const lista=(l,items,ph,dl)=>`<ul class="exl">${items.length?items.map(t=>`<li><span>${esc(t)}</span><button class="x" type="button" data-act="rg-q" data-l="${l}" data-t="${esc(t)}" aria-label="Quitar">×</button></li>`).join(''):'<li class="none">Ninguno.</li>'}</ul><div class="exa"><input id="rg-${l}"${dl?` list="dl-${l}"`:''} placeholder="${ph}" aria-label="Agregar: ${ph}" autocomplete="off"><button class="btn sm" type="button" data-act="rg-a" data-l="${l}">Agregar</button></div>${dl?`<datalist id="dl-${l}">${dl.map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`:''}`;
+  return`<section class="rg"><h3>Abreviaturas de equipos <span>${ab}</span></h3><p class="hint">Cómo figura cada equipo en el listado. Los cambios se guardan al salir del campo. Marcá "No incluir" para que un equipo no aparezca.</p>
+<input type="search" id="rgq" placeholder="Buscar equipo o abreviatura" value="${esc(LL.cq)}" aria-label="Buscar abreviaturas"><div class="abl" id="abl">${abFilas()}</div>
+<div class="aba"><input id="ab-e" list="dl-ab" placeholder="Equipo como figura en Calipso, sin S/N" aria-label="Equipo nuevo" autocomplete="off"><input id="ab-v" placeholder="Abreviatura" aria-label="Abreviatura nueva" autocomplete="off"><button class="btn sm" type="button" data-act="ab-a">Agregar</button></div><datalist id="dl-ab">${sg.equipos.filter(e=>!(e in c.abreviaturas)).map(v=>`<option value="${esc(v)}">`).join('')}</datalist></section>
+<div class="rgs"><section class="rg"><h3>Obras sociales que entran</h3><p class="hint">Además entran siempre las que empiezan con REGION y los pacientes de JAEJ. Alcanza con una parte del nombre (por ejemplo, PAMI).</p>${lista('obras_sociales',c.obras_sociales,'Obra social')}</section>
+<section class="rg"><h3>Palabras que dejan afuera un equipo</h3><p class="hint">Si el nombre del equipo tiene alguna de estas palabras, no entra (alquileres a hospitales).</p>${lista('palabras_excluidas',c.palabras_excluidas,'Palabra')}</section>
+<section class="rg"><h3>Equipos forzados</h3><p class="hint">Entran siempre, sin importar la obra social. El nombre tiene que coincidir exacto con Calipso, sin el número de serie.</p>${lista('equipos_forzados',c.equipos_forzados,'Equipo',sg.equipos)}</section>
+<section class="rg"><h3>Pacientes forzados</h3><p class="hint">Entran siempre con todos sus equipos. No importan mayúsculas, acentos ni espacios.</p>${lista('pacientes_forzados',c.pacientes_forzados,'Paciente',sg.pacientes)}</section></div>
+<p class="hint">Se guardan en la PC (datos\\Llamados preventivos\\configuracion.json) y se aplican la próxima vez que generes el informe.</p>`;
+}
+function abFilas(){
+  const c=LL.cfg.reglas.abreviaturas,q=norm(LL.cq),L=Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0])).filter(([k,v])=>!q||norm(k+' '+(v||'')).includes(q));
+  return L.map(([k,v])=>`<div class="ab${v===null?' no':''}"><span class="ab-e">${esc(k)}</span><input class="ab-v" data-ab="${esc(k)}" value="${esc(v??'')}" placeholder="${v===null?'No se incluye':'Abreviatura'}" aria-label="Abreviatura"${v===null?' disabled':''} autocomplete="off"><label class="chk"><input type="checkbox" data-abx="${esc(k)}"${v===null?' checked':''}> No incluir</label><button class="x" type="button" data-act="ab-q" data-k="${esc(k)}" aria-label="Quitar">×</button></div>`).join('')||'<p class="none">No hay abreviaturas que coincidan.</p>';
+}
+async function cargarReglas(){try{LL.cfg=await api('GET','/api/llamados/reglas')}catch(e){const b=$('#rgb');if(b)b.innerHTML=`<div class="msg warn">${esc(e.message)}</div>`;return}const b=$('#rgb');if(b)b.innerHTML=reglasHTML()}
+async function regla(d,ok,repintar=true){
+  try{LL.cfg=await api('POST','/api/llamados/reglas',{json:d});marcarCambio();if(repintar){const b=$('#rgb');if(b)b.innerHTML=reglasHTML()}if(ok)toast(ok);return true}
+  catch(e){toast(e.message);return false}
+}
+async function subirExcel(tipo,file){
+  if(!file)return;
+  if(!/\.xlsx$/i.test(file.name)){LL.msgs[tipo]={ok:false,t:'Tiene que ser un archivo .xlsx.'};pintarLlamados();return}
+  LL.busy=tipo;LL.msgs[tipo]=null;pintarLlamados();
+  try{const r=await api('POST','/api/llamados/subir?tipo='+tipo,{raw:file});TE.llamados[tipo]=r.archivo;LL.msgs[tipo]=r.aviso?{ok:false,t:r.aviso}:{ok:true,t:file.name===r.archivo.nombre?'Listo: archivo actualizado.':`Listo: se guardó ${file.name} como ${r.archivo.nombre}.`};if(tipo==='alquilados')LL.cfg=null}
+  catch(e){LL.msgs[tipo]={ok:false,t:e.message}}
+  LL.busy='';if(vista==='llamados'){pintarLlamados();if(LL.cfgOpen&&!LL.cfg)cargarReglas()}
+}
+async function generarLL(){
+  const a=TE.llamados.alquilados,d=a?Math.floor((Date.now()-a.ts)/864e5):0;
+  if(d>25&&!await dialogo({titulo:'¿Generar con este ALQUILADOS.xlsx?',texto:`El archivo se actualizó hace ${d} días. Si es de otro mes, subí primero el cubo nuevo de Calipso.`,si:'Generar igual'}))return;
+  LL.busy='gen';LL.err='';LL.msgs={};pintarLlamados();
+  try{const r=await api('POST','/api/llamados/procesar');LL.lista=r.lista;delete r.lista;LL.res=r;LL.q='';LL.cambio=false;LL.saOk={}}catch(e){LL.err=e.message}
+  LL.busy='';if(vista==='llamados'){pintarLlamados();const x=$('#llr .rhd');if(x&&!LL.err)x.scrollIntoView({behavior:'smooth',block:'start'})}
+}
+app.addEventListener('toggle',e=>{const d=e.target;if(d.id==='rgd'){LL.cfgOpen=d.open;if(d.open&&!LL.cfg)cargarReglas()}if(d.id==='lstd')LL.lstOpen=d.open},true);
+app.addEventListener('dragover',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.add('on')});
+app.addEventListener('dragleave',e=>{const d=e.target.closest('.drop');if(d&&!d.contains(e.relatedTarget))d.classList.remove('on')});
+app.addEventListener('drop',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('on');const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;if(d.id==='drop')subirPDF(f);else if(d.dataset.tipo)subirExcel(d.dataset.tipo,f)});
+['dragover','drop'].forEach(t=>addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&!e.target.closest('.drop'))e.preventDefault()}));
+
+/* ---------- diálogo y avisos ---------- */
+function dialogo({titulo,texto,si,peligro,input,unico}){
+  return new Promise(res=>{
+    const m=$('#modal'),antes=document.activeElement;
+    m.innerHTML=`<div class="mb" role="dialog" aria-modal="true" aria-labelledby="mT" aria-describedby="mP"><h2 id="mT">${esc(titulo)}</h2><p id="mP">${esc(texto)}</p>${input?'<input id="mI" type="password" autocomplete="off" aria-label="Clave">':''}<div class="ma">${unico?'':'<button class="btn" type="button" data-m="0">Cancelar</button>'}<button class="btn ${peligro?'danger':'pri'}" type="button" data-m="1">${esc(si)}</button></div></div>`;
+    m.hidden=false;(input?$('#mI'):m.querySelector('[data-m="0"]')||m.querySelector('[data-m="1"]')).focus();
+    const fin=v=>{m.hidden=true;m.innerHTML='';document.removeEventListener('keydown',kd,true);if(antes&&antes.focus)antes.focus();res(v)};
+    const kd=e=>{if(e.key==='Escape'){e.preventDefault();fin(false)}else if(e.key==='Enter'&&input&&e.target.id==='mI'){e.preventDefault();fin($('#mI').value)}else if(e.key==='Tab'){const f=[...m.querySelectorAll('button,input')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};
+    document.addEventListener('keydown',kd,true);
+    m.onclick=e=>{const b=e.target.closest('[data-m]');if(b)fin(b.dataset.m==='1'?(input?$('#mI').value:true):false);else if(e.target===m)fin(false)};
+  });
+}
+let tT;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{e.hidden=true},4500)}
+
+/* ---------- planilla ---------- */
+const SHEET_CSS=`.sh{width:1123px;min-height:794px;padding:34px 40px;background:#fff;color:#111;font:12px/1.3 Arial,Helvetica,sans-serif;text-align:left}
+.sh *{box-sizing:border-box}.sh-hd{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:2.5px solid #111;padding-bottom:10px;margin-bottom:16px}
+.sh h1{font:800 22px/1.1 Arial,Helvetica,sans-serif;margin:0}.sh-hd p{margin:4px 0 0;font-size:11.5px;color:#444}
+.sh-refs{font:800 19px/1.2 Arial,Helvetica,sans-serif;text-align:right;max-width:64%}
+.sh-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 18px;align-items:start}
+.sh-p{width:100%;border-collapse:collapse;border:1.6px solid #111;break-inside:avoid;page-break-inside:avoid}
+.sh-p th,.sh-p td{border:1px solid #111;padding:3px 7px;height:26px;vertical-align:middle;text-align:left}
+.sh-p .pac{background:#e2e2e2;font:700 14px/1.2 Arial,Helvetica,sans-serif;padding:7px 9px;height:auto}
+.sh-p .pac span{float:right;font-weight:700;font-size:12px;margin-left:10px}.sh-p .pac small{display:block;font-weight:400;font-size:11px;color:#333;margin-top:1px}
+.sh-p .ch th{font-size:9.5px;font-weight:700;color:#444;background:#f5f5f5;height:auto;padding:3px 7px}
+.sh-p .q{width:42px;text-align:right;font-weight:700;font-size:13px}.sh-p .k{width:108px}.sh-p .s{width:168px;font:700 12px "Courier New",monospace;overflow-wrap:anywhere}
+.sh-p .mono{font:700 12.5px "Courier New",monospace;white-space:nowrap}
+.sh-p .mk{font-weight:700;text-align:center}.sh-p .tl{font-weight:700;font-size:13px;padding-left:10px}
+.sh-p .rq{background:#111;color:#fff}.sh-p .sh-ob td{font-size:11px;height:auto;padding:5px 7px}
+.sh-leg{display:inline-block;width:10px;height:10px;background:#111;vertical-align:-1px;margin-right:4px}
+.sh-vac{border:1.5px dashed #bbb;border-radius:6px;padding:60px 20px;text-align:center;color:#888;font-size:15px}`;
+const PRINT_CSS=`html,body{margin:0;background:#8d8d8d}.bar{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px;background:#17202e;color:#fff;font:14px Arial,sans-serif}
+.bar button{font:700 15px Arial,sans-serif;padding:10px 20px;border:0;border-radius:6px;background:#0043f0;color:#fff;cursor:pointer}.sh{margin:18px auto;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+@page{size:A4 landscape;margin:9mm}@media print{html,body{background:#fff}.bar{display:none}.sh{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}.sh-p .pac,.sh-p .ch th,.sh-p .rq,.sh-leg{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
+const refsDe=L=>[...new Set(L.map(p=>String(p.ref||'').trim()).filter(Boolean))];
+function bloque(p){
+  const R2=[],td=(c,v,x='')=>`<td class="${c}"${x}>${v}</td>`;
+  p.equipos.filter(e=>String(e.desc).trim()).forEach(e=>R2.push(`<tr>${td('q',esc(e.cant))}<td><b>${esc(e.desc)}</b></td>${td('k','')}${td('s',esc((e.series||[]).filter(x=>String(x).trim()).join(', ')))}</tr>`));
+  const ins=p.insumos.filter(i=>String(i.codigo+i.desc).trim());
+  ins.filter(i=>!i.mask).forEach(i=>R2.push(`<tr>${td('q',esc(i.cant))}<td>${i.desc?esc(i.desc):`<span class="mono">${esc(i.codigo)}</span>`}${i.talle?' · talle '+esc(i.talle):''}</td>${td('k mono',i.desc?esc(i.codigo):'')}${td('s',esc(i.lote))}</tr>`));
+  ins.filter(i=>i.mask).forEach(i=>{
+    const{ts,ped}=tallesDe(i);
+    const nom=esc(maskName(i.desc))+(i.codigo&&!norm(i.desc).includes(norm(i.codigo))?`<br><span class="mono">${esc(i.codigo)}</span>`:'')+(!ped&&i.cant>1?`<br>${esc(i.cant)} u.`:'');
+    ts.forEach((t,k)=>R2.push(`<tr>${td('q',t===ped?esc(i.cant):'')}${k===0?`<td class="mk" rowspan="${ts.length}">${nom}</td>`:''}${td('tl'+(t===ped?' rq':''),t==='_'?'Talle ____':'Talle '+esc(t))}${td('s',esc((i.lotes||{})[t]))}</tr>`));
+  });
+  if(!R2.length)R2.push(`<tr>${td('q','')}<td></td>${td('k','')}${td('s','')}</tr>`);
+  return`<table class="sh-p"><thead><tr><th class="pac" colspan="4">${p.ref?`<span>${esc(p.ref)}</span>`:''}${esc(p.paciente)||'Paciente sin nombre'}${p.cliente||p.nroReserva?`<small>${esc([p.cliente,p.nroReserva?'Reserva N° '+p.nroReserva:''].filter(Boolean).join(' · '))}</small>`:''}</th></tr><tr class="ch"><th class="q">Cant.</th><th>Producto</th><th class="k">Código / Talle</th><th class="s">N° de serie / Lote</th></tr></thead><tbody>${R2.join('')}${String(p.observaciones||'').trim()?`<tr class="sh-ob"><td colspan="4"><b>Obs.:</b> ${esc(p.observaciones)}</td></tr>`:''}</tbody></table>`;
+}
+function hoja(L){
+  const refs=refsDe(L),hayPed=L.some(p=>p.insumos.some(i=>i.mask&&i.talle));
+  return`<article class="sh"><header class="sh-hd"><div><h1>Armado de reservas</h1><p>Fecha: ${hoy()} · ${plural(L.length,'paciente','pacientes')}${hayPed?' · <span class="sh-leg"></span>talle pedido en el mail':''}</p></div><div class="sh-refs">${esc(refs.join(' · '))}</div></header>${L.length?`<div class="sh-g">${L.map(bloque).join('')}</div>`:'<div class="sh-vac">Pegá una tabla de reserva para sumar el primer paciente.</div>'}</article>`;
+}
+const printDoc=(L,auto)=>`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Armado de reservas</title><style>${SHEET_CSS}${PRINT_CSS}</style></head><body><div class="bar"><span>${plural(L.length,'paciente','pacientes')} · A4 apaisada</span><button onclick="window.print()">Imprimir</button></div>${hoja(L)}${auto?`<script>addEventListener('load',function(){setTimeout(function(){window.print()},400)})<\/script>`:''}</body></html>`;
+function imprimir(){
+  const L=R.filter(r=>r.enPlanilla!==false);
+  if(!L.length){toast('No hay reservas marcadas para la planilla.');return}
+  const f=document.createElement('iframe');f.title='Planilla';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('No se pudo abrir la impresión.')}setTimeout(()=>f.remove(),60000)};
+  f.srcdoc=printDoc(L,false);document.body.append(f);
+}
+
+route();iniciar();
+}
+</script>
+</body>
+</html>

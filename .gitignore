@@ -1,0 +1,10 @@
+# Datos de la PC: reservas, informes, Excel de pacientes, plantilla con firma y reglas.
+# Nunca se suben a GitHub.
+datos/
+
+__pycache__/
+*.pyc
+*.tmp
+.vscode/
+Thumbs.db
+desktop.ini

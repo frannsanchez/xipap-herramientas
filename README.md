@@ -1,0 +1,38 @@
+# XIPAP · Herramientas internas
+
+Portal interno que corre en una PC de la empresa y se usa desde esa PC y desde el celular por la red local (Wi-Fi).
+
+| Sector | Herramienta | Qué hace |
+|---|---|---|
+| Stock | Armado de pedidos | Lee las tablas de reserva del mail, permite completar serie, lote y N° de reserva desde el celular e imprime la planilla de armado. |
+| Servicio técnico | Informe técnico | Completa el Informe de Control Técnico a partir del PDF de servicio del fabricante (RESMED) y lo une en un solo PDF. |
+| Servicio | Llamados preventivos | Arma el listado mensual de pacientes con equipos alquilados cruzando el cubo de Calipso con los contactos. Las reglas se editan desde la página. |
+
+## Datos sensibles
+
+Todo lo que tenga datos de pacientes o personales queda **solo en la PC**, en la carpeta `datos/`, que está en `.gitignore`:
+reservas, Excel de Calipso y contactos, informes generados, la plantilla del informe (tiene firma) y las reglas de llamados (incluyen pacientes forzados).
+Este repositorio tiene solo código.
+
+## Instalación (una sola vez)
+
+1. Instalar [Python](https://www.python.org/downloads/) (marcar *Add python.exe to PATH*) y [Git](https://git-scm.com/download/win).
+2. Ejecutar `Instalar_XIPAP.bat`: descarga el repositorio en `C:\XIPAP`, copia la plantilla y los forzados de la carpeta `Scripts` del Escritorio, instala las librerías y crea el acceso directo **XIPAP Herramientas** en el Escritorio.
+
+Para el Informe técnico, la PC necesita Microsoft Word o LibreOffice.
+
+## Actualizaciones
+
+`Iniciar.bat` baja la última versión de GitHub cada vez que se abre, y la página tiene **Menú › Buscar actualizaciones**, que la instala y reinicia el servidor sola. La carpeta `datos/` nunca se toca.
+
+## Estructura
+
+```
+servidor.py            servidor local (biblioteca estándar de Python) y API
+app/tareas.py          lo que la página le pide a la PC (archivos, reglas, versión)
+app/informe_tecnico.py Informe técnico
+app/llamados.py        Llamados preventivos
+app/configuracion_inicial.json  reglas de arranque de Llamados (sin pacientes)
+web/index.html         la página (una sola, sin dependencias de compilación)
+datos/                 solo en la PC, nunca en el repositorio
+```

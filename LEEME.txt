@@ -1,0 +1,67 @@
+﻿XIPAP · HERRAMIENTAS INTERNAS
+==============================
+
+La app corre en esta PC y se usa desde la PC y desde el celular conectado al
+mismo Wi-Fi. Los datos (reservas, informes, Excel, reglas, plantilla) quedan
+solo en la carpeta "datos" de esta PC y nunca se suben a internet.
+
+
+INSTALACIÓN (una sola vez)
+   1. Instalar Python: https://www.python.org/downloads/
+      En la primera pantalla marcar "Add python.exe to PATH".
+   2. Instalar Git: https://git-scm.com/download/win (opciones por defecto).
+   3. Doble clic en Instalar_XIPAP.bat. La primera vez se abre el navegador
+      para iniciar sesión en GitHub. El instalador:
+        - descarga la app en C:\XIPAP,
+        - copia la plantilla del informe y los equipos/pacientes forzados
+          desde la carpeta Scripts del Escritorio,
+        - instala las librerías,
+        - crea el acceso directo "XIPAP Herramientas" en el Escritorio.
+   Para el Informe técnico hace falta Microsoft Word o LibreOffice.
+
+
+USO DIARIO
+   - Doble clic en "XIPAP Herramientas" del Escritorio. Se abre una ventana
+     negra (no la cierres mientras se use) y la página en el navegador.
+   - Windows puede preguntar si Python puede usar la red: marcar "Redes
+     privadas" y "Permitir acceso". Sin esto el celular no se conecta.
+   - En el celular: mismo Wi-Fi que la PC, escanear el QR de la página de
+     inicio o escribir la dirección que muestra.
+
+
+ACTUALIZACIONES
+   - Se bajan solas cada vez que abrís "XIPAP Herramientas".
+   - También desde la página: Menú › Buscar actualizaciones. Se instalan y el
+     servidor se reinicia solo.
+   - La carpeta "datos" nunca se toca al actualizar.
+
+
+DÓNDE QUEDAN LOS DATOS (C:\XIPAP\datos)
+   - reservas.json ................... reservas del Armado de pedidos
+   - Informes tecnicos\ ............... informes técnicos generados
+   - Llamados preventivos\ ............ Excel del mes, listados y reglas
+   - plantillas\ ...................... plantilla Word del informe
+   Para hacer un respaldo, copiá la carpeta "datos" completa.
+
+
+OPCIONES (abrir C:\XIPAP\datos\servidor.json con el Bloc de notas)
+   - "CLAVE": "1234"  → pide una clave la primera vez en cada dispositivo.
+   - "PUERTO": 8080   → cambialo si otro programa ya usa ese puerto.
+   - "ABRIR_NAVEGADOR": false → para que no abra el navegador al iniciar.
+   Después de cambiar algo, cerrá la ventana negra y volvé a abrir la app.
+   No modifiques los archivos de la app a mano (servidor.py, app, web):
+   eso frena las actualizaciones automáticas.
+
+
+QUE ARRANQUE SOLO AL PRENDER LA PC
+   - Windows + R, escribir  shell:startup  y Enter.
+   - Copiar ahí el acceso directo "XIPAP Herramientas" del Escritorio.
+
+
+SI EL CELULAR NO CONECTA
+   - Revisá que la ventana negra siga abierta y que el celular esté en el
+     mismo Wi-Fi (no con datos móviles).
+   - Panel de control › Firewall de Windows › Permitir una aplicación ›
+     Python, con "Privada" tildado.
+   - Algunas redes aíslan los dispositivos del Wi-Fi: Sistemas tiene que
+     permitir el acceso al puerto 8080 de esta PC.
