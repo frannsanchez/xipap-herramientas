@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>XIPAP · Herramientas internas</title>
-<meta name="claude:search" content="Portal interno de herramientas por sector de una empresa de tecnología hospitalaria, con el logo de la empresa en azul, verde y gris. El inicio muestra el logo y un código QR para conectar el celular; un menú lateral lleva a los sectores. El sector Stock tiene la herramienta de armado de pedidos: se pegan las tablas de reserva del mail, se completan número de serie, lote y número de reserva desde el celular, se agregan observaciones, se eligen las reservas que van a la planilla A4 y se eliminan las terminadas con confirmación. Servicio técnico genera el Informe de Control Técnico desde el PDF del fabricante y Servicio arma el listado mensual de llamados preventivos desde dos Excel. Funciona en la PC del trabajo y en el teléfono como extensión, dentro de la red local.">
+<meta name="claude:search" content="Portal interno de herramientas por sector de una empresa de tecnología hospitalaria, con el logo de la empresa en azul, verde y gris. El inicio muestra el logo y un código QR para conectar el celular; un menú lateral lleva a los sectores. El sector Stock tiene la herramienta de armado de pedidos: se pegan las tablas de reserva del mail, se completan número de serie, lote y número de reserva desde el celular, se agregan observaciones, se eligen las reservas que van a la planilla A4 y se eliminan las terminadas con confirmación. El sector Stock también completa e imprime los remitos manuales directo sobre el formulario preimpreso. Servicio técnico genera el Informe de Control Técnico desde el PDF del fabricante y Servicio arma el listado mensual de llamados preventivos desde dos Excel. Funciona en la PC del trabajo y en el teléfono como extensión, dentro de la red local.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: portal interno de una empresa de tecnología hospitalaria: limpio, confiable, rápido de usar con una mano
    IDEA: las órbitas del logo XIPAP; cada sector es un punto que gira alrededor de la empresa
@@ -264,6 +265,43 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 .cnt-a{display:flex;align-items:center;gap:10px}.cnt-a .btn{min-height:40px}
 .msg.cambio{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
 </style>
+<style>
+/* remitos */
+.rm-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);gap:24px;align-items:start}
+@media(max-width:980px){.rm-g{grid-template-columns:minmax(0,1fr)}}
+.rm-pv{position:sticky;top:76px}@media(max-width:980px){.rm-pv{position:static}}
+.fs{border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;margin:0 0 14px;background:var(--bg)}
+.fs h2{font-size:19px}.fs-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.fs>h2{margin-bottom:6px}.fs>.hint{margin-top:0}
+.rf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px 12px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute);grid-column:span 3;margin-top:8px}
+.fld.w6{grid-column:1/-1}.fld.w4{grid-column:span 4}.fld.w2{grid-column:span 2}
+@media(max-width:600px){.fld,.fld.w4,.fld.w2{grid-column:1/-1}}
+.fld .rq{color:var(--danger);font-style:normal}
+.rf input,.rf textarea,.rmb input,.rmb textarea{min-height:46px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;font-weight:400}
+.rf textarea,.rmb textarea{resize:vertical;line-height:1.4}
+.rf input:focus,.rf textarea:focus,.rmb input:focus,.rmb textarea:focus{border-color:var(--blue);outline:0}
+.fld.bad input{border-color:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 18%,transparent)}
+.fch{display:flex;gap:8px;max-width:440px}.fch input{flex:1;cursor:pointer}
+.ftx{font-size:13px;font-weight:500}.ftx.warn{color:light-dark(#9a5b00,#ffb547)}
+.rmc{font-size:14px;font-weight:600;color:var(--mute)}.rmc.bad{color:var(--danger)}
+.rmb{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin-bottom:10px;background:var(--soft)}
+.rmb-h{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.rmb-h .tag{flex:1;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.mv{width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--mute);cursor:pointer;font-size:17px;line-height:1}
+.mv:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}.mv:disabled{opacity:.35;cursor:default}
+.rmb .x{width:40px;min-height:40px}
+.rmb input.sub{font-weight:700;margin-bottom:10px}
+.ri,.rih{display:grid;grid-template-columns:68px 136px minmax(0,1fr) 40px;gap:6px;align-items:center;margin-bottom:6px}
+.rih{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:2px}
+.ri.ob{grid-template-columns:52px minmax(0,1fr) 40px}.ri.ob span{font-weight:700;color:var(--mute);text-align:right;font-size:15px}
+@media(max-width:600px){.rih{display:none}.ri{grid-template-columns:64px minmax(0,1fr) 40px;grid-template-areas:"q k x" "n n n";padding-bottom:6px;border-bottom:1px dashed var(--line)}.ri .q{grid-area:q}.ri .k{grid-area:k}.ri .n{grid-area:n}.ri .x{grid-area:x}.ri.ob{grid-template-areas:none;border:0}}
+.rmadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.rm-pvh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-bottom:8px;font-size:14px;color:var(--mute)}.rm-pvh b{font-size:17px;color:var(--ink)}
+.rm-pag{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.rm-pag:empty{display:none}.rm-pag .on{border-color:var(--blue);color:var(--blue)}
+.rm-hoja{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 14px 34px -22px rgba(10,30,80,.45);overflow:hidden}
+.rm-hoja svg{display:block;width:100%;height:auto}
+</style>
 <main id="app"></main>
 <div id="modal" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -282,13 +320,14 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k
 
 /* ---------- sectores y herramientas: para sumar uno nuevo, agregalo a esta lista ---------- */
 const SECTORES=[
-  {id:'stock',nombre:'Stock',desc:'Depósito, reservas y preparación de pedidos.',herr:[
-    {id:'armado',nombre:'Armado de pedidos',desc:'Pegá las tablas de reserva del mail, completá serie y lote desde el celular e imprimí la planilla si hace falta.'}]},
+  {id:'stock',nombre:'Stock',desc:'Depósito, reservas, preparación de pedidos y remitos.',herr:[
+    {id:'armado',nombre:'Armado de pedidos',desc:'Pegá las tablas de reserva del mail, completá serie y lote desde el celular e imprimí la planilla si hace falta.'},
+    {id:'remito',nombre:'Remitos',desc:'Completá el remito manual y imprimilo directo sobre el formulario preimpreso, sin imagen de fondo.'}]},
   {id:'servicio-tecnico',nombre:'Servicio técnico',desc:'Informes de control técnico de equipos.',herr:[
     {id:'informe',nombre:'Informe técnico',desc:'Generá el Informe de Control Técnico a partir del PDF de servicio del fabricante.'}]},
   {id:'servicio',nombre:'Servicio',desc:'Seguimiento de pacientes con equipos alquilados.',herr:[
     {id:'llamados',nombre:'Llamados preventivos',desc:'Armá el listado mensual de pacientes a llamar, cruzando alquilados y contactos.'}]}];
-const HERR=['armado','informe','llamados'];
+const HERR=['armado','remito','informe','llamados'];
 const secDe=t=>SECTORES.find(s=>s.herr.some(h=>h.id===t));
 
 /* ---------- lectura de la tabla del mail ---------- */
@@ -460,7 +499,7 @@ function route(){
 }
 let abrirPara='';
 addEventListener('hashchange',()=>{abrirDatos=false;cerrarMenu(false);route()});
-function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,informe:vInforme,llamados:vLlamados})[vista]();miga()}
+function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,remito:vRemito,informe:vInforme,llamados:vLlamados})[vista]();miga()}
 function refresh(){
   if(vista==='armado')pintarArmado();
   else if(vista==='reserva'){const a=document.activeElement;if(a&&app.contains(a)&&a.matches('input,textarea'))pendRender=true;else vReserva()}
@@ -495,6 +534,7 @@ function qr(){
 }
 const ICOS={
   armado:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="6" y="5" width="22" height="26" rx="3" stroke="#0043f0" stroke-width="2.2"/><rect x="12" y="2.5" width="10" height="5" rx="1.5" style="fill:var(--bg)" stroke="#0043f0" stroke-width="2.2"/><path d="M11 15.5l2.2 2.2L17 14M11 23.5l2.2 2.2L17 22" stroke="#24c700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 16h4M20 24h4" style="stroke:var(--gray)" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  remito:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="6" y="3" width="22" height="28" rx="2.5" stroke="#0043f0" stroke-width="2.2"/><path d="M10.5 9.5h7" stroke="#0043f0" stroke-width="2.2" stroke-linecap="round"/><path d="M10.5 15.5h13M10.5 20h13M10.5 24.5h8" style="stroke:var(--gray)" stroke-width="2" stroke-linecap="round"/><path d="M20.5 9l1.8 1.8 3.2-3.3" stroke="#24c700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   informe:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M9 3h11l7 7v19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 3v7h7" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 17h10M12 21.5h10" style="stroke:var(--gray)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 26.5l2 2 4-4" stroke="#24c700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   llamados:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M8.5 5h4.2l2.3 6-3 1.9a15 15 0 0 0 7.1 7.1l1.9-3 6 2.3v4.2A2.5 2.5 0 0 1 24.5 26C15 25.5 8.5 19 8 9.5A2.5 2.5 0 0 1 8.5 5z" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 5.5a8 8 0 0 1 7.5 7.5M21 10a3.6 3.6 0 0 1 3 3" stroke="#24c700" stroke-width="2.2" stroke-linecap="round"/></svg>`};
 function vSector(){
@@ -905,6 +945,213 @@ function imprimir(){
   f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('No se pudo abrir la impresión.')}setTimeout(()=>f.remove(),60000)};
   f.srcdoc=printDoc(L,false);document.body.append(f);
 }
+
+/* ---------- remitos ---------- */
+const RM_PT=25.4/72,RM_FAM='Calibri, Carlito, Arial, sans-serif';
+/* Posiciones en mm sobre la hoja A4, tomadas del Word del remito que se usaba. "y" es la línea de base del texto. */
+const RML={dia:{x:143.5,y:51.0,w:37},anio:{x:188.3,y:51.3,w:17},senor:{x:26.3,y:86.5,w:179},domicilio:{x:25.4,y:94.5,w:94},localidad:{x:140.8,y:94.4,w:65},
+  iva:{x:19.1,y:102.9,w:99},cuit:{x:136.0,y:102.7,w:69},sv:{x:204.2,y:119.1,w:58},oc:{x:204.2,y:126.8,w:42},obs:{x:9.2,w:127.2},
+  cant:15.0,cod:{x:26.5,w:18},desc:{x:48.0,w:155.4},fila0:143.2,paso:7.408,filas:17};
+const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+const rmItem=()=>({cant:'',cod:'',nom:''});
+const rmNuevo=()=>({fecha:'',senor:'',domicilio:'',localidad:'',iva:'',cuit:'',sv:'',oc:'',obs:'',desc:[{t:'grupo',sub:'',items:[rmItem()]}]});
+let RM=(()=>{try{const o=JSON.parse(ls.get('xipap.remito'));if(o&&Array.isArray(o.desc))return Object.assign(rmNuevo(),o)}catch(_){}return rmNuevo()})();
+let RMAJ=(()=>{try{const o=JSON.parse(ls.get('xipap.remito.ajuste'));if(o)return{x:+o.x||0,y:+o.y||0}}catch(_){}return{x:0,y:0}})();
+let RMP=0,rmCv=null,rmRaf=0;
+const rmGuardar=()=>ls.set('xipap.remito',JSON.stringify(RM));
+const txt=v=>String(v??'').trim();
+function rmAncho(t,pt,b){if(!rmCv)rmCv=document.createElement('canvas').getContext('2d');rmCv.font=`${b?700:400} 100px ${RM_FAM}`;return rmCv.measureText(t).width/100*pt*RM_PT}
+function rmPartir(t,pt,b,w){
+  const out=[];
+  String(t).replace(/\s+$/,'').split('\n').forEach(par=>{
+    let line='';
+    for(let p of par.split(/\s+/).filter(Boolean)){
+      while(p&&rmAncho(p,pt,b)>w){if(line){out.push(line);line=''}let k=p.length;while(k>1&&rmAncho(p.slice(0,k),pt,b)>w)k--;out.push(p.slice(0,k));p=p.slice(k)}
+      if(!p)continue;
+      const t2=line?line+' '+p:p;if(rmAncho(t2,pt,b)<=w)line=t2;else{out.push(line);line=p}
+    }
+    out.push(line);
+  });
+  return out;
+}
+/* cada renglón de la descripción: cantidad, código, texto (cantidad y código van en el primer renglón del ítem) */
+function rmFilas(desc){
+  const F=[],tx=(t,b)=>rmPartir(t,12,b,RML.desc.w).forEach(s=>F.push({c:'',k:'',t:s,b,cont:false}));
+  desc.forEach(bl=>{
+    if(bl.t==='texto'){const t=String(bl.txt||'').replace(/\s+$/,'').replace(/^\s*\n/,'');if(t.trim())tx(t,false);return}
+    if(bl.t==='obs'){if(txt(bl.txt))tx('OBS: '+txt(bl.txt),false);return}
+    if(txt(bl.sub))tx(txt(bl.sub),true);
+    (bl.items||[]).forEach(it=>{
+      if(it.obs){if(txt(it.txt))tx('OBS: '+txt(it.txt),false);return}
+      const c=txt(it.cant),k=txt(it.cod),n=txt(it.nom);if(!c&&!k&&!n)return;
+      (n?rmPartir(n,12,false,RML.desc.w):['']).forEach((s,m)=>F.push({c:m?'':c,k:m?'':k,t:s,b:false,cont:m>0}));
+    });
+  });
+  return F;
+}
+/* si no entra en un remito, cada hoja (menos la última) termina con "Continúa en RMT N°" (P-IO-03) */
+function rmHojas(F){
+  const N=RML.filas;if(F.length<=N)return[F];
+  const H=[];let r=F.slice();
+  while(r.length>N){let k=N-1;while(k>0&&r[k].cont)k--;if(k>1&&r[k-1].b)k--;if(k<=0)k=N-1;H.push([...r.slice(0,k),{c:'',k:'',t:'CONTINÚA EN RMT N° ______________',b:false}]);r=r.slice(k)}
+  H.push(r);return H;
+}
+function rmCab(){
+  const c={},f=/^(\d{4})-(\d{2})-(\d{2})$/.exec(RM.fecha||'');
+  const una=(k,v)=>{const L=RML[k];v=String(v||'').replace(/\s+/g,' ').trim();if(!v)return;let p=12,a=rmAncho(v,p);if(a>L.w){p=Math.max(8,12*L.w/a);a=rmAncho(v,p)}c[k]={t:v,pt:p,over:a>L.w+.3}};
+  if(f){una('dia',`${+f[3]} DE ${MESES[+f[2]-1]}`);una('anio',f[1])}
+  ['senor','domicilio','localidad','iva','cuit','sv','oc'].forEach(k=>una(k,RM[k]));
+  const o=txt(RM.obs);
+  if(o){let L2=rmPartir(o,12,false,RML.obs.w);if(L2.length<=2)c.obs={ls:L2,pt:12,y:[118.6,126.0]};else{L2=rmPartir(o,10,false,RML.obs.w);c.obs={ls:L2.slice(0,3),pt:10,y:[117.2,121.6,126.0],over:L2.length>3}}}
+  return c;
+}
+const rmCodPt=k=>{const a=rmAncho(k,10);return a>RML.cod.w?Math.max(7,10*RML.cod.w/a):10};
+function rmProblemas(c,F){
+  const N={dia:'Fecha',senor:'Señor(es)',domicilio:'Domicilio',localidad:'Localidad',iva:'I.V.A.',cuit:'C.U.I.T.',sv:'S.V',oc:'Orden de compra'},P=[];
+  Object.keys(N).forEach(k=>{if(c[k]&&c[k].over)P.push(N[k])});
+  if(c.obs&&c.obs.over)P.push('Observaciones');
+  if(F.some(r=>r.k&&rmAncho(r.k,rmCodPt(r.k))>RML.cod.w+.3))P.push('un código');
+  return P;
+}
+const RM_GUIA=(()=>{
+  const L=(x1,y1,x2,y2,d)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"${d?' stroke-dasharray=".5 .7"':''}/>`;
+  const T=(x,y,s,z=3.1,a,b)=>`<text x="${x}" y="${y}" font-size="${z}"${a?` text-anchor="${a}"`:''}${b?' font-weight="700"':''}>${s}</text>`;
+  let l=L(6,77.6,207.4,77.6)+L(115.5,47.3,115.5,77.6)+L(140,51.6,181,51.6)+L(186.5,51.9,205.5,51.9)
+    +L(24.5,87.2,207,87.2,1)+L(22.5,95.4,118.5,95.4,1)+L(141,95.85,207,95.85,1)+L(15.5,103.65,118.5,103.65,1)+L(134,104.15,207,104.15,1)
+    +'<rect x="6.1" y="111.8" width="201.5" height="15.75"/>'+L(138.6,111.8,138.6,127.55)+L(138.6,119.9,207.6,119.9)
+    +'<rect x="5.85" y="130.25" width="201.05" height="133.65"/>'+L(23.55,130.25,23.55,263.9)+L(45.05,130.25,45.05,263.9);
+  for(let i=0;i<17;i++){const y=(137.6+i*7.4294).toFixed(2);l+=L(5.85,y,206.9,y)}
+  const x=T(105,30,'Encabezado preimpreso del formulario',3.4,'middle')+T(129.2,51.4,'Bs. As.,',3.1,0,1)+T(182.6,51.4,'de',3.1,0,1)
+    +T(7,86.9,'Señor(es):')+T(7,95.3,'Domicilio:')+T(122,95.7,'Localidad:')+T(7,103.6,'I.V.A.:')+T(122,104.1,'C.U.I.T.:')
+    +T(7.6,114.7,'Observaciones:',2.3)+T(139.4,116.3,'S.V',2.3)+T(139.4,123,'Orden De',2.3)+T(139.4,126.5,'Compra',2.3)
+    +T(14.7,135,'Cantidad',2.6,'middle')+T(34.3,135,'Código',2.6,'middle')+T(126,135,'Descripción',2.6,'middle');
+  return`<g stroke="#b3bdcc" stroke-width=".3" fill="none">${l}</g><g fill="#97a2b5" font-family="Arial, sans-serif">${x}</g>`;
+})();
+function rmSVG(F,c,o={}){
+  const T=(x,y,t,pt,b,a,over)=>`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${(pt*RM_PT).toFixed(3)}"${b?' font-weight="700"':''}${a?` text-anchor="${a}"`:''}${over&&o.marcar?' fill="#d32f2f"':''}>${esc(t)}</text>`;
+  let s='';
+  ['dia','anio','senor','domicilio','localidad','iva','cuit'].forEach(k=>{const v=c[k];if(v)s+=T(RML[k].x,RML[k].y,v.t,v.pt,0,0,v.over)});
+  ['sv','oc'].forEach(k=>{const v=c[k];if(v)s+=T(RML[k].x,RML[k].y,v.t,v.pt,0,'end',v.over)});
+  if(c.obs)c.obs.ls.forEach((l,i)=>{s+=T(RML.obs.x,c.obs.y[i],l,c.obs.pt,0,0,c.obs.over)});
+  F.forEach((r,i)=>{const y=RML.fila0+i*RML.paso;
+    if(r.c)s+=T(RML.cant,y,r.c,10,0,'middle');
+    if(r.k){const p=rmCodPt(r.k);s+=T(RML.cod.x,y,r.k,p,0,0,rmAncho(r.k,p)>RML.cod.w+.3)}
+    if(r.t)s+=T(RML.desc.x,y,r.t,12,r.b)});
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297"${o.mm?' width="210mm" height="297mm"':''} role="img" aria-label="Remito">${o.guia?RM_GUIA:''}<g font-family="${RM_FAM}" fill="#000"${o.dx||o.dy?` transform="translate(${+o.dx||0} ${+o.dy||0})"`:''}>${s}</g></svg>`;
+}
+const rmDoc=(H,c)=>`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Remito</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff}.pg{width:210mm;height:296mm;overflow:hidden;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.pg svg{display:block;width:210mm;height:297mm}</style></head><body>${H.map(F=>`<div class="pg">${rmSVG(F,c,{mm:true,dx:RMAJ.x,dy:RMAJ.y})}</div>`).join('')}</body></html>`;
+function rmDest(){try{const d=JSON.parse(ls.get('xipap.remito.dest'));return Array.isArray(d)?d:[]}catch(_){return[]}}
+
+function vRemito(){
+  const v=k=>esc(RM[k]),fld=(k,l,c,ex='')=>`<label class="fld ${c}">${l}<input data-rm="${k}" value="${v(k)}" autocomplete="off"${ex}></label>`;
+  app.innerHTML=`<section class="band"><div class="wrap"><h1 class="pt">Remitos</h1><p class="lead">Completá el remito y imprimilo directo sobre el formulario preimpreso.</p>
+<div class="rm-g"><div id="rmf">
+<div class="fs"><h2>Datos del remito</h2><div class="rf">
+  <div class="fld w6"><label for="rm-fecha">Fecha</label><div class="fch"><input type="date" id="rm-fecha" data-rm="fecha" value="${v('fecha')}"><button class="btn sm" type="button" data-rma="hoy">Hoy</button><button class="btn sm" type="button" data-rma="sinf">Sin fecha</button></div><span class="ftx" id="rm-ftx"></span></div>
+  <label class="fld w6" id="rm-fs"><span>Señor(es) <i class="rq" aria-hidden="true">*</i></span><input id="rm-senor" data-rm="senor" value="${v('senor')}" list="rm-dl" autocomplete="off" aria-required="true"></label>
+  ${fld('domicilio','Domicilio','w4')}${fld('localidad','Localidad','w2')}${fld('iva','I.V.A.','',' list="rm-iva"')}${fld('cuit','C.U.I.T.','',' inputmode="numeric"')}${fld('sv','S.V','')}${fld('oc','Orden de compra','')}
+</div><datalist id="rm-dl">${rmDest().map(d=>`<option value="${esc(d.senor)}">`).join('')}</datalist><datalist id="rm-iva">${['RESPONSABLE INSCRIPTO','CONSUMIDOR FINAL','EXENTO','MONOTRIBUTO'].map(o=>`<option value="${o}">`).join('')}</datalist></div>
+<div class="fs"><h2>Observaciones</h2><p class="hint">Va en el recuadro Observaciones: paciente, área o tarea (por ejemplo, MANTENIMIENTO). Hasta 2 renglones.</p><div class="rf"><label class="fld w6" style="margin-top:0"><span class="vh">Observaciones</span><textarea data-rm="obs" rows="2">${v('obs')}</textarea></label></div></div>
+<div class="fs"><div class="fs-h"><h2>Descripción</h2><span class="rmc" id="rmc"></span></div><div id="rmd">${rmBloques()}</div>
+<div class="rmadd"><button class="btn sm" type="button" data-rma="add-grupo">+ Subtítulo con ítems</button><button class="btn sm" type="button" data-rma="add-texto">+ Texto</button><button class="btn sm" type="button" data-rma="add-obs">+ OBS</button></div></div>
+</div>
+<aside class="rm-pv"><div class="rm-pvh"><b>Vista previa</b><span>La guía gris no se imprime</span></div><div class="rm-pag" id="rm-pag"></div><div class="rm-hoja" id="rm-hoja"></div><div id="rm-pr"></div>
+<div class="acts"><button class="btn pri big" type="button" id="rm-bi" data-rma="imprimir">Imprimir remito</button><button class="btn" type="button" data-rma="nuevo">Nuevo remito</button></div>
+<p class="hint">En la ventana de impresión elegí papel A4 y escala 100 %.</p>
+<details class="dt"><summary>Ajuste de impresión</summary><div class="dx"><p class="hint">Si el texto sale corrido respecto del formulario, medí cuánto con una regla y corregilo acá. Se guarda en este equipo.</p><div class="rf"><label class="fld">Mover a la derecha (mm)<input type="number" step="0.5" min="-20" max="20" data-rmaj="x" value="${RMAJ.x}"></label><label class="fld">Mover hacia abajo (mm)<input type="number" step="0.5" min="-20" max="20" data-rmaj="y" value="${RMAJ.y}"></label></div><p class="hint">Con números negativos se mueve a la izquierda o hacia arriba.</p></div></details>
+</aside></div></div></section>`;
+  rmPintarPv();
+  if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load(`16px ${RM_FAM}`),document.fonts.load(`700 16px ${RM_FAM}`)]).then(()=>{if(vista==='remito')rmPintarPv()},()=>{});
+}
+function rmBloques(){
+  if(!RM.desc.length)return'<p class="none">La descripción está vacía. Agregá un subtítulo con ítems, un texto o una observación.</p>';
+  const n=RM.desc.length,inp=(p,val,ph,c='',ex='')=>`<input${c?` class="${c}"`:''} data-rm="${p}" value="${esc(val)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"${ex}>`;
+  return RM.desc.map((b,i)=>{
+    const h=t=>`<div class="rmb-h"><span class="tag">${t}</span><button class="mv" type="button" data-rma="sube" data-i="${i}" aria-label="Subir"${i?'':' disabled'}>↑</button><button class="mv" type="button" data-rma="baja" data-i="${i}" aria-label="Bajar"${i<n-1?'':' disabled'}>↓</button><button class="x" type="button" data-rma="qb" data-i="${i}" aria-label="Quitar">×</button></div>`;
+    if(b.t==='texto')return`<div class="rmb">${h('Texto')}<textarea data-rm="desc.${i}.txt" rows="2" placeholder="Texto libre" aria-label="Texto libre">${esc(b.txt)}</textarea></div>`;
+    if(b.t==='obs')return`<div class="rmb">${h('Observación')}<div class="ri ob"><span>OBS:</span>${inp(`desc.${i}.txt`,b.txt,'Texto de la observación')}</div></div>`;
+    return`<div class="rmb">${h('Subtítulo con ítems')}${inp(`desc.${i}.sub`,b.sub,'Subtítulo (sale en negrita)','sub')}
+${b.items.length?'<div class="rih"><span>Cant.</span><span>Código</span><span>Nombre</span></div>':''}${b.items.map((it,j)=>{const p=`desc.${i}.items.${j}`,x=`<button class="x" type="button" data-rma="qi" data-i="${i}" data-j="${j}" aria-label="Quitar">×</button>`;
+  return it.obs?`<div class="ri ob"><span>OBS:</span>${inp(p+'.txt',it.txt,'Texto de la observación')}${x}</div>`:`<div class="ri">${inp(p+'.cant',it.cant,'Cant.','q',' inputmode="numeric"')}${inp(p+'.cod',it.cod,'Código','k',' spellcheck="false"')}${inp(p+'.nom',it.nom,'Nombre','n')}${x}</div>`}).join('')}
+<div class="rmadd"><button class="btn sm" type="button" data-rma="add-item" data-i="${i}">+ Ítem</button><button class="btn sm" type="button" data-rma="add-iobs" data-i="${i}">+ OBS</button></div></div>`;
+  }).join('');
+}
+function rmPintarPv(){
+  const hj=$('#rm-hoja');if(!hj)return;
+  const c=rmCab(),F=rmFilas(RM.desc),H=rmHojas(F),pr=rmProblemas(c,F);RMP=Math.min(RMP,H.length-1);
+  $('#rmc').textContent=H.length>1?`${F.length} renglones: va en ${H.length} remitos`:`${F.length} de ${RML.filas} renglones`;$('#rmc').className='rmc'+(H.length>1?' bad':'');
+  const ft=$('#rm-ftx');ft.textContent=c.dia?`Se imprime: ${c.dia.t} de ${c.anio.t}`:'Sin fecha: se pide confirmación antes de imprimir.';ft.className='ftx'+(c.dia?'':' warn');
+  $('#rm-pag').innerHTML=H.length>1?H.map((_,i)=>`<button type="button" class="btn sm${i===RMP?' on':''}" data-rma="hoja" data-i="${i}"${i===RMP?' aria-pressed="true"':''}>Remito ${i+1}</button>`).join(''):'';
+  hj.innerHTML=rmSVG(H[RMP],c,{guia:true,marcar:true});
+  $('#rm-pr').innerHTML=pr.length?`<div class="msg warn">No entra: ${esc(pr.join(', '))}. Acortalo para poder imprimir (en la vista previa está en rojo).</div>`:'';
+  $('#rm-bi').textContent=H.length>1?`Imprimir remito (${H.length} hojas)`:'Imprimir remito';
+}
+const rmLuego=()=>{cancelAnimationFrame(rmRaf);rmRaf=requestAnimationFrame(rmPintarPv)};
+function rmDesc(foco){$('#rmd').innerHTML=rmBloques();rmGuardar();rmPintarPv();if(foco){const e=app.querySelector(`[data-rm="${foco}"]`);e&&e.focus()}}
+const rmLleno=o=>Object.entries(o).some(([k,v])=>k!=='t'&&k!=='obs'&&(Array.isArray(v)?v.some(rmLleno):txt(v)));
+function rmAutoDest(val){
+  const d=rmDest().find(x=>norm(x.senor)===norm(val));if(!d)return;
+  const ks=['domicilio','localidad','iva','cuit'].filter(k=>!txt(RM[k])&&txt(d[k]));if(!ks.length)return;
+  ks.forEach(k=>{RM[k]=d[k];const e=app.querySelector(`[data-rm="${k}"]`);if(e)e.value=d[k]});
+  toast('Completé los datos que tenía guardados de '+d.senor+'.');
+}
+function rmGuardarDest(){
+  const d={senor:txt(RM.senor)};['domicilio','localidad','iva','cuit'].forEach(k=>{d[k]=txt(RM[k])});
+  ls.set('xipap.remito.dest',JSON.stringify([d,...rmDest().filter(x=>norm(x.senor)!==norm(d.senor))].slice(0,80)));
+}
+async function rmImprimir(){
+  const c=rmCab(),F=rmFilas(RM.desc),H=rmHojas(F);
+  if(!txt(RM.senor)){$('#rm-fs').classList.add('bad');await dialogo({titulo:'Falta el destinatario',texto:'Completá Señor(es): el remito no se imprime sin destinatario.',si:'Entendido',unico:true});const i=$('#rm-senor');if(i){i.scrollIntoView({block:'center'});i.focus()}return}
+  const pr=rmProblemas(c,F);
+  if(pr.length){await dialogo({titulo:'Hay texto que no entra',texto:`Acortá: ${pr.join(', ')}. En la vista previa está marcado en rojo.`,si:'Entendido',unico:true});return}
+  if(!c.dia&&!await dialogo({titulo:'¿Imprimir sin fecha?',texto:'La fecha está vacía: el remito va a salir sin fecha.',si:'Imprimir sin fecha'}))return;
+  if(!F.length&&!await dialogo({titulo:'¿Imprimir sin descripción?',texto:'No cargaste nada en la descripción del remito.',si:'Imprimir igual'}))return;
+  if(H.length>1&&!await dialogo({titulo:`Va en ${H.length} remitos`,texto:`La descripción ocupa ${F.length} renglones y cada remito tiene ${RML.filas}. Cada hoja, menos la última, termina con "CONTINÚA EN RMT N°" para completar a mano. Poné ${H.length} formularios en la impresora.`,si:'Imprimir'}))return;
+  rmGuardarDest();const dl=$('#rm-dl');if(dl)dl.innerHTML=rmDest().map(d=>`<option value="${esc(d.senor)}">`).join('');
+  const f=document.createElement('iframe');f.title='Remito';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('No se pudo abrir la impresión.')}setTimeout(()=>f.remove(),60000)};
+  f.srcdoc=rmDoc(H,c);document.body.append(f);
+}
+app.addEventListener('input',e=>{
+  if(vista!=='remito')return;const el=e.target;
+  if(el.dataset.rmaj){const n=parseFloat(String(el.value).replace(',','.'));RMAJ[el.dataset.rmaj]=isFinite(n)?Math.max(-20,Math.min(20,n)):0;ls.set('xipap.remito.ajuste',JSON.stringify(RMAJ));return}
+  const p=el.dataset.rm;if(!p)return;
+  setPath(RM,p,el.value);
+  if(p==='senor'){$('#rm-fs').classList.remove('bad');rmAutoDest(el.value)}
+  rmGuardar();rmLuego();
+});
+app.addEventListener('click',async e=>{
+  if(vista!=='remito')return;
+  if(e.target.id==='rm-fecha'){try{e.target.showPicker()}catch(_){}return}
+  const b=e.target.closest('[data-rma]');if(!b)return;
+  const a=b.dataset.rma,i=+b.dataset.i,j=+b.dataset.j,B=RM.desc[i];
+  if(a==='hoy'||a==='sinf'){RM.fecha=a==='hoy'?hoyISO():'';$('#rm-fecha').value=RM.fecha;rmGuardar();rmPintarPv();return}
+  if(a==='hoja'){RMP=i;rmPintarPv();return}
+  if(a==='imprimir'){rmImprimir();return}
+  if(a==='nuevo'){if(await dialogo({titulo:'¿Empezar un remito nuevo?',texto:'Se borra todo lo cargado en este remito. Asegurate de haberlo impreso.',si:'Sí, empezar de nuevo',peligro:true})){RM=rmNuevo();RMP=0;rmGuardar();vRemito();window.scrollTo(0,0);const s=$('#rm-senor');s&&s.focus()}return}
+  if(a==='add-grupo'){RM.desc.push({t:'grupo',sub:'',items:[rmItem()]});rmDesc(`desc.${RM.desc.length-1}.sub`);return}
+  if(a==='add-texto'){RM.desc.push({t:'texto',txt:''});rmDesc(`desc.${RM.desc.length-1}.txt`);return}
+  if(a==='add-obs'){RM.desc.push({t:'obs',txt:''});rmDesc(`desc.${RM.desc.length-1}.txt`);return}
+  if(!B)return;
+  if(a==='add-item'){B.items.push(rmItem());rmDesc(`desc.${i}.items.${B.items.length-1}.cant`);return}
+  if(a==='add-iobs'){B.items.push({obs:true,txt:''});rmDesc(`desc.${i}.items.${B.items.length-1}.txt`);return}
+  if(a==='sube'||a==='baja'){const k=a==='sube'?i-1:i+1;if(k<0||k>=RM.desc.length)return;[RM.desc[i],RM.desc[k]]=[RM.desc[k],RM.desc[i]];rmDesc();const m=app.querySelectorAll('#rmd .rmb')[k];m&&m.querySelector(`[data-rma="${a}"]:not(:disabled)`)?.focus();return}
+  if(a==='qi'){const it=B.items[j];if(it&&rmLleno(it)&&!await dialogo({titulo:'¿Quitar este renglón?',texto:`Se quita "${it.obs?'OBS: '+txt(it.txt):txt(it.nom)||txt(it.cod)||'el ítem'}" del remito.`,si:'Sí, quitar',peligro:true}))return;B.items.splice(j,1);rmDesc();return}
+  if(a==='qb'){const t=B.t==='grupo'?(txt(B.sub)||'el subtítulo con sus ítems'):B.t==='obs'?'la observación':'el texto';if(rmLleno(B)&&!await dialogo({titulo:'¿Quitar este bloque?',texto:`Se quita ${B.t==='grupo'&&txt(B.sub)?`"${t}" con sus ítems`:t} del remito.`,si:'Sí, quitar',peligro:true}))return;RM.desc.splice(i,1);rmDesc();return}
+});
+app.addEventListener('keydown',e=>{
+  if(vista!=='remito'||e.key!=='Enter'||e.target.tagName==='TEXTAREA')return;
+  const t=e.target,p=t.dataset.rm;if(!p||t.type==='date')return;
+  e.preventDefault();
+  const m=/^desc\.(\d+)\.(?:items\.(\d+)\.)?(\w+)$/.exec(p);
+  if(!m){const all=[...app.querySelectorAll('#rmf .rf [data-rm]')],n=all[all.indexOf(t)+1];n?n.focus():t.blur();return}
+  const i=+m[1],j=m[2]===undefined?-1:+m[2],k=m[3],B=RM.desc[i],fo=s=>{const x=app.querySelector(`[data-rm="${s}"]`);x&&x.focus()};
+  if(k==='cant')fo(`desc.${i}.items.${j}.cod`);
+  else if(k==='cod')fo(`desc.${i}.items.${j}.nom`);
+  else if(j>=0){B.items.splice(j+1,0,rmItem());rmDesc(`desc.${i}.items.${j+1}.cant`)}
+  else if(k==='sub'){if(!B.items.length){B.items.push(rmItem());rmDesc()}const f=B.items[0];fo(`desc.${i}.items.0.${f.obs?'txt':'cant'}`)}
+  else t.blur();
+});
 
 route();iniciar();
 }

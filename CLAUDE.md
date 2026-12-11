@@ -7,3 +7,4 @@
 - La PC se actualiza con `git pull` (Iniciar.bat y Menú › Buscar actualizaciones, que sale con código 3 para que Iniciar.bat reinicie el servidor). Cada cambio que se suba a `main` le llega a la PC: probar antes de subir.
 - `web/index.html` es una sola página sin build. `servidor.py` usa solo la biblioteca estándar; las librerías externas (python-docx, pypdf, docx2pdf, openpyxl) se importan solo dentro de las herramientas.
 - Textos de la interfaz en español rioplatense, claros y cortos.
+- Remitos: las posiciones de cada campo (en mm sobre A4, `RML` en `web/index.html`) salen del Word que se usaba para imprimir sobre el formulario preimpreso; el texto se dibuja en SVG con Calibri. Si se tocan, comparar contra un remito impreso. La guía gris de la vista previa se dibuja con líneas: no usar el escaneo del formulario.
