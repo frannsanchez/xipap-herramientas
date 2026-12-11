@@ -279,7 +279,7 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 @media(max-width:600px){.fld,.fld.w4,.fld.w2{grid-column:1/-1}}
 .fld .rq{color:var(--danger);font-style:normal}
 .rf input,.rf textarea,.rmb input,.rmb textarea{min-height:46px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;font-weight:400}
-.rf textarea,.rmb textarea{resize:vertical;line-height:1.4}
+.rf textarea,.rmb textarea{resize:vertical;line-height:1.4;field-sizing:content;max-height:420px}
 .rf input:focus,.rf textarea:focus,.rmb input:focus,.rmb textarea:focus{border-color:var(--blue);outline:0}
 .fld.bad input{border-color:var(--danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 18%,transparent)}
 .fch{display:flex;gap:8px;max-width:440px}.fch input{flex:1;cursor:pointer}
@@ -294,8 +294,8 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 .rmb input.sub{font-weight:700;margin-bottom:10px}
 .ri,.rih{display:grid;grid-template-columns:68px 136px minmax(0,1fr) 40px;gap:6px;align-items:center;margin-bottom:6px}
 .rih{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:2px}
-.ri.ob{grid-template-columns:52px minmax(0,1fr) 40px}.ri.ob span{font-weight:700;color:var(--mute);text-align:right;font-size:15px}
-@media(max-width:600px){.rih{display:none}.ri{grid-template-columns:64px minmax(0,1fr) 40px;grid-template-areas:"q k x" "n n n";padding-bottom:6px;border-bottom:1px dashed var(--line)}.ri .q{grid-area:q}.ri .k{grid-area:k}.ri .n{grid-area:n}.ri .x{grid-area:x}.ri.ob{grid-template-areas:none;border:0}}
+.ri.rob{grid-template-columns:52px minmax(0,1fr) 40px}.ri.rob span{font-weight:700;color:var(--mute);text-align:right;font-size:15px}
+@media(max-width:600px){.rih{display:none}.ri{grid-template-columns:64px minmax(0,1fr) 40px;grid-template-areas:"q k x" "n n n";padding-bottom:6px;border-bottom:1px dashed var(--line)}.ri .q{grid-area:q}.ri .k{grid-area:k}.ri .n{grid-area:n}.ri .x{grid-area:x}.ri.rob{grid-template-areas:none;border:0}}
 .rmadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .rm-pvh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-bottom:8px;font-size:14px;color:var(--mute)}.rm-pvh b{font-size:17px;color:var(--ink)}
 .rm-pag{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.rm-pag:empty{display:none}.rm-pag .on{border-color:var(--blue);color:var(--blue)}
@@ -306,6 +306,31 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 .rmct h3{font-size:17px}.rmct .hint{margin:4px 0 2px}.rmct .fld{max-width:380px}.rmct .ftx{margin:10px 0 0}
 .rmct input{min-height:46px;font-size:17px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;font-weight:600;letter-spacing:.02em}
 .rmct input:focus{border-color:var(--blue);outline:0}
+.rtab{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-8px 0 20px;overflow-x:auto}
+.rtab a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;text-decoration:none;color:var(--mute);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.rtab a:hover{color:var(--blue)}.rtab a[aria-current=page]{color:var(--blue);border-bottom-color:var(--blue)}
+.rtab span{font-size:12.5px;font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:0 8px;color:var(--mute)}
+.btn.cjb{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}.btn.cjb:hover{border-color:var(--blue)}
+.cjm{max-width:560px}.cjl{display:grid;gap:8px;max-height:min(58vh,520px);overflow-y:auto;margin-top:14px;padding:2px}
+.cjo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer;font:inherit}
+.cjo:hover,.cjo:focus-visible{border-color:var(--blue)}.cjo b{font-size:16px;line-height:1.3}.cjo small{color:var(--mute);font-size:13px;line-height:1.35}
+.cjw{max-width:1000px}
+.cjh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.cjh input{flex:1;min-width:220px;max-width:420px;min-height:44px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.cjh input:focus{border-color:var(--blue);outline:0}
+.cjs{display:grid;gap:14px}
+.cjc{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--bg)}
+.cjc.ed{border:1.5px solid var(--blue);margin-bottom:14px}.cjc.ed h2{font-size:20px}.cjc.ed h3{font-size:16px;margin:18px 0 8px}
+.cjc-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 16px;margin-bottom:8px}
+.cjc-h b{display:block;font-size:18px;line-height:1.25}.cjc-h small{color:var(--mute);font-size:14px}
+.row0{display:flex;gap:8px}
+.scroll{overflow-x:auto}
+.cjt{width:100%;border-collapse:collapse;font-size:14.5px}
+.cjt th{text-align:left;font-size:12.5px;color:var(--mute);padding:6px 8px;border-bottom:1.5px solid var(--line)}
+.cjt td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.cjt .c{width:56px;text-align:center}.cjt .k{width:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+.cjc input{min-height:46px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;font-weight:400}
+.cjc input:focus{border-color:var(--blue);outline:0}.cjc .fld{margin-top:10px}
 </style>
 <main id="app"></main>
 <div id="modal" hidden></div>
@@ -473,7 +498,7 @@ async function iniciar(){
     j&&j.servidor==='xipap'?apiStore(j):localStore();
   }else localStore();
   if(modo==='api')cargarVer();
-  if(['inicio','informe','llamados'].includes(vista))render();
+  if(['inicio','informe','llamados','conjuntos'].includes(vista))render();
 }
 
 /* ---------- progreso y resumen ---------- */
@@ -499,12 +524,12 @@ const resumen=r=>[...r.equipos.map(e=>(e.cant>1?e.cant+'× ':'')+e.desc),...r.in
 let vista='inicio',vid='';
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
-  if(h.startsWith('reserva-')){vista='reserva';vid=h.slice(8)}else if(SECTORES.some(x=>x.id===h)){vista='sector';vid=h}else if(HERR.includes(h))vista=h;else vista='inicio';
+  if(h.startsWith('reserva-')){vista='reserva';vid=h.slice(8)}else if(h==='remito-conjuntos')vista='conjuntos';else if(SECTORES.some(x=>x.id===h)){vista='sector';vid=h}else if(HERR.includes(h))vista=h;else vista='inicio';
   pendRender=false;render();window.scrollTo(0,0);
 }
 let abrirPara='';
 addEventListener('hashchange',()=>{abrirDatos=false;cerrarMenu(false);route()});
-function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,remito:vRemito,informe:vInforme,llamados:vLlamados})[vista]();miga()}
+function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,remito:vRemito,conjuntos:vConjuntos,informe:vInforme,llamados:vLlamados})[vista]();miga()}
 function refresh(){
   if(vista==='armado')pintarArmado();
   else if(vista==='reserva'){const a=document.activeElement;if(a&&app.contains(a)&&a.matches('input,textarea'))pendRender=true;else vReserva()}
@@ -513,8 +538,8 @@ function refresh(){
 app.addEventListener('focusout',()=>{if(pendRender)setTimeout(()=>{const a=document.activeElement;if(pendRender&&!(a&&app.contains(a)&&a.matches('input,textarea'))){pendRender=false;if(vista==='reserva')vReserva()}},0)});
 function miga(){
   document.body.dataset.v=vista;
-  const t=vista==='reserva'?'armado':HERR.includes(vista)?vista:null,sc=vista==='sector'?SECTORES.find(x=>x.id===vid):t?secDe(t):null;
-  const L=[['inicio','Inicio']];if(sc)L.push([sc.id,sc.nombre]);if(t)L.push([t,sc.herr.find(x=>x.id===t).nombre]);
+  const t=vista==='reserva'?'armado':vista==='conjuntos'?'remito':HERR.includes(vista)?vista:null,sc=vista==='sector'?SECTORES.find(x=>x.id===vid):t?secDe(t):null;
+  const L=[['inicio','Inicio']];if(sc)L.push([sc.id,sc.nombre]);if(t)L.push([t,sc.herr.find(x=>x.id===t).nombre]);if(vista==='conjuntos')L.push(['remito-conjuntos','Conjuntos']);
   $('#miga').innerHTML=vista==='inicio'?'':L.map(([h,t],i)=>(i===L.length-1&&vista!=='reserva'?`<span aria-current="page">${t}</span>`:`<a href="#${h}"${i?'':' class="m0"'}>${t}</a>`)+(i<L.length-1?`<i${i?'':' class="m0"'}>›</i>`:'')).join('');
 }
 const ORB=`<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="rotate(-8 600 215)" fill="none" style="stroke:var(--line)" stroke-width="1.3"><ellipse cx="600" cy="215" rx="430" ry="150"/><ellipse cx="600" cy="215" rx="620" ry="215"/><ellipse cx="600" cy="215" rx="820" ry="285"/><circle cx="1017" cy="51" r="8" fill="#0043f0" stroke="none"/><circle cx="315" cy="338" r="7" fill="#24c700" stroke="none"/><circle cx="1188" cy="372" r="5" style="fill:var(--gray);stroke:none"/></g></svg>`;
@@ -610,7 +635,7 @@ function setPath(o,p,v){const k=p.split('.');let x=o;for(let i=0;i<k.length-1;i+
 /* ---------- menú lateral ---------- */
 const menu=$('#menu'),mbg=$('#mbg'),bMenu=$('#bMenu');
 function pintarMenu(){
-  const cur=vista==='reserva'?'armado':vista==='sector'?vid:vista,ac=h=>cur===h?' aria-current="page"':'';
+  const cur=vista==='reserva'?'armado':vista==='conjuntos'?'remito':vista==='sector'?vid:vista,ac=h=>cur===h?' aria-current="page"':'';
   const ver=VER&&VER.git?`<p class="dr-v">Versión del ${esc(VER.fecha)}</p>`:'';
   menu.innerHTML=`<div class="dr-h"><img class="lg-l" src="logo.png" alt="XIPAP"><img class="lg-d" src="logo-oscuro.png" alt="XIPAP"><button class="x" type="button" data-cerrar aria-label="Cerrar menú">×</button></div><a href="#inicio"${ac('inicio')}>Inicio</a>${SECTORES.map(s=>`<a class="sl-s" href="#${s.id}"${ac(s.id)}>${esc(s.nombre)}</a>${s.herr.map(h=>`<a class="sub" href="#${h.id}"${ac(h.id)}><span>${esc(h.nombre)}</span>${h.id==='armado'&&ready?`<em>${R.filter(r=>!progreso(r).ok).length} por completar</em>`:''}</a>`).join('')}`).join('')}${modo==='api'?`<div class="dr-f">${ver}<button class="btn sm" type="button" data-actualizar>Buscar actualizaciones</button></div>`:''}`;
 }
@@ -1049,7 +1074,7 @@ function rmDest(){try{const d=JSON.parse(ls.get('xipap.remito.dest'));return Arr
 
 function vRemito(){
   const v=k=>esc(RM[k]),fld=(k,l,c,ex='')=>`<label class="fld ${c}">${l}<input data-rm="${k}" value="${v(k)}" autocomplete="off"${ex}></label>`;
-  app.innerHTML=`<section class="band"><div class="wrap"><h1 class="pt">Remitos</h1><p class="lead">Completá el remito y imprimilo directo sobre el formulario preimpreso.</p>
+  app.innerHTML=`<section class="band"><div class="wrap"><h1 class="pt">Remitos</h1><p class="lead">Completá el remito y imprimilo directo sobre el formulario preimpreso.</p><nav class="rtab" id="rtab" aria-label="Remitos"></nav>
 <div class="rm-g"><div id="rmf">
 <div class="fs"><h2>Datos del remito</h2><div class="rf">
   <div class="fld w6"><label for="rm-fecha">Fecha</label><div class="fch"><input type="date" id="rm-fecha" data-rm="fecha" value="${v('fecha')}"><button class="btn sm" type="button" data-rma="hoy">Hoy</button><button class="btn sm" type="button" data-rma="sinf">Sin fecha</button></div><span class="ftx" id="rm-ftx"></span></div>
@@ -1058,14 +1083,15 @@ function vRemito(){
 </div><datalist id="rm-dl">${rmDest().map(d=>`<option value="${esc(d.senor)}">`).join('')}</datalist><datalist id="rm-iva">${['RESPONSABLE INSCRIPTO','CONSUMIDOR FINAL','EXENTO','MONOTRIBUTO'].map(o=>`<option value="${o}">`).join('')}</datalist></div>
 <div class="fs"><h2>Observaciones</h2><p class="hint">Va en el recuadro Observaciones: paciente, área o tarea (por ejemplo, MANTENIMIENTO). Hasta 2 renglones.</p><div class="rf"><label class="fld w6" style="margin-top:0"><span class="vh">Observaciones</span><textarea data-rm="obs" rows="2">${v('obs')}</textarea></label></div></div>
 <div class="fs"><div class="fs-h"><h2>Descripción</h2><span class="rmc" id="rmc"></span></div><div id="rmd">${rmBloques()}</div>
-<div class="rmadd"><button class="btn sm" type="button" data-rma="add-grupo">+ Subtítulo con ítems</button><button class="btn sm" type="button" data-rma="add-texto">+ Texto</button><button class="btn sm" type="button" data-rma="add-obs">+ OBS</button></div><div id="rm-cont"></div></div>
+<div class="rmadd"><button class="btn sm" type="button" data-rma="add-grupo">+ Subtítulo con ítems</button><button class="btn sm" type="button" data-rma="add-texto">+ Texto</button><button class="btn sm" type="button" data-rma="add-obs">+ Observación</button></div><div id="rm-cont"></div></div>
 </div>
 <aside class="rm-pv"><div class="rm-pvh"><b>Vista previa</b><span>La guía gris no se imprime</span></div><div class="rm-pag" id="rm-pag"></div><div class="rm-hoja" id="rm-hoja"></div><div id="rm-pr"></div>
 <div class="acts"><button class="btn pri big" type="button" id="rm-bi" data-rma="imprimir">Imprimir remito</button><button class="btn" type="button" data-rma="nuevo">Nuevo remito</button></div>
 <p class="hint">En la ventana de impresión elegí papel A4 y escala 100 %.</p>
 <details class="dt"><summary>Ajuste de impresión</summary><div class="dx"><p class="hint">Si el texto sale corrido respecto del formulario, medí cuánto con una regla y corregilo acá. Se guarda en este equipo.</p><div class="rf"><label class="fld">Mover a la derecha (mm)<input type="number" step="0.5" min="-20" max="20" data-rmaj="x" value="${RMAJ.x}"></label><label class="fld">Mover hacia abajo (mm)<input type="number" step="0.5" min="-20" max="20" data-rmaj="y" value="${RMAJ.y}"></label></div><p class="hint">Con números negativos se mueve a la izquierda o hacia arriba.</p></div></details>
 </aside></div></div></section>`;
-  rmContN=-1;rmPintarPv();
+  rmContN=-1;rmPintarPv();rmTabs('remito');
+  if(modo==='api')cjCargar().then(()=>{if(vista==='remito')rmTabs('remito')},()=>{});
   if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load(`16px ${RM_FAM}`),document.fonts.load(`700 16px ${RM_FAM}`)]).then(()=>{if(vista==='remito')rmPintarPv()},()=>{});
 }
 function rmBloques(){
@@ -1073,12 +1099,13 @@ function rmBloques(){
   const n=RM.desc.length,inp=(p,val,ph,c='',ex='')=>`<input${c?` class="${c}"`:''} data-rm="${p}" value="${esc(val)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"${ex}>`;
   return RM.desc.map((b,i)=>{
     const h=t=>`<div class="rmb-h"><span class="tag">${t}</span><button class="mv" type="button" data-rma="sube" data-i="${i}" aria-label="Subir"${i?'':' disabled'}>↑</button><button class="mv" type="button" data-rma="baja" data-i="${i}" aria-label="Bajar"${i<n-1?'':' disabled'}>↓</button><button class="x" type="button" data-rma="qb" data-i="${i}" aria-label="Quitar">×</button></div>`;
-    if(b.t==='texto')return`<div class="rmb">${h('Texto')}<textarea data-rm="desc.${i}.txt" rows="2" placeholder="Texto libre" aria-label="Texto libre">${esc(b.txt)}</textarea></div>`;
-    if(b.t==='obs')return`<div class="rmb">${h('Observación')}<div class="ri ob"><span>OBS:</span>${inp(`desc.${i}.txt`,b.txt,'Texto de la observación')}</div></div>`;
+    const cj=`<button class="btn sm cjb" type="button" data-rma="conj" data-i="${i}">Cargar conjunto</button>`;
+    if(b.t==='texto')return`<div class="rmb">${h('Texto')}<textarea data-rm="desc.${i}.txt" rows="${Math.min(14,Math.max(2,String(b.txt||'').split('\n').length))}" placeholder="Texto libre" aria-label="Texto libre">${esc(b.txt)}</textarea><div class="rmadd">${cj}</div></div>`;
+    if(b.t==='obs')return`<div class="rmb">${h('Observación')}<div class="ri rob"><span>OBS:</span><textarea data-rm="desc.${i}.txt" rows="1" placeholder="Texto de la observación" aria-label="Texto de la observación">${esc(b.txt)}</textarea></div><div class="rmadd">${cj}</div></div>`;
     return`<div class="rmb">${h('Subtítulo con ítems')}${inp(`desc.${i}.sub`,b.sub,'Subtítulo (sale en negrita)','sub')}
 ${b.items.length?'<div class="rih"><span>Cant.</span><span>Código</span><span>Nombre</span></div>':''}${b.items.map((it,j)=>{const p=`desc.${i}.items.${j}`,x=`<button class="x" type="button" data-rma="qi" data-i="${i}" data-j="${j}" aria-label="Quitar">×</button>`;
-  return it.obs?`<div class="ri ob"><span>OBS:</span>${inp(p+'.txt',it.txt,'Texto de la observación')}${x}</div>`:`<div class="ri">${inp(p+'.cant',it.cant,'Cant.','q',' inputmode="numeric"')}${inp(p+'.cod',it.cod,'Código','k',' spellcheck="false"')}${inp(p+'.nom',it.nom,'Nombre','n')}${x}</div>`}).join('')}
-<div class="rmadd"><button class="btn sm" type="button" data-rma="add-item" data-i="${i}">+ Ítem</button><button class="btn sm" type="button" data-rma="add-iobs" data-i="${i}">+ OBS</button></div></div>`;
+  return it.obs?`<div class="ri rob"><span>OBS:</span>${inp(p+'.txt',it.txt,'Texto de la observación')}${x}</div>`:`<div class="ri">${inp(p+'.cant',it.cant,'Cant.','q',' inputmode="numeric"')}${inp(p+'.cod',it.cod,'Código','k',' spellcheck="false"')}${inp(p+'.nom',it.nom,'Nombre','n')}${x}</div>`}).join('')}
+<div class="rmadd"><button class="btn sm" type="button" data-rma="add-item" data-i="${i}">+ Ítem</button><button class="btn sm" type="button" data-rma="add-iobs" data-i="${i}">+ Observación</button>${cj}</div></div>`;
   }).join('');
 }
 function rmPintarPv(){
@@ -1145,6 +1172,10 @@ app.addEventListener('click',async e=>{
   if(a==='add-texto'){RM.desc.push({t:'texto',txt:''});rmDesc(`desc.${RM.desc.length-1}.txt`);return}
   if(a==='add-obs'){RM.desc.push({t:'obs',txt:''});rmDesc(`desc.${RM.desc.length-1}.txt`);return}
   if(!B)return;
+  if(a==='conj'){
+    if(modo!=='api'){await dialogo({titulo:'Conjuntos no disponibles',texto:'Los conjuntos se guardan en la PC del trabajo: abrí esta página desde el servidor local (Iniciar.bat).',si:'Entendido',unico:true});return}
+    try{await cjCargar()}catch(er){if(!CJ.lista){toast(er.message);return}}
+    const c=await cjElegir();if(c)cjAplicar(i,c);return}
   if(a==='add-item'){B.items.push(rmItem());rmDesc(`desc.${i}.items.${B.items.length-1}.cant`);return}
   if(a==='add-iobs'){B.items.push({obs:true,txt:''});rmDesc(`desc.${i}.items.${B.items.length-1}.txt`);return}
   if(a==='sube'||a==='baja'){const k=a==='sube'?i-1:i+1;if(k<0||k>=RM.desc.length)return;[RM.desc[i],RM.desc[k]]=[RM.desc[k],RM.desc[i]];rmDesc();const m=app.querySelectorAll('#rmd .rmb')[k];m&&m.querySelector(`[data-rma="${a}"]:not(:disabled)`)?.focus();return}
@@ -1164,6 +1195,103 @@ app.addEventListener('keydown',e=>{
   else if(j>=0){B.items.splice(j+1,0,rmItem());rmDesc(`desc.${i}.items.${j+1}.cant`)}
   else if(k==='sub'){if(!B.items.length){B.items.push(rmItem());rmDesc()}const f=B.items[0];fo(`desc.${i}.items.0.${f.obs?'txt':'cant'}`)}
   else t.blur();
+});
+
+/* ---------- remitos: conjuntos de ítems (se guardan en la PC: datos\remitos\conjuntos.json) ---------- */
+const CJ={lista:null,edit:null,dirty:false,q:'',err:'',busy:false};
+function rmTabs(a){const e=$('#rtab');if(e)e.innerHTML=`<a href="#remito"${a==='remito'?' aria-current="page"':''}>Remito</a><a href="#remito-conjuntos"${a==='conj'?' aria-current="page"':''}>Conjuntos de ítems${CJ.lista?` <span>${CJ.lista.length}</span>`:''}</a>`}
+async function cjCargar(){const r=await api('GET','/api/remitos/conjuntos');CJ.lista=r.conjuntos||[];return CJ.lista}
+const cjLinea=x=>[x.cant,x.cod,x.nom].map(txt).filter(Boolean).join(' ');
+const cjBusca=(c,n)=>!n||norm(c.nombre+' '+c.items.map(x=>x.cod+' '+x.nom).join(' ')).includes(n);
+function cjElegir(){
+  return new Promise(res=>{
+    const m=$('#modal'),antes=document.activeElement,L=CJ.lista||[];
+    const fila=c=>`<button type="button" class="cjo" data-cj="${esc(c.id)}"><b>${esc(c.nombre)}</b><small>${plural(c.items.length,'ítem','ítems')}: ${esc(c.items.slice(0,3).map(x=>x.nom||x.cod).join(' · '))}${c.items.length>3?' …':''}</small></button>`;
+    const lista=q=>L.filter(c=>cjBusca(c,norm(q))).map(fila).join('')||'<p class="none">No hay conjuntos que coincidan.</p>';
+    m.innerHTML=`<div class="mb cjm" role="dialog" aria-modal="true" aria-labelledby="mT"><h2 id="mT">Cargar conjunto</h2>${L.length?`${L.length>5?'<input id="cjq" type="search" placeholder="Buscar conjunto, código o nombre" aria-label="Buscar conjunto" autocomplete="off">':''}<div class="cjl" id="cjl">${lista('')}</div>`:'<p>Todavía no hay conjuntos. Armalos en la pestaña Conjuntos de ítems.</p>'}<div class="ma">${L.length?'':'<a class="btn pri" href="#remito-conjuntos" data-m="ir">Ir a Conjuntos</a>'}<button class="btn" type="button" data-m="0">Cancelar</button></div></div>`;
+    m.hidden=false;(m.querySelector('#cjq')||m.querySelector('[data-cj]')||m.querySelector('[data-m]')).focus();
+    const fin=v=>{m.hidden=true;m.innerHTML='';m.oninput=null;document.removeEventListener('keydown',kd,true);if(!v&&antes&&antes.focus&&document.contains(antes))antes.focus();res(v)};
+    const kd=e=>{
+      if(e.key==='Escape'){e.preventDefault();fin(null)}
+      else if(e.key==='Enter'&&e.target.id==='cjq'){e.preventDefault();const b=m.querySelector('[data-cj]');if(b)b.click()}
+      else if(e.key==='Tab'){const f=[...m.querySelectorAll('button,input,a')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};
+    document.addEventListener('keydown',kd,true);
+    m.oninput=e=>{if(e.target.id==='cjq')$('#cjl').innerHTML=lista(e.target.value)};
+    m.onclick=e=>{const b=e.target.closest('[data-cj]');if(b){fin(L.find(c=>c.id===b.dataset.cj)||null);return}if(e.target.closest('[data-m]')||e.target===m)fin(null)};
+  });
+}
+function cjAplicar(i,c){
+  const B=RM.desc[i],its=c.items.map(x=>({cant:x.cant||'',cod:x.cod||'',nom:x.nom||''}));
+  if(B.t==='grupo'){while(B.items.length&&!rmLleno(B.items[B.items.length-1]))B.items.pop();B.items.push(...its)}
+  else if(B.t==='texto'){const t=String(B.txt||'').replace(/\s+$/,'');B.txt=(t?t+'\n':'')+its.map(cjLinea).join('\n')}
+  else{const t=txt(B.txt);B.txt=(t?t+', ':'')+its.map(cjLinea).join(', ')}
+  rmDesc();const b=app.querySelector(`[data-rma="conj"][data-i="${i}"]`);b&&b.focus();
+  toast(`Se cargó "${c.nombre}" (${plural(its.length,'ítem','ítems')}).`);
+}
+function vConjuntos(){
+  app.innerHTML=`<section class="band"><div class="wrap cjw"><h1 class="pt">Remitos</h1><p class="lead">Armá conjuntos de ítems (por ejemplo, un equipo con sus accesorios) y cargalos en cualquier bloque del remito con el botón "Cargar conjunto".</p><nav class="rtab" id="rtab" aria-label="Remitos"></nav><div id="cjx"></div></div></section>`;
+  rmTabs('conj');
+  const x=$('#cjx');
+  if(!modo){x.innerHTML='<p class="none">Conectando…</p>';return}
+  if(modo!=='api'){x.innerHTML='<div class="msg info"><b>Los conjuntos se guardan en la PC del trabajo.</b> Abrí esta página desde el servidor local (Iniciar.bat) para verlos y editarlos.</div>';return}
+  x.innerHTML=`<div class="cjh"><button class="btn pri" type="button" data-cja="nuevo">+ Nuevo conjunto</button><input type="search" id="cjq2" placeholder="Buscar conjunto, código o nombre" value="${esc(CJ.q)}" aria-label="Buscar conjuntos" autocomplete="off"></div><div id="cjlst">${CJ.lista?'':'<p class="none">Cargando conjuntos…</p>'}</div>`;
+  if(CJ.lista)cjPintar();
+  cjCargar().then(()=>{if(vista==='conjuntos'){rmTabs('conj');if(!CJ.edit)cjPintar()}},e=>{if(vista==='conjuntos'&&!CJ.lista)$('#cjlst').innerHTML=`<div class="msg warn">${esc(e.message)}</div>`});
+}
+function cjCard(c,dis){
+  return`<article class="cjc"><div class="cjc-h"><div><b>${esc(c.nombre)}</b><small>${plural(c.items.length,'ítem','ítems')}</small></div><div class="row0"><button class="btn sm" type="button" data-cja="editar" data-id="${esc(c.id)}"${dis}>Editar</button><button class="btn sm" type="button" data-cja="borrar" data-id="${esc(c.id)}"${dis}>Eliminar</button></div></div>
+<div class="scroll"><table class="cjt"><thead><tr><th class="c">Cant.</th><th class="k">Código</th><th>Nombre</th></tr></thead><tbody>${c.items.map(i=>`<tr><td class="c">${esc(i.cant)}</td><td class="k">${esc(i.cod)}</td><td>${esc(i.nom)}</td></tr>`).join('')}</tbody></table></div></article>`;
+}
+function cjForm(){
+  const e=CJ.edit,inp=(p,v,ph,c='',ex='')=>`<input${c?` class="${c}"`:''} data-cje="${p}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"${ex}>`;
+  return`<article class="cjc ed" id="cjed"><h2>${e.id?'Editar conjunto':'Nuevo conjunto'}</h2><label class="fld">Nombre del conjunto${inp('nombre',e.nombre,'Por ejemplo, STELLAR 150 con accesorios')}</label>
+<h3>Ítems</h3>${e.items.length?'<div class="rih"><span>Cant.</span><span>Código</span><span>Nombre</span></div>':''}${e.items.map((it,j)=>`<div class="ri">${inp(`items.${j}.cant`,it.cant,'Cant.','q',' inputmode="numeric"')}${inp(`items.${j}.cod`,it.cod,'Código','k',' spellcheck="false"')}${inp(`items.${j}.nom`,it.nom,'Nombre','n')}<button class="x" type="button" data-cja="qi" data-j="${j}" aria-label="Quitar">×</button></div>`).join('')||'<p class="none">Sin ítems.</p>'}
+<div class="rmadd"><button class="btn sm" type="button" data-cja="add-item">+ Ítem</button></div>
+${CJ.err?`<div class="msg warn" role="alert">${esc(CJ.err)}</div>`:''}
+<div class="acts"><button class="btn pri" type="button" data-cja="guardar"${CJ.busy?' disabled':''}>${CJ.busy?'Guardando…':'Guardar conjunto'}</button><button class="btn" type="button" data-cja="cancelar">Cancelar</button></div></article>`;
+}
+function cjPintar(foco){
+  const x=$('#cjlst');if(!x||!CJ.lista)return;
+  const e=CJ.edit,n=norm(CJ.q),dis=e?' disabled':'',F=CJ.lista.filter(c=>(e&&e.id===c.id)||cjBusca(c,n));
+  const nb=app.querySelector('[data-cja="nuevo"]');if(nb)nb.disabled=!!e;
+  x.innerHTML=(e&&!e.id?cjForm():'')+(CJ.lista.length?`<div class="cjs">${F.map(c=>e&&e.id===c.id?cjForm():cjCard(c,dis)).join('')||'<p class="none">No hay conjuntos que coincidan.</p>'}</div>`:(e?'':'<p class="none">Todavía no hay conjuntos. Creá el primero con "+ Nuevo conjunto".</p>'));
+  if(foco){const f=app.querySelector(`[data-cje="${foco}"]`);if(f)f.focus()}
+}
+const cjLimpio=e=>e.items.filter(i=>txt(i.cod)||txt(i.nom));
+app.addEventListener('input',e=>{
+  if(vista!=='conjuntos')return;const el=e.target;
+  if(el.id==='cjq2'){CJ.q=el.value;cjPintar();return}
+  if(el.dataset.cje&&CJ.edit){setPath(CJ.edit,el.dataset.cje,el.value);CJ.dirty=true}
+});
+app.addEventListener('click',async e=>{
+  if(vista!=='conjuntos')return;
+  const b=e.target.closest('[data-cja]');if(!b)return;const a=b.dataset.cja,j=+b.dataset.j;
+  if(a==='nuevo'){CJ.edit={id:'',nombre:'',items:[rmItem()]};CJ.dirty=false;CJ.err='';cjPintar('nombre');return}
+  if(a==='editar'){const c=CJ.lista.find(x=>x.id===b.dataset.id);if(!c)return;CJ.edit=clone(c);if(!CJ.edit.items.length)CJ.edit.items.push(rmItem());CJ.dirty=false;CJ.err='';cjPintar('nombre');return}
+  if(a==='borrar'){const c=CJ.lista.find(x=>x.id===b.dataset.id);if(!c)return;
+    if(!await dialogo({titulo:'¿Eliminar este conjunto?',texto:`Se borra "${c.nombre}" (${plural(c.items.length,'ítem','ítems')}) de la PC. Los remitos donde ya lo cargaste no cambian.`,si:'Sí, eliminar',peligro:true}))return;
+    try{const r=await api('POST','/api/remitos/conjuntos/borrar',{json:{id:c.id}});CJ.lista=r.conjuntos;toast('Conjunto eliminado.')}catch(er){toast(er.message);try{await cjCargar()}catch(_){}}
+    rmTabs('conj');cjPintar();return}
+  if(!CJ.edit)return;const E=CJ.edit;
+  if(a==='add-item'){E.items.push(rmItem());CJ.dirty=true;cjPintar(`items.${E.items.length-1}.cant`);return}
+  if(a==='qi'){const it=E.items[j];if(it&&rmLleno(it)&&!await dialogo({titulo:'¿Quitar este ítem?',texto:`Se quita "${txt(it.nom)||txt(it.cod)}" del conjunto (se aplica al guardar).`,si:'Sí, quitar',peligro:true}))return;E.items.splice(j,1);CJ.dirty=true;cjPintar();return}
+  if(a==='cancelar'){if(CJ.dirty&&!await dialogo({titulo:'¿Descartar los cambios?',texto:'Lo que cambiaste en este conjunto no se guarda.',si:'Descartar',peligro:true}))return;CJ.edit=null;CJ.err='';cjPintar();return}
+  if(a==='guardar'){
+    if(!txt(E.nombre)){CJ.err='Ponele un nombre al conjunto.';cjPintar('nombre');return}
+    const items=cjLimpio(E);if(!items.length){CJ.err='Cargá al menos un ítem con código o nombre.';cjPintar(`items.0.${E.items.length?'cod':'cant'}`);return}
+    CJ.busy=true;CJ.err='';cjPintar();
+    try{const r=await api('POST','/api/remitos/conjuntos',{json:{id:E.id,nombre:E.nombre,items}});CJ.lista=r.conjuntos;CJ.edit=null;CJ.dirty=false;toast('Conjunto guardado.')}catch(er){CJ.err=er.message}
+    CJ.busy=false;if(vista==='conjuntos'){rmTabs('conj');cjPintar(CJ.edit?'nombre':'')}
+  }
+});
+app.addEventListener('keydown',e=>{
+  if(vista!=='conjuntos'||e.key!=='Enter'||!CJ.edit)return;
+  const p=e.target.dataset.cje;if(!p)return;e.preventDefault();
+  const fo=s=>{const x=app.querySelector(`[data-cje="${s}"]`);x&&x.focus()},m=/^items\.(\d+)\.(\w+)$/.exec(p);
+  if(!m){if(!CJ.edit.items.length){CJ.edit.items.push(rmItem());cjPintar()}fo('items.0.cant');return}
+  const j=+m[1];
+  if(m[2]==='cant')fo(`items.${j}.cod`);else if(m[2]==='cod')fo(`items.${j}.nom`);
+  else{CJ.edit.items.splice(j+1,0,rmItem());CJ.dirty=true;cjPintar(`items.${j+1}.cant`)}
 });
 
 route();iniciar();

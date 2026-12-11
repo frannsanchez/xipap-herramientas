@@ -41,6 +41,7 @@ DÓNDE QUEDAN LOS DATOS (C:\XIPAP\datos)
    - Informes tecnicos\ ............... informes técnicos generados
    - Llamados preventivos\ ............ Excel del mes, listados y reglas
    - plantillas\ ...................... plantilla Word del informe
+   - remitos\conjuntos.json ........... conjuntos de ítems de Remitos
    Para hacer un respaldo, copiá la carpeta "datos" completa.
 
 

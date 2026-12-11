@@ -170,6 +170,7 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/llamados/ultimo": lambda: tareas.llamados_ultimo(),
             "/api/llamados/reglas": lambda: tareas.reglas(),
             "/api/sistema/version": lambda: tareas.version(),
+            "/api/remitos/conjuntos": lambda: tareas.conjuntos(),
         }
         if ruta in rutas:
             if self._autorizado():
@@ -214,6 +215,8 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/llamados/reglas": lambda: tareas.reglas_cambiar(leer_json()),
             "/api/llamados/abrir": lambda: tareas.abrir_carpeta("llamados"),
             "/api/sistema/actualizar": lambda: tareas.actualizar(),
+            "/api/remitos/conjuntos": lambda: tareas.conjunto_guardar(leer_json()),
+            "/api/remitos/conjuntos/borrar": lambda: tareas.conjunto_borrar(leer_json()),
         }
         if ruta not in rutas:
             return self._json(404, {"error": "no existe"})

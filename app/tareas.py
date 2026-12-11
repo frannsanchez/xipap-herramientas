@@ -1,4 +1,4 @@
-"""Lo que la página le pide a la PC para Informe técnico y Llamados preventivos.
+"""Lo que la página le pide a la PC para Informe técnico, Llamados preventivos y los conjuntos de Remitos.
 
 Todo queda dentro de la app: la lógica en app/, la plantilla en
 app/plantillas y lo que se genera en datos/.
@@ -21,13 +21,14 @@ CARPETA_LLAMADOS = DATOS / "Llamados preventivos"
 PLANTILLA = DATOS / "plantillas" / "Informe_de_Control_Tecnico.docx"
 CONFIG = CARPETA_LLAMADOS / "configuracion.json"
 CONFIG_INICIAL = APP / "configuracion_inicial.json"
+CONJUNTOS = DATOS / "remitos" / "conjuntos.json"  # conjuntos de ítems para cargar en los remitos
 CARPETA_ENTRADAS = DATOS / "_temporal"
 CARPETA_IMPORTAR = DATOS / "importar"  # el instalador deja acá los .txt de forzados de los scripts viejos
 LIBS_INFORME = {"docx": "python-docx", "pypdf": "pypdf"}
 LIBS_LLAMADOS = {"openpyxl": "openpyxl"}
 NOMBRES_EXCEL = {"alquilados": "ALQUILADOS.xlsx", "contactos": "Contactos.xlsx"}
 LISTAS = ("obras_sociales", "palabras_excluidas", "equipos_forzados", "pacientes_forzados")
-_lock_inf, _lock_ll, _lock_cfg = threading.Lock(), threading.Lock(), threading.Lock()
+_lock_inf, _lock_ll, _lock_cfg, _lock_rm = threading.Lock(), threading.Lock(), threading.Lock(), threading.Lock()
 _entradas = {}
 _ultimo = None
 
@@ -377,6 +378,82 @@ def llamados_lista():
 
 
 # ---------------------------------------------------------------- versión y actualizaciones (git)
+# ---------- remitos: conjuntos de ítems ----------
+def _clave(s):
+    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"\s+", " ", s).strip().upper()
+
+
+def _limpio(v, n):
+    return re.sub(r"\s+", " ", str(v or "")).strip()[:n]
+
+
+def _conj_leer():
+    if not CONJUNTOS.exists():
+        return []
+    try:
+        d = json.loads(CONJUNTOS.read_text(encoding="utf-8"))
+        return [c for c in d.get("conjuntos", []) if isinstance(c, dict) and c.get("id") and isinstance(c.get("items"), list)]
+    except Exception:
+        os.replace(CONJUNTOS, CONJUNTOS.with_name("conjuntos.danado-" + time.strftime("%Y%m%d-%H%M%S") + ".json"))
+        return []
+
+
+def _conj_escribir(lista):
+    CONJUNTOS.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CONJUNTOS.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"conjuntos": lista}, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, CONJUNTOS)
+
+
+def _conj_orden(lista):
+    return sorted(lista, key=lambda c: _clave(c.get("nombre")))
+
+
+def conjuntos():
+    with _lock_rm:
+        return {"conjuntos": _conj_orden(_conj_leer())}
+
+
+def conjunto_guardar(d: dict):
+    nombre = _limpio(d.get("nombre"), 120)
+    if not nombre:
+        raise ErrorUsuario("Ponele un nombre al conjunto.")
+    items = []
+    for it in d.get("items") or []:
+        if isinstance(it, dict):
+            x = {"cant": _limpio(it.get("cant"), 20), "cod": _limpio(it.get("cod"), 60), "nom": _limpio(it.get("nom"), 400)}
+            if x["cod"] or x["nom"]:
+                items.append(x)
+    if not items:
+        raise ErrorUsuario("El conjunto no tiene ítems: cargá al menos un código o un nombre.")
+    if len(items) > 100:
+        raise ErrorUsuario("Un conjunto puede tener hasta 100 ítems.")
+    cid = str(d.get("id") or "")
+    if cid and not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", cid):
+        raise ErrorUsuario("Datos inválidos.")
+    with _lock_rm:
+        lista = _conj_leer()
+        if any(_clave(c.get("nombre")) == _clave(nombre) and c["id"] != cid for c in lista):
+            raise ErrorUsuario(f'Ya hay un conjunto que se llama "{nombre}". Usá otro nombre.')
+        c = {"id": cid or "c" + uuid.uuid4().hex[:12], "nombre": nombre, "items": items,
+             "actualizado": datetime.now().isoformat(timespec="seconds")}
+        lista = [x for x in lista if x["id"] != c["id"]] + [c]
+        _conj_escribir(lista)
+        return {"conjuntos": _conj_orden(lista), "id": c["id"]}
+
+
+def conjunto_borrar(d: dict):
+    cid = str(d.get("id") or "")
+    with _lock_rm:
+        lista = _conj_leer()
+        quedan = [x for x in lista if x["id"] != cid]
+        if len(quedan) == len(lista):
+            raise ErrorUsuario("Ese conjunto ya no existe: puede que lo hayan borrado desde otro dispositivo.")
+        _conj_escribir(quedan)
+        return {"conjuntos": _conj_orden(quedan)}
+
+
 def _git(*args, timeout=60):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
     return subprocess.run(["git", "-C", str(BASE), *args], capture_output=True, text=True, timeout=timeout, env=env,
