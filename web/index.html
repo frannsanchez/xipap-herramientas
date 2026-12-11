@@ -267,9 +267,18 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 </style>
 <style>
 /* remitos */
-.rm-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);gap:24px;align-items:start}
-@media(max-width:980px){.rm-g{grid-template-columns:minmax(0,1fr)}}
-.rm-pv{position:sticky;top:76px}@media(max-width:980px){.rm-pv{position:static}}
+.rmw{max-width:960px}.rmband{padding-bottom:0}
+.rm-bar{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:18px 0 0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.rm-st{font-size:14.5px;color:var(--mute);font-weight:500}.rm-st .bad{color:var(--danger);font-weight:600}
+.rm-ac{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+@media(max-width:560px){.rm-st{flex-basis:100%}.rm-ac{margin-left:0;width:100%}.rm-ac .btn{flex:1;justify-content:center;padding:0 10px}.lgv{display:none}}
+#pv{position:fixed;inset:0;z-index:18;background:rgba(8,12,24,.6);display:grid;place-items:center;padding:16px}#pv[hidden]{display:none}
+.pvm{display:flex;flex-direction:column;width:min(880px,100%);max-height:calc(100svh - 32px);background:var(--bg);color:var(--ink);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden}
+.pvh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px 12px 20px;border-bottom:1px solid var(--line)}
+.pvh h2{font-size:20px}.pvh span{font-size:13.5px;color:var(--mute)}
+.pvb{flex:1;overflow-y:auto;padding:14px 20px;background:var(--soft)}.pvb .rm-hoja{max-width:820px;margin:0 auto}.pvb .msg{margin:0 0 12px}
+.pvf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 14px;padding:12px 20px;border-top:1px solid var(--line)}.pvf .hint{margin:0}
+@media(max-width:560px){#pv{padding:0}.pvm{max-height:100svh;height:100svh;border-radius:0}.pvb{padding:10px}.pvf .row0{width:100%}.pvf .row0 .btn{flex:1;justify-content:center}}
 .fs{border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;margin:0 0 14px;background:var(--bg)}
 .fs h2{font-size:19px}.fs-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:10px}
 .fs>h2{margin-bottom:6px}.fs>.hint{margin-top:0}
@@ -297,7 +306,6 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 .ri.rob{grid-template-columns:52px minmax(0,1fr) 40px}.ri.rob span{font-weight:700;color:var(--mute);text-align:right;font-size:15px}
 @media(max-width:600px){.rih{display:none}.ri{grid-template-columns:64px minmax(0,1fr) 40px;grid-template-areas:"q k x" "n n n";padding-bottom:6px;border-bottom:1px dashed var(--line)}.ri .q{grid-area:q}.ri .k{grid-area:k}.ri .n{grid-area:n}.ri .x{grid-area:x}.ri.rob{grid-template-areas:none;border:0}}
 .rmadd{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.rm-pvh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-bottom:8px;font-size:14px;color:var(--mute)}.rm-pvh b{font-size:17px;color:var(--ink)}
 .rm-pag{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.rm-pag:empty{display:none}.rm-pag .on{border-color:var(--blue);color:var(--blue)}
 .rm-hoja{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 14px 34px -22px rgba(10,30,80,.45);overflow:hidden}
 .rm-hoja svg{display:block;width:100%;height:auto}
@@ -333,6 +341,7 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 .cjc input:focus{border-color:var(--blue);outline:0}.cjc .fld{margin-top:10px}
 </style>
 <main id="app"></main>
+<div id="pv" hidden></div>
 <div id="modal" hidden></div>
 <div id="toast" role="status" hidden></div>
 
@@ -1074,8 +1083,8 @@ function rmDest(){try{const d=JSON.parse(ls.get('xipap.remito.dest'));return Arr
 
 function vRemito(){
   const v=k=>esc(RM[k]),fld=(k,l,c,ex='')=>`<label class="fld ${c}">${l}<input data-rm="${k}" value="${v(k)}" autocomplete="off"${ex}></label>`;
-  app.innerHTML=`<section class="band"><div class="wrap"><h1 class="pt">Remitos</h1><p class="lead">Completá el remito y imprimilo directo sobre el formulario preimpreso.</p><nav class="rtab" id="rtab" aria-label="Remitos"></nav>
-<div class="rm-g"><div id="rmf">
+  app.innerHTML=`<section class="band rmband"><div class="wrap rmw"><h1 class="pt">Remitos</h1><p class="lead">Completá el remito y imprimilo directo sobre el formulario preimpreso.</p><nav class="rtab" id="rtab" aria-label="Remitos"></nav>
+<div id="rmf">
 <div class="fs"><h2>Datos del remito</h2><div class="rf">
   <div class="fld w6"><label for="rm-fecha">Fecha</label><div class="fch"><input type="date" id="rm-fecha" data-rm="fecha" value="${v('fecha')}"><button class="btn sm" type="button" data-rma="hoy">Hoy</button><button class="btn sm" type="button" data-rma="sinf">Sin fecha</button></div><span class="ftx" id="rm-ftx"></span></div>
   <label class="fld w6" id="rm-fs"><span>Señor(es) <i class="rq" aria-hidden="true">*</i></span><input id="rm-senor" data-rm="senor" value="${v('senor')}" list="rm-dl" autocomplete="off" aria-required="true"></label>
@@ -1084,12 +1093,10 @@ function vRemito(){
 <div class="fs"><h2>Observaciones</h2><p class="hint">Va en el recuadro Observaciones: paciente, área o tarea (por ejemplo, MANTENIMIENTO). Hasta 2 renglones.</p><div class="rf"><label class="fld w6" style="margin-top:0"><span class="vh">Observaciones</span><textarea data-rm="obs" rows="2">${v('obs')}</textarea></label></div></div>
 <div class="fs"><div class="fs-h"><h2>Descripción</h2><span class="rmc" id="rmc"></span></div><div id="rmd">${rmBloques()}</div>
 <div class="rmadd"><button class="btn sm" type="button" data-rma="add-grupo">+ Subtítulo con ítems</button><button class="btn sm" type="button" data-rma="add-texto">+ Texto</button><button class="btn sm" type="button" data-rma="add-obs">+ Observación</button></div><div id="rm-cont"></div></div>
+<details class="dt"><summary>Ajuste de impresión</summary><div class="dx"><p class="hint">En la ventana de impresión elegí papel A4 y escala 100 %. Si el texto sale corrido respecto del formulario, medí cuánto con una regla y corregilo acá. Se guarda en este equipo.</p><div class="rf"><label class="fld">Mover a la derecha (mm)<input type="number" step="0.5" min="-20" max="20" data-rmaj="x" value="${RMAJ.x}"></label><label class="fld">Mover hacia abajo (mm)<input type="number" step="0.5" min="-20" max="20" data-rmaj="y" value="${RMAJ.y}"></label></div><p class="hint">Con números negativos se mueve a la izquierda o hacia arriba.</p></div></details>
 </div>
-<aside class="rm-pv"><div class="rm-pvh"><b>Vista previa</b><span>La guía gris no se imprime</span></div><div class="rm-pag" id="rm-pag"></div><div class="rm-hoja" id="rm-hoja"></div><div id="rm-pr"></div>
-<div class="acts"><button class="btn pri big" type="button" id="rm-bi" data-rma="imprimir">Imprimir remito</button><button class="btn" type="button" data-rma="nuevo">Nuevo remito</button></div>
-<p class="hint">En la ventana de impresión elegí papel A4 y escala 100 %.</p>
-<details class="dt"><summary>Ajuste de impresión</summary><div class="dx"><p class="hint">Si el texto sale corrido respecto del formulario, medí cuánto con una regla y corregilo acá. Se guarda en este equipo.</p><div class="rf"><label class="fld">Mover a la derecha (mm)<input type="number" step="0.5" min="-20" max="20" data-rmaj="x" value="${RMAJ.x}"></label><label class="fld">Mover hacia abajo (mm)<input type="number" step="0.5" min="-20" max="20" data-rmaj="y" value="${RMAJ.y}"></label></div><p class="hint">Con números negativos se mueve a la izquierda o hacia arriba.</p></div></details>
-</aside></div></div></section>`;
+<div class="rm-bar"><div class="rm-st" id="rm-st" role="status"></div><div class="rm-ac"><button class="btn" type="button" data-rma="ver">Vista previa</button><button class="btn pri" type="button" id="rm-bi" data-rma="imprimir">Imprimir remito</button><button class="btn" type="button" data-rma="nuevo"><span>Nuevo<span class="lgv"> remito</span></span></button></div></div>
+</div></section>`;
   rmContN=-1;rmPintarPv();rmTabs('remito');
   if(modo==='api')cjCargar().then(()=>{if(vista==='remito')rmTabs('remito')},()=>{});
   if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load(`16px ${RM_FAM}`),document.fonts.load(`700 16px ${RM_FAM}`)]).then(()=>{if(vista==='remito')rmPintarPv()},()=>{});
@@ -1109,17 +1116,43 @@ ${b.items.length?'<div class="rih"><span>Cant.</span><span>Código</span><span>N
   }).join('');
 }
 function rmPintarPv(){
-  const hj=$('#rm-hoja');if(!hj)return;
+  if(!$('#rmc'))return;
   const c=rmCab(),F=rmFilas(RM.desc),H=rmHojas(F,RM.sig),pr=rmProblemas(c,F),fs=rmFaltaSig(H);RMP=Math.min(RMP,H.length-1);
   if(H.length!==rmContN){rmContN=H.length;$('#rm-cont').innerHTML=H.length>1?`<div class="rmct"><h3>Va en ${H.length} remitos</h3><p class="hint">El encabezado (fecha, destinatario, observaciones, S.V y orden de compra) se copia en todos. Cada remito, menos el último, termina con "CONTINÚA EN RMT N°" y el número que pongas acá: el del formulario que sale después.</p>${H.slice(0,-1).map((_,i)=>`<label class="fld" data-sigl="${i}">Remito ${i+1} continúa en el RMT N°<input data-rm="sig.${i}" value="${esc(RM.sig[i]||'')}" placeholder="Ej.: 00002-00025627" autocomplete="off" spellcheck="false"></label>`).join('')}<p class="ftx" id="rm-ctw"></p></div>`:''}
   if(H.length>1){$('.rmct').classList.toggle('ok',!fs.length);app.querySelectorAll('[data-sigl]').forEach(l=>l.classList.toggle('bad',fs.includes(+l.dataset.sigl)));const w=$('#rm-ctw');w.textContent=fs.length?'Sin el número del remito siguiente no se imprime.':'Listo: los números quedan impresos en cada remito.';w.className='ftx'+(fs.length?' warn':'')}
   $('#rmc').textContent=H.length>1?`${F.length} renglones: va en ${H.length} remitos`:`${F.length} de ${RML.filas} renglones`;$('#rmc').className='rmc'+(H.length>1?' bad':'');
   const ft=$('#rm-ftx');ft.textContent=c.dia?`Se imprime: ${c.dia.t} de ${c.anio.t}`:'Sin fecha: se pide confirmación antes de imprimir.';ft.className='ftx'+(c.dia?'':' warn');
-  $('#rm-pag').innerHTML=H.length>1?H.map((_,i)=>`<button type="button" class="btn sm${i===RMP?' on':''}" data-rma="hoja" data-i="${i}"${i===RMP?' aria-pressed="true"':''}>Remito ${i+1}</button>`).join(''):'';
-  hj.innerHTML=rmSVG(H[RMP],c,{guia:true,marcar:true});
-  $('#rm-pr').innerHTML=(pr.length?`<div class="msg warn">No entra: ${esc(pr.join(', '))}. Acortalo para poder imprimir (en la vista previa está en rojo).</div>`:'')+(fs.length?`<div class="msg warn">Falta el N° del RMT donde continúa: sin ese número no se imprime. <button class="lnk" type="button" data-rma="ir-sig">Completarlo</button></div>`:'');
-  $('#rm-bi').textContent=H.length>1?`Imprimir remito (${H.length} hojas)`:'Imprimir remito';
+  $('#rm-st').innerHTML=pr.length?`<span class="bad">No entra: ${esc(pr.join(', '))}. Acortalo para poder imprimir.</span>`:fs.length?`<span class="bad">Falta el N° del RMT donde continúa.</span> <button class="lnk" type="button" data-rma="ir-sig">Completarlo</button>`:H.length>1?`Va en ${H.length} remitos`:`${F.length} de ${RML.filas} renglones`;
+  $('#rm-bi').innerHTML=`<span>Imprimir<span class="lgv"> remito</span>${H.length>1?` (${H.length} hojas)`:''}</span>`;
 }
+/* vista previa: se abre con el botón y no queda a la vista mientras se cargan los datos */
+let pvFin=null;
+function rmVerPv(){
+  const v=$('#pv'),antes=document.activeElement;
+  const pintar=()=>{
+    const c=rmCab(),F=rmFilas(RM.desc),H=rmHojas(F,RM.sig),pr=rmProblemas(c,F),fs=rmFaltaSig(H);RMP=Math.min(RMP,H.length-1);
+    v.innerHTML=`<div class="pvm" role="dialog" aria-modal="true" aria-labelledby="pvT"><div class="pvh"><div><h2 id="pvT">Vista previa</h2><span>La guía gris no se imprime</span></div><button class="x" type="button" data-pv="cerrar" aria-label="Cerrar vista previa">×</button></div>
+<div class="pvb">${H.length>1?`<div class="rm-pag">${H.map((_,i)=>`<button type="button" class="btn sm${i===RMP?' on':''}" data-pv="hoja" data-i="${i}"${i===RMP?' aria-pressed="true"':''}>Remito ${i+1}</button>`).join('')}</div>`:''}
+${pr.length?`<div class="msg warn">No entra: ${esc(pr.join(', '))}. Está marcado en rojo: acortalo para poder imprimir.</div>`:''}${fs.length?`<div class="msg warn">Falta el N° del RMT donde continúa: sin ese número no se imprime. <button class="lnk" type="button" data-pv="ir-sig">Completarlo</button></div>`:''}
+<div class="rm-hoja">${rmSVG(H[RMP],c,{guia:true,marcar:true})}</div></div>
+<div class="pvf"><span class="hint">En la ventana de impresión elegí papel A4 y escala 100 %.</span><div class="row0"><button class="btn" type="button" data-pv="cerrar">Seguir editando</button><button class="btn pri" type="button" data-pv="imprimir"><span>Imprimir<span class="lgv"> remito</span></span></button></div></div></div>`;
+  };
+  pintar();v.hidden=false;document.body.style.overflow='hidden';v.querySelector('.pvh [data-pv="cerrar"]').focus();
+  const fin=foco=>{v.hidden=true;v.innerHTML='';v.onclick=null;document.body.style.overflow='';document.removeEventListener('keydown',kd,true);pvFin=null;if(foco!==false){const b=app.querySelector('[data-rma="ver"]')||antes;b&&b.focus&&b.focus()}};
+  const kd=e=>{
+    if(!$('#modal').hidden)return;
+    if(e.key==='Escape'){e.preventDefault();fin()}
+    else if(e.key==='Tab'){const f=[...v.querySelectorAll('button')],i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}};
+  document.addEventListener('keydown',kd,true);pvFin=fin;
+  v.onclick=e=>{
+    if(e.target===v){fin();return}
+    const b=e.target.closest('[data-pv]');if(!b)return;const a=b.dataset.pv;
+    if(a==='cerrar')fin();
+    else if(a==='imprimir'){fin(false);rmImprimir()}
+    else if(a==='ir-sig'){fin(false);rmIrSig()}
+    else if(a==='hoja'){RMP=+b.dataset.i;pintar();const x=v.querySelector(`[data-pv="hoja"][data-i="${RMP}"]`);x&&x.focus()}};
+}
+addEventListener('hashchange',()=>{if(pvFin)pvFin(false)});
 const rmFaltaSig=H=>H.slice(0,-1).map((_,i)=>i).filter(i=>!txt(RM.sig[i]));
 function rmIrSig(){const i=rmFaltaSig(rmHojas(rmFilas(RM.desc),RM.sig))[0],e=app.querySelector(`[data-rm="sig.${i??0}"]`);if(e){e.scrollIntoView({block:'center'});e.focus()}}
 const rmLuego=()=>{cancelAnimationFrame(rmRaf);rmRaf=requestAnimationFrame(rmPintarPv)};
@@ -1164,7 +1197,7 @@ app.addEventListener('click',async e=>{
   const b=e.target.closest('[data-rma]');if(!b)return;
   const a=b.dataset.rma,i=+b.dataset.i,j=+b.dataset.j,B=RM.desc[i];
   if(a==='hoy'||a==='sinf'){RM.fecha=a==='hoy'?hoyISO():'';$('#rm-fecha').value=RM.fecha;rmGuardar();rmPintarPv();return}
-  if(a==='hoja'){RMP=i;rmPintarPv();return}
+  if(a==='ver'){rmVerPv();return}
   if(a==='ir-sig'){rmIrSig();return}
   if(a==='imprimir'){rmImprimir();return}
   if(a==='nuevo'){if(await dialogo({titulo:'¿Empezar un remito nuevo?',texto:'Se borra todo lo cargado en este remito. Asegurate de haberlo impreso.',si:'Sí, empezar de nuevo',peligro:true})){RM=rmNuevo();RMP=0;rmGuardar();vRemito();window.scrollTo(0,0);const s=$('#rm-senor');s&&s.focus()}return}
