@@ -301,6 +301,11 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 .rm-pag{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.rm-pag:empty{display:none}.rm-pag .on{border-color:var(--blue);color:var(--blue)}
 .rm-hoja{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 14px 34px -22px rgba(10,30,80,.45);overflow:hidden}
 .rm-hoja svg{display:block;width:100%;height:auto}
+.rmct{margin-top:16px;padding:14px 16px;border:1.5px solid color-mix(in srgb,var(--danger) 40%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--danger) 5%,var(--bg))}
+.rmct.ok{border-color:color-mix(in srgb,var(--gfill) 55%,var(--line));background:color-mix(in srgb,var(--gfill) 6%,var(--bg))}
+.rmct h3{font-size:17px}.rmct .hint{margin:4px 0 2px}.rmct .fld{max-width:380px}.rmct .ftx{margin:10px 0 0}
+.rmct input{min-height:46px;font-size:17px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;font-weight:600;letter-spacing:.02em}
+.rmct input:focus{border-color:var(--blue);outline:0}
 </style>
 <main id="app"></main>
 <div id="modal" hidden></div>
@@ -954,10 +959,10 @@ const RML={dia:{x:143.5,y:51.0,w:37},anio:{x:188.3,y:51.3,w:17},senor:{x:26.3,y:
   cant:15.0,cod:{x:26.5,w:18},desc:{x:48.0,w:155.4},fila0:143.2,paso:7.408,filas:17};
 const MESES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
 const rmItem=()=>({cant:'',cod:'',nom:''});
-const rmNuevo=()=>({fecha:'',senor:'',domicilio:'',localidad:'',iva:'',cuit:'',sv:'',oc:'',obs:'',desc:[{t:'grupo',sub:'',items:[rmItem()]}]});
+const rmNuevo=()=>({fecha:'',senor:'',domicilio:'',localidad:'',iva:'',cuit:'',sv:'',oc:'',obs:'',sig:[],desc:[{t:'grupo',sub:'',items:[rmItem()]}]});
 let RM=(()=>{try{const o=JSON.parse(ls.get('xipap.remito'));if(o&&Array.isArray(o.desc))return Object.assign(rmNuevo(),o)}catch(_){}return rmNuevo()})();
 let RMAJ=(()=>{try{const o=JSON.parse(ls.get('xipap.remito.ajuste'));if(o)return{x:+o.x||0,y:+o.y||0}}catch(_){}return{x:0,y:0}})();
-let RMP=0,rmCv=null,rmRaf=0;
+let RMP=0,rmCv=null,rmRaf=0,rmContN=-1;
 const rmGuardar=()=>ls.set('xipap.remito',JSON.stringify(RM));
 const txt=v=>String(v??'').trim();
 function rmAncho(t,pt,b){if(!rmCv)rmCv=document.createElement('canvas').getContext('2d');rmCv.font=`${b?700:400} 100px ${RM_FAM}`;return rmCv.measureText(t).width/100*pt*RM_PT}
@@ -989,11 +994,11 @@ function rmFilas(desc){
   });
   return F;
 }
-/* si no entra en un remito, cada hoja (menos la última) termina con "Continúa en RMT N°" (P-IO-03) */
-function rmHojas(F){
+/* si no entra en un remito, cada hoja (menos la última) termina con "Continúa en RMT N°" (P-IO-03) y el número cargado en sig */
+function rmHojas(F,sig=[]){
   const N=RML.filas;if(F.length<=N)return[F];
   const H=[];let r=F.slice();
-  while(r.length>N){let k=N-1;while(k>0&&r[k].cont)k--;if(k>1&&r[k-1].b)k--;if(k<=0)k=N-1;H.push([...r.slice(0,k),{c:'',k:'',t:'CONTINÚA EN RMT N° ______________',b:false}]);r=r.slice(k)}
+  while(r.length>N){let k=N-1;while(k>0&&r[k].cont)k--;if(k>1&&r[k-1].b)k--;if(k<=0)k=N-1;const n=txt(sig[H.length]);H.push([...r.slice(0,k),{c:'',k:'',t:'CONTINÚA EN RMT N° '+(n||'______________'),b:false,rojo:!n}]);r=r.slice(k)}
   H.push(r);return H;
 }
 function rmCab(){
@@ -1036,7 +1041,7 @@ function rmSVG(F,c,o={}){
   F.forEach((r,i)=>{const y=RML.fila0+i*RML.paso;
     if(r.c)s+=T(RML.cant,y,r.c,10,0,'middle');
     if(r.k){const p=rmCodPt(r.k);s+=T(RML.cod.x,y,r.k,p,0,0,rmAncho(r.k,p)>RML.cod.w+.3)}
-    if(r.t)s+=T(RML.desc.x,y,r.t,12,r.b)});
+    if(r.t)s+=T(RML.desc.x,y,r.t,12,r.b,0,r.rojo)});
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297"${o.mm?' width="210mm" height="297mm"':''} role="img" aria-label="Remito">${o.guia?RM_GUIA:''}<g font-family="${RM_FAM}" fill="#000"${o.dx||o.dy?` transform="translate(${+o.dx||0} ${+o.dy||0})"`:''}>${s}</g></svg>`;
 }
 const rmDoc=(H,c)=>`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Remito</title><style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff}.pg{width:210mm;height:296mm;overflow:hidden;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}.pg svg{display:block;width:210mm;height:297mm}</style></head><body>${H.map(F=>`<div class="pg">${rmSVG(F,c,{mm:true,dx:RMAJ.x,dy:RMAJ.y})}</div>`).join('')}</body></html>`;
@@ -1053,14 +1058,14 @@ function vRemito(){
 </div><datalist id="rm-dl">${rmDest().map(d=>`<option value="${esc(d.senor)}">`).join('')}</datalist><datalist id="rm-iva">${['RESPONSABLE INSCRIPTO','CONSUMIDOR FINAL','EXENTO','MONOTRIBUTO'].map(o=>`<option value="${o}">`).join('')}</datalist></div>
 <div class="fs"><h2>Observaciones</h2><p class="hint">Va en el recuadro Observaciones: paciente, área o tarea (por ejemplo, MANTENIMIENTO). Hasta 2 renglones.</p><div class="rf"><label class="fld w6" style="margin-top:0"><span class="vh">Observaciones</span><textarea data-rm="obs" rows="2">${v('obs')}</textarea></label></div></div>
 <div class="fs"><div class="fs-h"><h2>Descripción</h2><span class="rmc" id="rmc"></span></div><div id="rmd">${rmBloques()}</div>
-<div class="rmadd"><button class="btn sm" type="button" data-rma="add-grupo">+ Subtítulo con ítems</button><button class="btn sm" type="button" data-rma="add-texto">+ Texto</button><button class="btn sm" type="button" data-rma="add-obs">+ OBS</button></div></div>
+<div class="rmadd"><button class="btn sm" type="button" data-rma="add-grupo">+ Subtítulo con ítems</button><button class="btn sm" type="button" data-rma="add-texto">+ Texto</button><button class="btn sm" type="button" data-rma="add-obs">+ OBS</button></div><div id="rm-cont"></div></div>
 </div>
 <aside class="rm-pv"><div class="rm-pvh"><b>Vista previa</b><span>La guía gris no se imprime</span></div><div class="rm-pag" id="rm-pag"></div><div class="rm-hoja" id="rm-hoja"></div><div id="rm-pr"></div>
 <div class="acts"><button class="btn pri big" type="button" id="rm-bi" data-rma="imprimir">Imprimir remito</button><button class="btn" type="button" data-rma="nuevo">Nuevo remito</button></div>
 <p class="hint">En la ventana de impresión elegí papel A4 y escala 100 %.</p>
 <details class="dt"><summary>Ajuste de impresión</summary><div class="dx"><p class="hint">Si el texto sale corrido respecto del formulario, medí cuánto con una regla y corregilo acá. Se guarda en este equipo.</p><div class="rf"><label class="fld">Mover a la derecha (mm)<input type="number" step="0.5" min="-20" max="20" data-rmaj="x" value="${RMAJ.x}"></label><label class="fld">Mover hacia abajo (mm)<input type="number" step="0.5" min="-20" max="20" data-rmaj="y" value="${RMAJ.y}"></label></div><p class="hint">Con números negativos se mueve a la izquierda o hacia arriba.</p></div></details>
 </aside></div></div></section>`;
-  rmPintarPv();
+  rmContN=-1;rmPintarPv();
   if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load(`16px ${RM_FAM}`),document.fonts.load(`700 16px ${RM_FAM}`)]).then(()=>{if(vista==='remito')rmPintarPv()},()=>{});
 }
 function rmBloques(){
@@ -1078,14 +1083,18 @@ ${b.items.length?'<div class="rih"><span>Cant.</span><span>Código</span><span>N
 }
 function rmPintarPv(){
   const hj=$('#rm-hoja');if(!hj)return;
-  const c=rmCab(),F=rmFilas(RM.desc),H=rmHojas(F),pr=rmProblemas(c,F);RMP=Math.min(RMP,H.length-1);
+  const c=rmCab(),F=rmFilas(RM.desc),H=rmHojas(F,RM.sig),pr=rmProblemas(c,F),fs=rmFaltaSig(H);RMP=Math.min(RMP,H.length-1);
+  if(H.length!==rmContN){rmContN=H.length;$('#rm-cont').innerHTML=H.length>1?`<div class="rmct"><h3>Va en ${H.length} remitos</h3><p class="hint">El encabezado (fecha, destinatario, observaciones, S.V y orden de compra) se copia en todos. Cada remito, menos el último, termina con "CONTINÚA EN RMT N°" y el número que pongas acá: el del formulario que sale después.</p>${H.slice(0,-1).map((_,i)=>`<label class="fld" data-sigl="${i}">Remito ${i+1} continúa en el RMT N°<input data-rm="sig.${i}" value="${esc(RM.sig[i]||'')}" placeholder="Ej.: 00002-00025627" autocomplete="off" spellcheck="false"></label>`).join('')}<p class="ftx" id="rm-ctw"></p></div>`:''}
+  if(H.length>1){$('.rmct').classList.toggle('ok',!fs.length);app.querySelectorAll('[data-sigl]').forEach(l=>l.classList.toggle('bad',fs.includes(+l.dataset.sigl)));const w=$('#rm-ctw');w.textContent=fs.length?'Sin el número del remito siguiente no se imprime.':'Listo: los números quedan impresos en cada remito.';w.className='ftx'+(fs.length?' warn':'')}
   $('#rmc').textContent=H.length>1?`${F.length} renglones: va en ${H.length} remitos`:`${F.length} de ${RML.filas} renglones`;$('#rmc').className='rmc'+(H.length>1?' bad':'');
   const ft=$('#rm-ftx');ft.textContent=c.dia?`Se imprime: ${c.dia.t} de ${c.anio.t}`:'Sin fecha: se pide confirmación antes de imprimir.';ft.className='ftx'+(c.dia?'':' warn');
   $('#rm-pag').innerHTML=H.length>1?H.map((_,i)=>`<button type="button" class="btn sm${i===RMP?' on':''}" data-rma="hoja" data-i="${i}"${i===RMP?' aria-pressed="true"':''}>Remito ${i+1}</button>`).join(''):'';
   hj.innerHTML=rmSVG(H[RMP],c,{guia:true,marcar:true});
-  $('#rm-pr').innerHTML=pr.length?`<div class="msg warn">No entra: ${esc(pr.join(', '))}. Acortalo para poder imprimir (en la vista previa está en rojo).</div>`:'';
+  $('#rm-pr').innerHTML=(pr.length?`<div class="msg warn">No entra: ${esc(pr.join(', '))}. Acortalo para poder imprimir (en la vista previa está en rojo).</div>`:'')+(fs.length?`<div class="msg warn">Falta el N° del RMT donde continúa: sin ese número no se imprime. <button class="lnk" type="button" data-rma="ir-sig">Completarlo</button></div>`:'');
   $('#rm-bi').textContent=H.length>1?`Imprimir remito (${H.length} hojas)`:'Imprimir remito';
 }
+const rmFaltaSig=H=>H.slice(0,-1).map((_,i)=>i).filter(i=>!txt(RM.sig[i]));
+function rmIrSig(){const i=rmFaltaSig(rmHojas(rmFilas(RM.desc),RM.sig))[0],e=app.querySelector(`[data-rm="sig.${i??0}"]`);if(e){e.scrollIntoView({block:'center'});e.focus()}}
 const rmLuego=()=>{cancelAnimationFrame(rmRaf);rmRaf=requestAnimationFrame(rmPintarPv)};
 function rmDesc(foco){$('#rmd').innerHTML=rmBloques();rmGuardar();rmPintarPv();if(foco){const e=app.querySelector(`[data-rm="${foco}"]`);e&&e.focus()}}
 const rmLleno=o=>Object.entries(o).some(([k,v])=>k!=='t'&&k!=='obs'&&(Array.isArray(v)?v.some(rmLleno):txt(v)));
@@ -1100,13 +1109,15 @@ function rmGuardarDest(){
   ls.set('xipap.remito.dest',JSON.stringify([d,...rmDest().filter(x=>norm(x.senor)!==norm(d.senor))].slice(0,80)));
 }
 async function rmImprimir(){
-  const c=rmCab(),F=rmFilas(RM.desc),H=rmHojas(F);
+  const c=rmCab(),F=rmFilas(RM.desc),H=rmHojas(F,RM.sig);
   if(!txt(RM.senor)){$('#rm-fs').classList.add('bad');await dialogo({titulo:'Falta el destinatario',texto:'Completá Señor(es): el remito no se imprime sin destinatario.',si:'Entendido',unico:true});const i=$('#rm-senor');if(i){i.scrollIntoView({block:'center'});i.focus()}return}
   const pr=rmProblemas(c,F);
   if(pr.length){await dialogo({titulo:'Hay texto que no entra',texto:`Acortá: ${pr.join(', ')}. En la vista previa está marcado en rojo.`,si:'Entendido',unico:true});return}
+  const fs=rmFaltaSig(H);
+  if(fs.length){await dialogo({titulo:'Falta el número del remito siguiente',texto:`La descripción no entra en un remito y sigue en otro. Completá en qué RMT continúa ${fs.length>1||H.length>2?'cada remito':'el remito 1'} (está abajo de la descripción): sin ese número no se imprime.`,si:'Completarlo',unico:true});rmIrSig();return}
   if(!c.dia&&!await dialogo({titulo:'¿Imprimir sin fecha?',texto:'La fecha está vacía: el remito va a salir sin fecha.',si:'Imprimir sin fecha'}))return;
   if(!F.length&&!await dialogo({titulo:'¿Imprimir sin descripción?',texto:'No cargaste nada en la descripción del remito.',si:'Imprimir igual'}))return;
-  if(H.length>1&&!await dialogo({titulo:`Va en ${H.length} remitos`,texto:`La descripción ocupa ${F.length} renglones y cada remito tiene ${RML.filas}. Cada hoja, menos la última, termina con "CONTINÚA EN RMT N°" para completar a mano. Poné ${H.length} formularios en la impresora.`,si:'Imprimir'}))return;
+  if(H.length>1&&!await dialogo({titulo:`Va en ${H.length} remitos`,texto:`Poné ${H.length} formularios en la impresora, en orden. ${H.slice(0,-1).map((_,i)=>`El remito ${i+1} termina con "Continúa en RMT N° ${txt(RM.sig[i])}"`).join('. ')}. El encabezado se repite en todos.`,si:'Imprimir'}))return;
   rmGuardarDest();const dl=$('#rm-dl');if(dl)dl.innerHTML=rmDest().map(d=>`<option value="${esc(d.senor)}">`).join('');
   const f=document.createElement('iframe');f.title='Remito';f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('No se pudo abrir la impresión.')}setTimeout(()=>f.remove(),60000)};
@@ -1127,6 +1138,7 @@ app.addEventListener('click',async e=>{
   const a=b.dataset.rma,i=+b.dataset.i,j=+b.dataset.j,B=RM.desc[i];
   if(a==='hoy'||a==='sinf'){RM.fecha=a==='hoy'?hoyISO():'';$('#rm-fecha').value=RM.fecha;rmGuardar();rmPintarPv();return}
   if(a==='hoja'){RMP=i;rmPintarPv();return}
+  if(a==='ir-sig'){rmIrSig();return}
   if(a==='imprimir'){rmImprimir();return}
   if(a==='nuevo'){if(await dialogo({titulo:'¿Empezar un remito nuevo?',texto:'Se borra todo lo cargado en este remito. Asegurate de haberlo impreso.',si:'Sí, empezar de nuevo',peligro:true})){RM=rmNuevo();RMP=0;rmGuardar();vRemito();window.scrollTo(0,0);const s=$('#rm-senor');s&&s.focus()}return}
   if(a==='add-grupo'){RM.desc.push({t:'grupo',sub:'',items:[rmItem()]});rmDesc(`desc.${RM.desc.length-1}.sub`);return}
@@ -1144,6 +1156,7 @@ app.addEventListener('keydown',e=>{
   const t=e.target,p=t.dataset.rm;if(!p||t.type==='date')return;
   e.preventDefault();
   const m=/^desc\.(\d+)\.(?:items\.(\d+)\.)?(\w+)$/.exec(p);
+  if(p.startsWith('sig.')){const L=[...app.querySelectorAll('[data-rm^="sig."]')],n=L[L.indexOf(t)+1];n?n.focus():t.blur();return}
   if(!m){const all=[...app.querySelectorAll('#rmf .rf [data-rm]')],n=all[all.indexOf(t)+1];n?n.focus():t.blur();return}
   const i=+m[1],j=m[2]===undefined?-1:+m[2],k=m[3],B=RM.desc[i],fo=s=>{const x=app.querySelector(`[data-rm="${s}"]`);x&&x.focus()};
   if(k==='cant')fo(`desc.${i}.items.${j}.cod`);
