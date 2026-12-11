@@ -9,3 +9,5 @@
 - Textos de la interfaz en español rioplatense, claros y cortos.
 - Remitos: las posiciones de cada campo (en mm sobre A4, `RML` en `web/index.html`) salen del Word que se usaba para imprimir sobre el formulario preimpreso; el texto se dibuja en SVG con Calibri. Si se tocan, comparar contra un remito impreso. La guía gris de la vista previa se dibuja con líneas: no usar el escaneo del formulario.
 - Conjuntos de ítems de Remitos: viven en `datos/remitos/conjuntos.json` (API `/api/remitos/conjuntos` en `app/tareas.py`). En el remito, la línea de observación se muestra como "Observación" en la interfaz pero se imprime como "OBS:".
+- Diseño: una sola hoja de estilos al principio de `web/index.html` (variables de color, tarjetas, botones píldora, transiciones). Las explicaciones van en un ícono de información con `ayuda('texto')` (se ve al pasar el mouse), redactadas en tono formal; no agregar párrafos de ayuda sueltos. Los botones, títulos y mensajes siguen en rioplatense corto.
+- Sin framework ni paso de compilación a propósito: la PC se actualiza con `git pull` y no tiene Node. Para cambios de pantalla, mantener las funciones `v...()` de cada vista.
