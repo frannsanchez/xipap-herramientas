@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>XIPAP · Herramientas internas</title>
+<script>try{var t=localStorage.getItem('xipap.tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <meta name="claude:search" content="Portal interno de herramientas por sector de una empresa de tecnología hospitalaria, con el logo de la empresa en azul, verde y gris. Diseño minimalista y fluido, con fondo gris claro y tarjetas blancas. El inicio muestra el logo, un botón por sector y un código QR para conectar el celular; el menú lateral lista los sectores y al tocar uno despliega sus herramientas. Las ayudas están en íconos de información que muestran el consejo al pasar el mouse. El sector Stock tiene la herramienta de armado de pedidos: se pegan las tablas de reserva del mail, se completan número de serie, lote y número de reserva desde el celular, se agregan observaciones, se eligen las reservas que van a la planilla A4 y se eliminan las terminadas con confirmación. El sector Stock también completa e imprime los remitos manuales directo sobre el formulario preimpreso. Servicio técnico genera el Informe de Control Técnico desde el PDF del fabricante y Servicio arma el listado mensual de llamados preventivos desde dos Excel. Funciona en la PC del trabajo y en el teléfono como extensión, dentro de la red local.">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -401,6 +402,24 @@ details[open]::details-content{height:auto}
 .cjt .c{width:56px;text-align:center}.cjt .k{width:120px;font-family:var(--mono);font-size:13.5px}
 .cjc .fld{margin-top:10px}
 
+/* configuración */
+.cfw{max-width:820px}
+.cf-r{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 20px}
+.cf-r .ftx{margin:4px 0 0}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--fill);max-width:100%;overflow-x:auto}
+.seg button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--ink);font-weight:500;font-size:14.5px;cursor:pointer;white-space:nowrap;transition:background-color .3s var(--ease),box-shadow .3s var(--ease)}
+.seg button:hover{background:color-mix(in srgb,var(--bg) 50%,transparent)}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.1),0 2px 10px rgba(0,0,0,.05)}
+.seg svg{width:16px;height:16px;flex:none}
+.cat-e{display:flex;flex-direction:column;gap:2px;margin:6px 0 16px}.cat-e b{font-size:22px;font-weight:600;letter-spacing:-.02em}.cat-e span{font-size:15px}.cat-e small{color:var(--mute);font-size:13px}
+.cat-d{min-height:118px}
+.cat-b{margin-top:20px}
+.cat-l{list-style:none;margin:10px 0 0;padding:0}.cat-l li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+@media(max-width:560px){.cat-l li{grid-template-columns:minmax(0,1fr)}}
+.dr-f .dr-cfg{font-size:16px;font-weight:500;justify-content:flex-start;gap:10px;min-height:46px;color:var(--ink)}.dr-f .dr-cfg[aria-current=page]{color:var(--blue)}.gear{width:20px;height:20px;flex:none}
+.dr-f{align-items:stretch;padding:12px 0 0;border-top:1px solid var(--line)}
+.cat-ok{animation:catOk 1.4s var(--ease)}@keyframes catOk{from{background:color-mix(in srgb,var(--gfill) 20%,var(--bg))}}
+
 /* ---------- diálogos y avisos ---------- */
 #modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;animation:fadeIn .25s var(--ease)}
 #modal[hidden]{display:none}
@@ -462,6 +481,7 @@ const HERR=['armado','remito','informe','llamados'];
 const secDe=t=>SECTORES.find(s=>s.herr.some(h=>h.id===t));
 /* ícono de información: muestra el consejo al pasar el mouse (o al enfocarlo con el teclado o tocarlo en el celular) */
 const ayuda=t=>`<span class="info" tabindex="0" role="note" aria-label="${esc(t)}" data-tip="${esc(t)}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9.1v4.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="6.3" r="1.05" fill="currentColor"/></svg></span>`;
+const GEAR='<svg class="gear" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.7 7.7 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.4a7.7 7.7 0 0 0-2.6 1.5l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.7 7.7 0 0 0 2.6 1.5l.4 2.4h4l.4-2.4a7.7 7.7 0 0 0 2.6-1.5l2.4.9 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 const CHEV='<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /* ---------- lectura de la tabla del mail ---------- */
@@ -528,14 +548,17 @@ function qty(s){
 const isMask=n=>/MASC|PILLOW|ALMOHAD|OLIVAS? NASAL/.test(n);
 const TALLE_RE=/\bTALLES?\s*:?\s*(?:N°?\s*)?([A-Z0-9]{1,3}(?:\s*\/\s*[A-Z0-9]{1,3})?)(?![A-Z0-9])/i;
 function parseIns(s){
-  const{cant,t}=qty(s),n=norm(t);let codigo='',desc=t;
-  if(!/\s/.test(t)&&/\d/.test(t)&&t.length<=26){codigo=t.toUpperCase();desc=''}
-  else{const w=t.split(' ').find(x=>/^[A-Za-z]{1,5}-?\d{3,}[A-Za-z0-9]*$/.test(x));if(w)codigo=w.toUpperCase()}
-  const mask=isMask(n);let m=n.match(TALLE_RE);
+  let{cant,t}=qty(s),codigo='',desc;
+  /* "2 x 24986": si el número de la derecha es un código del catálogo, el de la izquierda es la cantidad */
+  if(/^\d{1,3}$/.test(t)&&catNom(String(cant))&&!catNom(t)){const c=+t;t=String(cant);cant=c}
+  desc=t;
+  if(!/\s/.test(t)&&(/\d/.test(t)||catNom(t))&&t.length<=26){codigo=t.toUpperCase();desc=catNom(t)}
+  else{const w=t.split(' ').find(x=>/^[A-Za-z]{1,5}-?\d{3,}[A-Za-z0-9]*$/.test(x))||t.split(/[\s,;()]+/).find(x=>catNom(x));if(w)codigo=w.toUpperCase()}
+  const n=norm(desc||t),mask=isMask(n);let m=n.match(TALLE_RE);
   if(!m&&mask)m=n.match(/(?:^|\s)T\s+(XXS|XS|S|M|L|XL|XXL)(?![A-Z0-9])/)||n.match(/\((XXS|XS|S|M|L|XL|XXL)\)/);
   return{cant,codigo,desc,talle:m?m[1].replace(/\s/g,''):'',mask,lote:'',lotes:{}};
 }
-const parseEq=s=>{const{cant,t}=qty(s);return{cant,desc:t,series:[]}};
+const parseEq=s=>{const{cant,t}=qty(s);return{cant,desc:(!/\s/.test(t)&&catNom(t))||t,series:[]}};
 const splitItems=t=>String(t||'').split(/\n|\s\+\s|;/).map(s=>s.replace(/^[\s\-–•*·>]+/,'').trim()).filter(s=>/[A-Za-z0-9]/.test(s));
 const maskName=d=>String(d||'').replace(TALLE_RE,'').replace(/\(\s*(XXS|XS|S|M|L|XL|XXL)\s*\)/i,'').replace(/\s+/g,' ').replace(/[\s\-–,]+$/,'').trim()||'MÁSCARA';
 function normalizar(p){
@@ -557,7 +580,7 @@ function onData(remote){
   creando.forEach(id=>{if(!ids.has(id)&&loc.has(id))R.push(loc.get(id))});
   dirty.forEach(id=>{if(!ids.has(id)&&!creando.has(id)){dirty.delete(id);clearTimeout(timers[id])}});
   R.sort((a,b)=>String(a.creado||'').localeCompare(String(b.creado||'')));
-  ready=true;refresh();
+  ready=true;catCompletar();refresh();
 }
 function tocar(r){
   r.actualizado=new Date().toISOString();dirty.add(r.id);pend[r.id]=(pend[r.id]||0)+1;gs('Guardando…');
@@ -589,7 +612,7 @@ function apiStore(inf){
   const H=j=>Object.assign(j?{'Content-Type':'application/json'}:{},clave?{'X-Clave':clave}:{});
   const req=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:H(!!b),body:b?JSON.stringify(b):undefined,cache:'no-store'});if(r.status===401){pedirClave();throw{code:'clave'}}if(!r.ok)throw{code:'http'};return r.json()};
   async function pull(){const j=await req('GET','/api/reservas');ver=j.version;onData(j.items||[])}
-  async function poll(){try{const j=await req('GET','/api/version');if(j.version!==ver)await pull();fallos=0;setSync('ok','Conectado a la PC')}catch(e){if(e&&e.code==='clave')return;if(++fallos>1)setSync('off','Sin conexión con la PC')}}
+  async function poll(){try{const j=await req('GET','/api/version');if(j.version!==ver)await pull();if(CAT.map&&(j.catalogo||'')!==CAT.marca)catCargar(true).catch(()=>{});fallos=0;setSync('ok','Conectado a la PC')}catch(e){if(e&&e.code==='clave')return;if(++fallos>1)setSync('off','Sin conexión con la PC')}}
   async function pedirClave(){if(pidiendo)return;pidiendo=true;setSync('off','Falta la clave');const v=await dialogo({titulo:'Clave de acceso',texto:'Ingresá la clave configurada en la PC. Se pide una sola vez en cada dispositivo.',si:'Entrar',input:true});pidiendo=false;if(v){clave=String(v).trim();ls.set('xipap.clave',clave);poll()}}
   store={put:r=>req('PUT','/api/reservas/'+encodeURIComponent(r.id),r),del:id=>req('DELETE','/api/reservas/'+encodeURIComponent(id))};
   setSync('wait','Conectando…');poll();
@@ -601,9 +624,9 @@ async function iniciar(){
     let j=null;try{const r=await fetch('/api/info',{cache:'no-store'});if(r.ok)j=await r.json()}catch(_){j=null}
     j&&j.servidor==='xipap'?apiStore(j):localStore();
   }else localStore();
-  if(modo==='api')cargarVer();
+  if(modo==='api'){cargarVer();catCargar().catch(()=>{})}
   if(vista==='inicio'){const c=$('#celw');if(c){c.innerHTML=celPanel();qr()}}
-  else if(['informe','llamados','conjuntos'].includes(vista))render();
+  else if(['informe','llamados','conjuntos','config'].includes(vista))render();
 }
 
 /* ---------- progreso y resumen ---------- */
@@ -629,7 +652,7 @@ const resumen=r=>[...r.equipos.map(e=>(e.cant>1?e.cant+'× ':'')+e.desc),...r.in
 let vista='inicio',vid='';
 function route(){
   const h=decodeURIComponent(location.hash.slice(1));
-  if(h.startsWith('reserva-')){vista='reserva';vid=h.slice(8)}else if(h==='remito-conjuntos')vista='conjuntos';else if(SECTORES.some(x=>x.id===h)){vista='sector';vid=h}else if(HERR.includes(h))vista=h;else vista='inicio';
+  if(h.startsWith('reserva-')){vista='reserva';vid=h.slice(8)}else if(h==='remito-conjuntos')vista='conjuntos';else if(h==='configuracion')vista='config';else if(SECTORES.some(x=>x.id===h)){vista='sector';vid=h}else if(HERR.includes(h))vista=h;else vista='inicio';
   const ir=()=>{pendRender=false;render();window.scrollTo(0,0)};
   if(navegado&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(ir);else ir();
   navegado=true;
@@ -637,7 +660,7 @@ function route(){
 let navegado=false;
 let abrirPara='';
 addEventListener('hashchange',()=>{abrirDatos=false;cerrarMenu(false,false);route()});
-function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,remito:vRemito,conjuntos:vConjuntos,informe:vInforme,llamados:vLlamados})[vista]();miga()}
+function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,remito:vRemito,conjuntos:vConjuntos,config:vConfig,informe:vInforme,llamados:vLlamados})[vista]();miga()}
 function refresh(){
   if(vista==='armado')pintarArmado();
   else if(vista==='reserva'){const a=document.activeElement;if(a&&app.contains(a)&&a.matches('input,textarea'))pendRender=true;else vReserva()}
@@ -647,7 +670,7 @@ app.addEventListener('focusout',()=>{if(pendRender)setTimeout(()=>{const a=docum
 function miga(){
   document.body.dataset.v=vista;
   const t=vista==='reserva'?'armado':vista==='conjuntos'?'remito':HERR.includes(vista)?vista:null,sc=vista==='sector'?SECTORES.find(x=>x.id===vid):t?secDe(t):null;
-  const L=[['inicio','Inicio']];if(sc)L.push([sc.id,sc.nombre]);if(t)L.push([t,sc.herr.find(x=>x.id===t).nombre]);if(vista==='conjuntos')L.push(['remito-conjuntos','Conjuntos']);
+  const L=[['inicio','Inicio']];if(sc)L.push([sc.id,sc.nombre]);if(t)L.push([t,sc.herr.find(x=>x.id===t).nombre]);if(vista==='conjuntos')L.push(['remito-conjuntos','Conjuntos']);if(vista==='config')L.push(['configuracion','Configuración']);
   $('#miga').innerHTML=vista==='inicio'?'':L.map(([h,t],i)=>(i===L.length-1&&vista!=='reserva'?`<span aria-current="page">${t}</span>`:`<a href="#${h}"${i?'':' class="m0"'}>${t}</a>`)+(i<L.length-1?`<i${i?'':' class="m0"'}>›</i>`:'')).join('');
 }
 const ORB=`<svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="rotate(-8 600 215)" fill="none" style="stroke:var(--line)" stroke-width="1.3"><ellipse cx="600" cy="215" rx="430" ry="150"/><ellipse cx="600" cy="215" rx="620" ry="215"/><ellipse cx="600" cy="215" rx="820" ry="285"/></g></svg>`;
@@ -748,8 +771,7 @@ const menuAb=new Set();
 function pintarMenu(){
   const cur=vista==='reserva'?'armado':vista==='conjuntos'?'remito':vista,ac=h=>cur===h?' aria-current="page"':'',sc=vista==='sector'?vid:secDe(cur)?.id;
   if(sc)menuAb.add(sc);
-  const ver=VER&&VER.git?`<p class="dr-v">Versión del ${esc(VER.fecha)}</p>`:'';
-  menu.innerHTML=`<div class="dr-h"><img class="lg-l" src="logo.png" alt="XIPAP"><img class="lg-d" src="logo-oscuro.png" alt="XIPAP"><button class="x" type="button" data-cerrar aria-label="Cerrar menú">×</button></div><a class="dr-i" href="#inicio"${ac('inicio')}>Inicio</a>${SECTORES.map(s=>{const ab=menuAb.has(s.id);return`<div class="dr-s${ab?' open':''}"><button class="dr-i dr-t" type="button" data-sec="${s.id}" aria-expanded="${ab}" aria-controls="ms-${s.id}"${sc===s.id?' aria-current="true"':''}>${esc(s.nombre)}${CHEV}</button><div class="dr-sub" id="ms-${s.id}"><div${ab?'':' inert'}>${s.herr.map(h=>`<a href="#${h.id}"${ac(h.id)}><span>${esc(h.nombre)}</span>${h.id==='armado'&&ready?`<em>${R.filter(r=>!progreso(r).ok).length} por completar</em>`:''}</a>`).join('')}</div></div></div>`}).join('')}${modo==='api'?`<div class="dr-f">${ver}<button class="btn sm" type="button" data-actualizar>Buscar actualizaciones</button></div>`:''}`;
+  menu.innerHTML=`<div class="dr-h"><img class="lg-l" src="logo.png" alt="XIPAP"><img class="lg-d" src="logo-oscuro.png" alt="XIPAP"><button class="x" type="button" data-cerrar aria-label="Cerrar menú">×</button></div><a class="dr-i" href="#inicio"${ac('inicio')}>Inicio</a>${SECTORES.map(s=>{const ab=menuAb.has(s.id);return`<div class="dr-s${ab?' open':''}"><button class="dr-i dr-t" type="button" data-sec="${s.id}" aria-expanded="${ab}" aria-controls="ms-${s.id}"${sc===s.id?' aria-current="true"':''}>${esc(s.nombre)}${CHEV}</button><div class="dr-sub" id="ms-${s.id}"><div${ab?'':' inert'}>${s.herr.map(h=>`<a href="#${h.id}"${ac(h.id)}><span>${esc(h.nombre)}</span>${h.id==='armado'&&ready?`<em>${R.filter(r=>!progreso(r).ok).length} por completar</em>`:''}</a>`).join('')}</div></div></div>`}).join('')}<div class="dr-f"><a class="dr-i dr-cfg" href="#configuracion"${ac('config')}>${GEAR}Configuración</a></div>`;
 }
 let menuT=0;
 function abrirMenu(){clearTimeout(menuT);menu.classList.remove('out');mbg.classList.remove('out');pintarMenu();menu.hidden=false;mbg.hidden=false;bMenu.setAttribute('aria-expanded','true');const a=menu.querySelector('.dr-sub a[aria-current]')||menu.querySelector('[aria-current]')||menu.querySelector('.dr-i');a&&a.focus()}
@@ -795,7 +817,10 @@ app.addEventListener('input',e=>{
   if(vista!=='reserva'||!el.dataset.p)return;
   const r=R.find(x=>x.id===vid);if(!r)return;
   const p=el.dataset.p;setPath(r,p,el.dataset.n?(parseInt(el.value)||''):el.value);
-  if(/^insumos\.\d+\.desc$/.test(p))r.insumos[+p.split('.')[1]].mask=isMask(norm(el.value));
+  if(/^insumos\.\d+\.desc$/.test(p)){const it=r.insumos[+p.split('.')[1]];it.mask=isMask(norm(el.value));it.auto=false}
+  if(/^insumos\.\d+\.codigo$/.test(p)){const j=+p.split('.')[1],it=r.insumos[j],nm=catNom(el.value);
+    if(nm&&(!String(it.desc||'').trim()||it.auto)){it.desc=nm;it.auto=true;it.mask=isMask(norm(nm));catPoner(`[data-p="insumos.${j}.desc"]`,nm)}
+    else if(!nm&&it.auto){it.desc='';it.auto=false;catPoner(`[data-p="insumos.${j}.desc"]`,'')}}
   if(el.classList.contains('sl'))el.classList.toggle('full',!!el.value.trim());
   tocar(r);progTxt(r);
 });
@@ -1032,7 +1057,7 @@ async function generarLL(){
 app.addEventListener('toggle',e=>{const d=e.target;if(d.id==='rgd'){LL.cfgOpen=d.open;if(d.open&&!LL.cfg)cargarReglas()}if(d.id==='lstd')LL.lstOpen=d.open},true);
 app.addEventListener('dragover',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.add('on')});
 app.addEventListener('dragleave',e=>{const d=e.target.closest('.drop');if(d&&!d.contains(e.relatedTarget))d.classList.remove('on')});
-app.addEventListener('drop',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('on');const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;if(d.id==='drop')subirPDF(f);else if(d.dataset.tipo)subirExcel(d.dataset.tipo,f)});
+app.addEventListener('drop',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('on');const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;if(d.id==='drop')subirPDF(f);else if(d.dataset.tipo)subirExcel(d.dataset.tipo,f);else if(d.classList.contains('cat-d'))catSubir(f)});
 ['dragover','drop'].forEach(t=>addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&!e.target.closest('.drop'))e.preventDefault()}));
 
 /* ---------- diálogo y avisos ---------- */
@@ -1316,6 +1341,8 @@ app.addEventListener('input',e=>{
   if(el.dataset.rmaj){const n=parseFloat(String(el.value).replace(',','.'));RMAJ[el.dataset.rmaj]=isFinite(n)?Math.max(-20,Math.min(20,n)):0;ls.set('xipap.remito.ajuste',JSON.stringify(RMAJ));return}
   const p=el.dataset.rm;if(!p)return;
   setPath(RM,p,el.value);
+  const mc=/^desc\.(\d+)\.items\.(\d+)\.(cod|nom)$/.exec(p);
+  if(mc){const it=RM.desc[+mc[1]].items[+mc[2]];if(mc[3]==='nom')it.auto=false;else catItem(it,el.value,`[data-rm="desc.${mc[1]}.items.${mc[2]}.nom"]`)}
   if(p==='senor'){$('#rm-fs').classList.remove('bad');rmAutoDest(el.value)}
   rmGuardar();rmLuego();
 });
@@ -1422,7 +1449,8 @@ const cjLimpio=e=>e.items.filter(i=>txt(i.cod)||txt(i.nom));
 app.addEventListener('input',e=>{
   if(vista!=='conjuntos')return;const el=e.target;
   if(el.id==='cjq2'){CJ.q=el.value;cjPintar();return}
-  if(el.dataset.cje&&CJ.edit){setPath(CJ.edit,el.dataset.cje,el.value);CJ.dirty=true}
+  if(el.dataset.cje&&CJ.edit){setPath(CJ.edit,el.dataset.cje,el.value);CJ.dirty=true;
+    const mc=/^items\.(\d+)\.(cod|nom)$/.exec(el.dataset.cje);if(mc){const it=CJ.edit.items[+mc[1]];if(mc[2]==='nom')it.auto=false;else catItem(it,el.value,`[data-cje="items.${mc[1]}.nom"]`)}}
 });
 app.addEventListener('click',async e=>{
   if(vista!=='conjuntos')return;
@@ -1454,6 +1482,88 @@ app.addEventListener('keydown',e=>{
   if(m[2]==='cant')fo(`items.${j}.cod`);else if(m[2]==='cod')fo(`items.${j}.nom`);
   else{CJ.edit.items.splice(j+1,0,rmItem());CJ.dirty=true;cjPintar(`items.${j+1}.cant`)}
 });
+
+/* ---------- catálogo de productos (código → descripción): se carga en Configuración ---------- */
+const CAT={map:null,info:null,marca:'',cargando:null,idx:null,q:'',msg:null,subiendo:false};
+const catClave=c=>String(c??'').replace(/\s+/g,' ').trim().toUpperCase();
+function catNom(c){if(!CAT.map)return'';const k=catClave(c);return k?(CAT.map[k]||''):''}
+function catCargar(forzar){
+  if(modo!=='api')return Promise.resolve(null);
+  if(CAT.cargando)return CAT.cargando;
+  if(CAT.map&&!forzar)return Promise.resolve(CAT.map);
+  CAT.cargando=api('GET','/api/catalogo').then(r=>{CAT.map=r.productos||{};CAT.info=r.info||null;CAT.marca=r.marca||'';CAT.idx=null;CAT.cargando=null;catCompletar();if(vista==='config')cfgCat();return CAT.map},e=>{CAT.cargando=null;throw e});
+  return CAT.cargando;
+}
+/* insumos de reservas que llegaron solo con el código: se completa la descripción */
+function catCompletar(){
+  if(!CAT.map||!ready)return;
+  R.forEach(r=>{let c=false;r.insumos.forEach(i=>{if(i.codigo&&!String(i.desc||'').trim()){const n=catNom(i.codigo);if(n){i.desc=n;i.auto=true;c=true}}});if(c)tocar(r)});
+}
+function catPoner(sel,v){const e=app.querySelector(sel);if(!e)return;e.value=v;e.classList.remove('cat-ok');if(v){void e.offsetWidth;e.classList.add('cat-ok')}}
+/* ítem con código y nombre (remito o conjunto): el nombre sale del catálogo mientras no se lo escriba a mano */
+function catItem(it,v,sel){
+  const nm=catNom(v);
+  if(nm&&(!txt(it.nom)||it.auto)){if(it.nom!==nm){it.nom=nm;it.auto=true;catPoner(sel,nm)}}
+  else if(!nm&&it.auto){it.nom='';it.auto=false;catPoner(sel,'')}
+}
+function catRes(){
+  const q=CAT.q.trim();if(!q||!CAT.map)return'';
+  if(!CAT.idx)CAT.idx=Object.entries(CAT.map).map(([c,d])=>[c,d,norm(d)]);
+  const k=catClave(q),n=norm(q),out=[];
+  if(CAT.map[k])out.push([k,CAT.map[k]]);
+  for(const[c,d,nd]of CAT.idx){if(out.length>=8)break;if(c!==k&&(c.includes(k)||(n&&nd.includes(n))))out.push([c,d])}
+  return out.length?`<ul class="cat-l">${out.map(([c,d])=>`<li><b class="mono">${esc(c)}</b><span>${esc(d)}</span></li>`).join('')}</ul>`:'<p class="none">No hay productos que coincidan.</p>';
+}
+async function catSubir(f){
+  if(!f)return;
+  if(!/\.xlsx$/i.test(f.name)){CAT.msg={ok:false,t:'Tiene que ser un archivo .xlsx.'};cfgCat();return}
+  if(CAT.info&&!await dialogo({titulo:'¿Reemplazar el catálogo?',texto:`El catálogo actual (${CAT.info.total.toLocaleString('es-AR')} productos) se reemplaza por el de "${f.name}".`,si:'Reemplazar'}))return;
+  CAT.subiendo=true;CAT.msg=null;cfgCat();
+  try{const r=await api('POST','/api/catalogo/subir',{raw:f,headers:{'X-Nombre':encodeURIComponent(f.name)}});CAT.map=r.productos||{};CAT.info=r.info;CAT.marca=r.marca||'';CAT.idx=null;CAT.msg={ok:true,t:`Catálogo cargado: ${plural(r.info.total,'producto','productos')}.`};catCompletar()}
+  catch(e){CAT.msg={ok:false,t:e.message}}
+  CAT.subiendo=false;if(vista==='config')cfgCat();
+}
+
+/* ---------- configuración ---------- */
+const temaActual=()=>{const t=ls.get('xipap.tema');return t==='light'||t==='dark'?t:'auto'};
+function temaPoner(t){
+  const fx=()=>{if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;ls.set('xipap.tema',t)}else{delete document.documentElement.dataset.theme;ls.del('xipap.tema')}
+    app.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===t))};
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(fx);else fx();
+}
+const SOL='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const LUNA='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+function vConfig(){
+  const t=temaActual(),op=(v,l,ic='')=>`<button type="button" data-tema="${v}" aria-pressed="${t===v}">${ic}${l}</button>`;
+  app.innerHTML=`<section class="band"><div class="wrap cfw"><header class="ph"><h1 class="pt">Configuración</h1></header>
+<section class="fs"><div class="cf-r"><h2>Apariencia${ayuda('Define el modo de color de la aplicación. La opción Automático sigue la configuración del sistema operativo. La preferencia se guarda en este dispositivo.')}</h2><div class="seg" role="group" aria-label="Modo de color">${op('light','Claro',SOL)}${op('dark','Oscuro',LUNA)}${op('auto','Automático')}</div></div></section>
+<section class="fs"><h2>Catálogo de productos${ayuda('Planilla de Excel (.xlsx) con una columna de código y otra de descripción. Se utiliza para completar automáticamente los nombres de los productos en el Armado de pedidos y en los Remitos. Cada carga reemplaza el catálogo anterior.')}</h2><div id="catx"></div></section>
+<section class="fs"><div class="cf-r"><div><h2>Actualizaciones${ayuda('Descarga e instala la última versión de la aplicación. El servidor se reinicia y la página se recarga automáticamente.')}</h2><p class="ftx" id="verx"></p></div><button class="btn" type="button" data-actualizar>Buscar actualizaciones</button></div></section>
+</div></section>`;
+  cfgCat();cfgVer();
+  if(modo==='api'&&!CAT.map&&!CAT.cargando)catCargar().catch(e=>{CAT.msg={ok:false,t:e.message};cfgCat()});
+  if(modo==='api'&&!VER)cargarVer().then(cfgVer);
+}
+function cfgVer(){
+  const v=$('#verx'),b=app.querySelector('[data-actualizar]');if(!v||!b)return;
+  if(modo!=='api'){v.textContent='Disponible al abrir la página desde la PC (Iniciar.bat).';b.disabled=true;return}
+  b.disabled=false;v.textContent=VER&&VER.git?`Versión del ${VER.fecha}`:'';
+}
+function cfgCat(){
+  const x=$('#catx');if(!x)return;
+  if(!modo){x.innerHTML='<p class="none">Conectando…</p>';return}
+  if(modo!=='api'){x.innerHTML='<div class="msg info">El catálogo se guarda en la PC del trabajo. Abrí esta página desde el servidor local (Iniciar.bat) para cargarlo.</div>';return}
+  const i=CAT.info,f=i&&new Date(i.fecha);
+  const est=CAT.map===null&&!CAT.msg?'<p class="none">Cargando…</p>':i?`<div class="cat-e"><b>${plural(i.total,'producto','productos').replace(/^\d+/,i.total.toLocaleString('es-AR'))}</b><span>${esc(i.archivo)} · cargado el ${f.toLocaleDateString('es-AR')} a las ${f.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</span><small>Columnas: ${esc((i.columnas||[]).join(' y '))}${i.hoja?' · hoja '+esc(i.hoja):''}${i.repetidos?` · ${plural(i.repetidos,'código repetido ignorado','códigos repetidos ignorados')}`:''}</small></div>`:'<p class="none">Todavía no hay un catálogo cargado.</p>';
+  x.innerHTML=`${est}<label class="drop cat-d"><input type="file" id="catIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden${CAT.subiendo?' disabled':''}><b>${CAT.subiendo?'Cargando el Excel…':i?'Reemplazar con otro Excel':'Elegir el Excel'}</b><span>${CAT.subiendo?'Puede tardar unos segundos':'o arrastralo acá'}</span></label>${CAT.msg?`<div class="msg ${CAT.msg.ok?'ok':'warn'}" role="status">${esc(CAT.msg.t)}</div>`:''}${i?`<label class="fld cat-b">Buscar en el catálogo<input id="catq" type="search" value="${esc(CAT.q)}" placeholder="Código o parte de la descripción" autocomplete="off" spellcheck="false"></label><div id="catr">${catRes()}</div>`:''}`;
+}
+app.addEventListener('click',e=>{
+  if(vista!=='config')return;
+  const t=e.target.closest('[data-tema]');if(t){temaPoner(t.dataset.tema);return}
+  const u=e.target.closest('[data-actualizar]');if(u)buscarAct(u);
+});
+app.addEventListener('change',e=>{if(vista==='config'&&e.target.id==='catIn'){const f=e.target.files[0];e.target.value='';catSubir(f)}});
+app.addEventListener('input',e=>{if(vista==='config'&&e.target.id==='catq'){CAT.q=e.target.value;$('#catr').innerHTML=catRes()}});
 
 route();iniciar();
 }

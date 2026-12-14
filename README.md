@@ -6,6 +6,7 @@ Portal interno que corre en una PC de la empresa y se usa desde esa PC y desde e
 |---|---|---|
 | Stock | Armado de pedidos | Lee las tablas de reserva del mail, permite completar serie, lote y N° de reserva desde el celular e imprime la planilla de armado. |
 | Stock | Remitos | Completa el remito manual (RMT) y lo imprime directo sobre el formulario preimpreso, sin imagen de fondo. Si la descripción no entra, lo reparte en varios remitos con el mismo encabezado; cada uno termina con "Continúa en RMT N°" y el número que se cargue (sin ese número no imprime). Los conjuntos de ítems (equipo con sus accesorios, etc.) se arman en la pestaña Conjuntos y se cargan en cualquier bloque con un botón; quedan en la PC (datos\remitos\conjuntos.json). El remito en curso y los destinatarios usados quedan guardados en el navegador del equipo donde se carga. |
+| Todos | Configuración | Modo claro, oscuro o automático (por dispositivo), Buscar actualizaciones y el catálogo de productos: un Excel con código y descripción que se guarda en la PC (datos\catalogo\productos.json) y completa solo los nombres en el Armado de pedidos y en los Remitos. |
 | Servicio técnico | Informe técnico | Completa el Informe de Control Técnico a partir del PDF de servicio del fabricante (RESMED) y lo une en un solo PDF. |
 | Servicio | Llamados preventivos | Arma el listado mensual de pacientes con equipos alquilados cruzando el cubo de Calipso con los contactos. Las reglas se editan desde la página. |
 
@@ -24,7 +25,7 @@ Para el Informe técnico, la PC necesita Microsoft Word o LibreOffice.
 
 ## Actualizaciones
 
-`Iniciar.bat` baja la última versión de GitHub cada vez que se abre, y la página tiene **Menú › Buscar actualizaciones**, que la instala y reinicia el servidor sola. La carpeta `datos/` nunca se toca.
+`Iniciar.bat` baja la última versión de GitHub cada vez que se abre, y la página tiene **Menú › Configuración › Buscar actualizaciones**, que la instala y reinicia el servidor sola. La carpeta `datos/` nunca se toca.
 
 ## Estructura
 

@@ -156,7 +156,7 @@ class Manejador(SimpleHTTPRequestHandler):
             return self._json(200, {"servidor": "xipap", "urls": direcciones(), "clave": bool(CLAVE)})
         if ruta == "/api/version":
             if self._autorizado():
-                self._json(200, {"version": estado["version"]})
+                self._json(200, {"version": estado["version"], "catalogo": tareas.catalogo_marca()})
             return
         if ruta == "/api/reservas":
             if self._autorizado():
@@ -171,6 +171,7 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/llamados/reglas": lambda: tareas.reglas(),
             "/api/sistema/version": lambda: tareas.version(),
             "/api/remitos/conjuntos": lambda: tareas.conjuntos(),
+            "/api/catalogo": lambda: tareas.catalogo(),
         }
         if ruta in rutas:
             if self._autorizado():
@@ -217,6 +218,7 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/sistema/actualizar": lambda: tareas.actualizar(),
             "/api/remitos/conjuntos": lambda: tareas.conjunto_guardar(leer_json()),
             "/api/remitos/conjuntos/borrar": lambda: tareas.conjunto_borrar(leer_json()),
+            "/api/catalogo/subir": lambda: tareas.catalogo_subir(self._cuerpo(60_000_000), unquote(self.headers.get("X-Nombre", "") or "")[:200]),
         }
         if ruta not in rutas:
             return self._json(404, {"error": "no existe"})
