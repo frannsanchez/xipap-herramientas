@@ -172,6 +172,7 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/sistema/version": lambda: tareas.version(),
             "/api/remitos/conjuntos": lambda: tareas.conjuntos(),
             "/api/catalogo": lambda: tareas.catalogo(),
+            "/api/remitos/clientes": lambda: tareas.clientes(),
         }
         if ruta in rutas:
             if self._autorizado():
@@ -197,9 +198,9 @@ class Manejador(SimpleHTTPRequestHandler):
             return self._json(404, {"error": "no existe"})
         if not self._autorizado():
             return
-        def leer_json():
+        def leer_json(limite=200_000):
             try:
-                d = json.loads(self._cuerpo(200_000).decode("utf-8"))
+                d = json.loads(self._cuerpo(limite).decode("utf-8"))
             except tareas.ErrorUsuario:
                 raise
             except Exception:
@@ -218,7 +219,12 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/sistema/actualizar": lambda: tareas.actualizar(),
             "/api/remitos/conjuntos": lambda: tareas.conjunto_guardar(leer_json()),
             "/api/remitos/conjuntos/borrar": lambda: tareas.conjunto_borrar(leer_json()),
-            "/api/catalogo/subir": lambda: tareas.catalogo_subir(self._cuerpo(60_000_000), unquote(self.headers.get("X-Nombre", "") or "")[:200]),
+            "/api/catalogo/leer": lambda: tareas.catalogo_leer_excel(self._cuerpo(60_000_000), unquote(self.headers.get("X-Nombre", "") or "")[:200]),
+            "/api/catalogo/agregar": lambda: tareas.catalogo_agregar(leer_json(30_000_000)),
+            "/api/catalogo/producto": lambda: tareas.catalogo_producto(leer_json()),
+            "/api/catalogo/borrar": lambda: tareas.catalogo_borrar(leer_json()),
+            "/api/remitos/clientes": lambda: tareas.cliente_guardar(leer_json()),
+            "/api/remitos/clientes/borrar": lambda: tareas.cliente_borrar(leer_json()),
         }
         if ruta not in rutas:
             return self._json(404, {"error": "no existe"})

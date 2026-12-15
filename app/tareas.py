@@ -1,4 +1,4 @@
-"""Lo que la página le pide a la PC para Informe técnico, Llamados preventivos, los conjuntos de Remitos y el catálogo de productos.
+"""Lo que la página le pide a la PC para Informe técnico, Llamados preventivos, los conjuntos y la cartera de clientes de Remitos, y los productos.
 
 Todo queda dentro de la app: la lógica en app/, la plantilla en
 app/plantillas y lo que se genera en datos/.
@@ -22,7 +22,8 @@ PLANTILLA = DATOS / "plantillas" / "Informe_de_Control_Tecnico.docx"
 CONFIG = CARPETA_LLAMADOS / "configuracion.json"
 CONFIG_INICIAL = APP / "configuracion_inicial.json"
 CONJUNTOS = DATOS / "remitos" / "conjuntos.json"  # conjuntos de ítems para cargar en los remitos
-CATALOGO = DATOS / "catalogo" / "productos.json"  # código → descripción, cargado desde Configuración
+CATALOGO = DATOS / "catalogo" / "productos.json"  # productos (código → nombre), se editan en Configuración › Productos
+CLIENTES = DATOS / "remitos" / "clientes.json"  # cartera de clientes de Remitos
 CARPETA_ENTRADAS = DATOS / "_temporal"
 CARPETA_IMPORTAR = DATOS / "importar"  # el instalador deja acá los .txt de forzados de los scripts viejos
 LIBS_INFORME = {"docx": "python-docx", "pypdf": "pypdf"}
@@ -455,82 +456,84 @@ def conjunto_borrar(d: dict):
         return {"conjuntos": _conj_orden(quedan)}
 
 
-# ---------- catálogo de productos (código → descripción) ----------
+# ---------- productos (código → nombre): lista interna; el Excel solo sirve para importar varios juntos ----------
 def _cod(v):
-    """Código tal como se busca: sin espacios a los costados y en mayúsculas (24986.0 → 24986)."""
+    """Código tal como se guarda y se busca: sin espacios a los costados y en mayúsculas (24986.0 → 24986)."""
     if v is None:
         return ""
     if isinstance(v, float) and v.is_integer():
         v = int(v)
-    return re.sub(r"\s+", " ", str(v)).strip().upper()
+    return re.sub(r"\s+", " ", str(v)).strip().upper()[:60]
 
 
-def _col_cat(fila):
-    """Busca en una fila los encabezados de código y de descripción. Devuelve (col_código, col_descripción) o None."""
-    cod = des = None
-    for i, v in enumerate(fila or ()):
-        n = _clave(v)
-        if not n:
-            continue
-        if cod is None and (n.startswith("COD") or n in ("ARTICULO", "ITEM", "SKU", "NRO ARTICULO", "N ARTICULO")):
-            cod = i
-        elif des is None and ("DESCRIP" in n or n in ("NOMBRE", "DETALLE", "PRODUCTO", "NOMBRE DEL PRODUCTO", "ARTICULO DESCRIPCION")):
-            des = i
-    return (cod, des) if cod is not None and des is not None else None
+def _nom(v):
+    return re.sub(r"\s+", " ", str(v if v is not None else "")).strip()[:400]
 
 
-def _leer_catalogo(ruta):
+def _es_encabezado(cod, nom):
+    a, b = _clave(cod), _clave(nom)
+    return a.startswith("COD") or a in ("ARTICULO", "ITEM", "SKU") or b.startswith(("NOMBRE", "DESCRIP", "PRODUCTO", "DETALLE"))
+
+
+def catalogo_leer_excel(data: bytes, nombre: str):
+    """Lee un Excel de dos columnas (código y nombre) y devuelve las filas, sin guardar nada."""
+    if not data.startswith(b"PK"):
+        raise ErrorUsuario("El archivo no es un Excel (.xlsx).")
+    import io
     import openpyxl
     try:
-        wb = openpyxl.load_workbook(ruta, read_only=True, data_only=True)
+        wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     except Exception:
         raise ErrorUsuario("No se pudo abrir el Excel. Revisá que sea un archivo .xlsx válido.")
     try:
-        elegido = None
-        for ws in wb.worksheets:
-            for i, fila in enumerate(ws.iter_rows(max_row=30, values_only=True)):
-                c = _col_cat(fila)
-                if c:
-                    elegido = (ws, i, c, [str(fila[c[0]]).strip(), str(fila[c[1]]).strip()])
-                    break
-            if elegido:
-                break
-        if not elegido:
-            # sin encabezados: primeras dos columnas con datos de la primera hoja
-            ws = wb.worksheets[0]
-            for i, fila in enumerate(ws.iter_rows(max_row=30, values_only=True)):
-                llenas = [k for k, v in enumerate(fila or ()) if str(v if v is not None else "").strip()]
-                if len(llenas) >= 2:
-                    elegido = (ws, i - 1, (llenas[0], llenas[1]), None)
-                    break
-        if not elegido:
-            raise ErrorUsuario("No encontré una columna de código y otra de descripción en el Excel.")
-        ws, enc, (ic, idd), nombres = elegido
-        productos, repetidos = {}, 0
-        for k, fila in enumerate(ws.iter_rows(values_only=True)):
-            if k <= enc or not fila:
+        ws = wb.worksheets[0]
+        cols, items, vistos, repetidos, primera = None, [], set(), 0, True
+        for fila in ws.iter_rows(values_only=True):
+            fila = fila or ()
+            if cols is None:  # las dos primeras columnas con datos
+                llenas = [k for k, v in enumerate(fila) if str(v if v is not None else "").strip()]
+                if len(llenas) < 2:
+                    continue
+                cols = (llenas[0], llenas[1])
+            cod = _cod(fila[cols[0]] if cols[0] < len(fila) else None)
+            nom = _nom(fila[cols[1]] if cols[1] < len(fila) else None)
+            if primera:
+                primera = False
+                if _es_encabezado(cod, nom):
+                    continue
+            if not cod or not nom:
                 continue
-            cod = _cod(fila[ic] if ic < len(fila) else None)
-            des = re.sub(r"\s+", " ", str(fila[idd] if idd < len(fila) and fila[idd] is not None else "")).strip()
-            if not cod or not des or len(cod) > 60:
-                continue
-            if cod in productos:
+            if cod in vistos:
                 repetidos += 1
                 continue
-            productos[cod] = des[:400]
-        if not productos:
-            raise ErrorUsuario("El Excel no tiene filas con código y descripción.")
-        letra = lambda n: chr(65 + n) if n < 26 else "A" + chr(65 + n - 26)
-        return productos, repetidos, nombres or [f"columna {letra(ic)}", f"columna {letra(idd)}"], ws.title
+            vistos.add(cod)
+            items.append([cod, nom])
+        if not items:
+            raise ErrorUsuario("No encontré filas con código y nombre. La planilla tiene que tener el código en una columna y el nombre en la siguiente.")
+        return {"archivo": _limpio(nombre, 200), "items": items, "repetidos": repetidos}
     finally:
         wb.close()
 
 
-def _cat_leer():
+def _cat_mapa():
     try:
-        return json.loads(CATALOGO.read_text(encoding="utf-8"))
+        d = json.loads(CATALOGO.read_text(encoding="utf-8"))
+        return d.get("productos") or {}, d.get("actualizado") or d.get("fecha") or ""
+    except FileNotFoundError:
+        return {}, ""
     except Exception:
-        return None
+        os.replace(CATALOGO, CATALOGO.with_name("productos.danado-" + time.strftime("%Y%m%d-%H%M%S") + ".json"))
+        return {}, ""
+
+
+def _cat_escribir(mapa):
+    CATALOGO.parent.mkdir(parents=True, exist_ok=True)
+    if CATALOGO.exists():
+        shutil.copy2(CATALOGO, CATALOGO.with_name("productos.anterior.json"))
+    t = CATALOGO.with_suffix(".tmp")
+    orden = dict(sorted(mapa.items()))
+    t.write_text(json.dumps({"actualizado": datetime.now().isoformat(timespec="seconds"), "productos": orden}, ensure_ascii=False, indent=0), encoding="utf-8")
+    os.replace(t, CATALOGO)
 
 
 def catalogo_marca():
@@ -542,32 +545,120 @@ def catalogo_marca():
 
 def catalogo():
     with _lock_cat:
-        d = _cat_leer()
-    if not d:
-        return {"info": None, "productos": {}, "marca": ""}
-    return {"info": {k: d.get(k) for k in ("archivo", "fecha", "total", "repetidos", "columnas", "hoja")},
-            "productos": d.get("productos") or {}, "marca": catalogo_marca()}
+        mapa, act = _cat_mapa()
+        return {"productos": mapa, "info": {"total": len(mapa), "actualizado": act}, "marca": catalogo_marca()}
 
 
-def catalogo_subir(data: bytes, nombre: str):
-    if not data.startswith(b"PK"):
-        raise ErrorUsuario("El archivo no es un Excel (.xlsx).")
-    CATALOGO.parent.mkdir(parents=True, exist_ok=True)
-    tmp = CATALOGO.with_name("_subiendo.xlsx")
-    tmp.write_bytes(data)
-    try:
-        productos, repetidos, columnas, hoja = _leer_catalogo(str(tmp))
-    finally:
-        tmp.unlink(missing_ok=True)
-    d = {"archivo": _limpio(nombre, 200) or "catalogo.xlsx", "fecha": datetime.now().isoformat(timespec="seconds"),
-         "total": len(productos), "repetidos": repetidos, "columnas": columnas, "hoja": hoja, "productos": productos}
+def catalogo_agregar(d: dict):
+    """Suma productos (importación): agrega los códigos nuevos y actualiza el nombre de los que ya estaban."""
+    items = d.get("items") or []
+    if not isinstance(items, list) or len(items) > 50000:
+        raise ErrorUsuario("Datos inválidos.")
     with _lock_cat:
-        if CATALOGO.exists():
-            shutil.copy2(CATALOGO, CATALOGO.with_name("productos.anterior.json"))
-        t2 = CATALOGO.with_suffix(".tmp")
-        t2.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
-        os.replace(t2, CATALOGO)
+        mapa, _ = _cat_mapa()
+        nuevos = actualizados = iguales = 0
+        for it in items:
+            if not isinstance(it, (list, tuple)) or len(it) < 2:
+                continue
+            cod, nom = _cod(it[0]), _nom(it[1])
+            if not cod or not nom:
+                continue
+            if cod not in mapa:
+                nuevos += 1
+            elif mapa[cod] != nom:
+                actualizados += 1
+            else:
+                iguales += 1
+                continue
+            mapa[cod] = nom
+        if nuevos or actualizados:
+            _cat_escribir(mapa)
+    r = catalogo()
+    r["resumen"] = {"nuevos": nuevos, "actualizados": actualizados, "iguales": iguales}
+    return r
+
+
+def catalogo_producto(d: dict):
+    """Alta o edición de un producto. 'antes' es el código que tenía (para cambiarlo)."""
+    cod, nom, antes = _cod(d.get("cod")), _nom(d.get("nom")), _cod(d.get("antes"))
+    if not cod:
+        raise ErrorUsuario("Falta el código.")
+    if not nom:
+        raise ErrorUsuario("Falta el nombre.")
+    with _lock_cat:
+        mapa, _ = _cat_mapa()
+        if cod != antes and cod in mapa:
+            raise ErrorUsuario(f"Ya hay un producto con el código {cod}: {mapa[cod]}.")
+        if antes and antes != cod:
+            mapa.pop(antes, None)
+        mapa[cod] = nom
+        _cat_escribir(mapa)
     return catalogo()
+
+
+def catalogo_borrar(d: dict):
+    cods = [_cod(c) for c in (d.get("cods") or []) if _cod(c)]
+    with _lock_cat:
+        mapa, _ = _cat_mapa()
+        n = sum(1 for c in cods if mapa.pop(c, None) is not None)
+        if not n:
+            raise ErrorUsuario("Ese producto ya no existe: puede que lo hayan borrado desde otro dispositivo.")
+        _cat_escribir(mapa)
+    return catalogo()
+
+
+# ---------- remitos: cartera de clientes ----------
+def _cli_leer():
+    if not CLIENTES.exists():
+        return []
+    try:
+        d = json.loads(CLIENTES.read_text(encoding="utf-8"))
+        return [c for c in d.get("clientes", []) if isinstance(c, dict) and c.get("id") and c.get("nombre")]
+    except Exception:
+        os.replace(CLIENTES, CLIENTES.with_name("clientes.danado-" + time.strftime("%Y%m%d-%H%M%S") + ".json"))
+        return []
+
+
+def _cli_escribir(lista):
+    CLIENTES.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CLIENTES.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"clientes": lista}, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, CLIENTES)
+
+
+def clientes():
+    with _lock_rm:
+        return {"clientes": sorted(_cli_leer(), key=lambda c: _clave(c.get("nombre")))}
+
+
+def cliente_guardar(d: dict):
+    c = {"nombre": _limpio(d.get("nombre"), 200), "domicilio": _limpio(d.get("domicilio"), 200),
+         "localidad": _limpio(d.get("localidad"), 120), "iva": _limpio(d.get("iva"), 80), "cuit": _limpio(d.get("cuit"), 40)}
+    if not c["nombre"]:
+        raise ErrorUsuario("Falta el nombre del cliente (Señor/es).")
+    cid = str(d.get("id") or "")
+    if cid and not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", cid):
+        raise ErrorUsuario("Datos inválidos.")
+    with _lock_rm:
+        lista = _cli_leer()
+        if any(_clave(x.get("nombre")) == _clave(c["nombre"]) and x["id"] != cid for x in lista):
+            raise ErrorUsuario(f'Ya hay un cliente que se llama "{c["nombre"]}". Usá otro nombre o editá ese.')
+        c["id"] = cid or "k" + uuid.uuid4().hex[:12]
+        c["actualizado"] = datetime.now().isoformat(timespec="seconds")
+        lista = [x for x in lista if x["id"] != c["id"]] + [c]
+        _cli_escribir(lista)
+        return {"clientes": sorted(lista, key=lambda x: _clave(x.get("nombre"))), "id": c["id"]}
+
+
+def cliente_borrar(d: dict):
+    cid = str(d.get("id") or "")
+    with _lock_rm:
+        lista = _cli_leer()
+        quedan = [x for x in lista if x["id"] != cid]
+        if len(quedan) == len(lista):
+            raise ErrorUsuario("Ese cliente ya no existe: puede que lo hayan borrado desde otro dispositivo.")
+        _cli_escribir(quedan)
+        return {"clientes": sorted(quedan, key=lambda x: _clave(x.get("nombre")))}
 
 
 def _git(*args, timeout=60):
