@@ -34,6 +34,8 @@ ACTUALIZACIONES
    - También desde la página: Menú › Configuración › Buscar actualizaciones. Se instalan y el
      servidor se reinicia solo.
    - La carpeta "datos" nunca se toca al actualizar.
+   - Si una actualización necesita librerías nuevas, se instalan solas al
+     abrir la app (hace falta internet en la PC).
 
 
 DÓNDE QUEDAN LOS DATOS (C:\XIPAP\datos)
@@ -44,6 +46,7 @@ DÓNDE QUEDAN LOS DATOS (C:\XIPAP\datos)
    - remitos\conjuntos.json ........... conjuntos de ítems de Remitos
    - remitos\clientes.json ............ cartera de clientes de Remitos
    - catalogo\productos.json .......... productos (código y nombre)
+   - ocr\tessdata\ .................... idiomas del OCR (español e inglés)
    Para hacer un respaldo, copiá la carpeta "datos" completa.
 
 
@@ -54,6 +57,16 @@ OPCIONES (abrir C:\XIPAP\datos\servidor.json con el Bloc de notas)
    Después de cambiar algo, cerrá la ventana negra y volvé a abrir la app.
    No modifiques los archivos de la app a mano (servidor.py, app, web):
    eso frena las actualizaciones automáticas.
+
+
+CONVERTIR A MARKDOWN (Utilidades)
+   - Pasa PDF, Word, Excel, PowerPoint, imágenes y páginas web a .md, un
+     texto simple para usar en un chat con IA. Usa MarkItDown de Microsoft.
+   - Todo se convierte en esta PC y no se guarda nada. Ojo: subir el .md a
+     un chat es lo mismo que subir el archivo original.
+   - Para fotos y PDF escaneados hace falta el OCR: Opciones › Instalar OCR.
+     Si Windows pide permiso, aceptalo en la PC.
+   - Los .doc y .ppt viejos no se convierten: guardalos como .docx o .pptx.
 
 
 QUE ARRANQUE SOLO AL PRENDER LA PC

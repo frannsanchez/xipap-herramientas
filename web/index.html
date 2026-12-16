@@ -130,7 +130,8 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 .orb{position:absolute;inset:0;pointer-events:none;opacity:.7}.orb svg{width:100%;height:100%}
 .home-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(28px,5vw,52px);width:100%;max-width:1000px;text-align:center}
 .hero-lg{width:clamp(220px,34vw,400px);height:auto;animation:rise .8s var(--eo) both}
-.secs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;width:100%}
+.secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;max-width:860px}
+@media(max-width:640px){.secs{grid-template-columns:minmax(0,1fr)}}
 .sec-b{position:relative;display:flex;align-items:center;gap:16px;padding:22px 20px 22px 22px;border-radius:var(--r);background:var(--bg);box-shadow:var(--sh);border:1px solid var(--edge);text-decoration:none;color:var(--ink);text-align:left;transition:transform .45s var(--eo),box-shadow .45s var(--eo);animation:rise .7s var(--eo) both}
 .sec-b:nth-child(2){animation-delay:.06s}.sec-b:nth-child(3){animation-delay:.12s}.sec-b:nth-child(4){animation-delay:.18s}
 .sec-b:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
@@ -178,7 +179,7 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 .sec span{font-size:13px;font-weight:600;background:var(--fill);border-radius:20px;padding:2px 10px;color:var(--mute);letter-spacing:0}
 .sec .info{margin-left:0}
 .msg{border-radius:var(--r2);padding:13px 16px;margin:12px 0;font-size:15px;line-height:1.45;border:0;background:var(--fill)}
-.msg.info{background:var(--blueBg)}
+.msg.azul{background:var(--blueBg)}
 .msg.warn{background:color-mix(in srgb,var(--danger) 9%,var(--bg))}
 .msg.ok{background:color-mix(in srgb,var(--gfill) 13%,var(--bg))}
 .msg code{font-size:13px;overflow-wrap:anywhere}
@@ -443,6 +444,30 @@ details[open]::details-content{height:auto}
 .cbx-o:hover{background:var(--fill)}.cbx-o.on{background:var(--blueBg)}
 .clc .cjc-h small{display:block;margin-top:2px}.clc .cjc-h{margin:0}
 
+/* ---------- utilidades: convertir a markdown ---------- */
+.md-s .row0{align-items:center;margin-bottom:16px}
+.md-u{display:flex;gap:8px}.md-u input{flex:1;min-width:0}
+@media(max-width:520px){.md-u{flex-direction:column}}
+.md-o{padding:2px 20px 18px}
+.md-o .chk{min-height:40px}
+.md-oc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:-4px 0 6px 29px;font-size:14px;color:var(--mute)}.md-oc:empty{display:none}
+.md-oc .err-t{color:var(--danger)}
+.g2f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:600px){.g2f{grid-template-columns:minmax(0,1fr)}}
+.g2f label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:500;color:var(--mute)}.g2f label>span{display:flex;align-items:center}
+.md-rh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:32px 0 14px}.md-rh .sec{margin:0}.md-rh .row0{flex-wrap:wrap}
+.md-l{list-style:none;margin:0;padding:0;border-radius:var(--r2);background:var(--bg);box-shadow:var(--sh);border:1px solid var(--edge);overflow:hidden}
+.md-i{padding:14px 18px;border-top:1px solid var(--line)}.md-i:first-child{border-top:0}
+.md-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.md-h .row0{flex-wrap:wrap}
+.md-t{min-width:0;flex:1 1 220px;display:flex;flex-direction:column;gap:2px}.md-t b{font-weight:600;overflow-wrap:anywhere}.md-t small{color:var(--mute);font-size:13.5px;overflow-wrap:anywhere}
+.md-i.err .md-t small{color:var(--danger)}
+.md-w{margin:8px 0 0;font-size:14px;color:var(--warn)}
+.md-p{margin:12px 0 0;max-height:440px;overflow:auto;padding:14px 16px;border-radius:var(--r3);background:var(--soft);font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.spin{display:inline-block;flex:none;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:gira .8s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes gira{to{transform:rotate(360deg)}}
+.drop.off{opacity:.5;pointer-events:none}
+
 /* ---------- diálogos y avisos ---------- */
 #modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;animation:fadeIn .25s var(--ease)}
 #modal[hidden]{display:none}
@@ -499,8 +524,10 @@ const SECTORES=[
   {id:'servicio-tecnico',nombre:'Servicio técnico',desc:'Documentación técnica de los equipos: generación del Informe de Control Técnico.',herr:[
     {id:'informe',nombre:'Informe técnico',desc:'Genera el Informe de Control Técnico a partir del informe de servicio emitido por el fabricante.'}]},
   {id:'servicio',nombre:'Servicio',desc:'Seguimiento de pacientes con equipos en alquiler: listado mensual de llamados preventivos.',herr:[
-    {id:'llamados',nombre:'Llamados preventivos',desc:'Genera el listado mensual de pacientes a contactar a partir del cubo de alquilados de Calipso y de la base de contactos.'}]}];
-const HERR=['armado','remito','informe','llamados'];
+    {id:'llamados',nombre:'Llamados preventivos',desc:'Genera el listado mensual de pacientes a contactar a partir del cubo de alquilados de Calipso y de la base de contactos.'}]},
+  {id:'utilidades',nombre:'Utilidades',desc:'Herramientas de uso general para el trabajo con archivos.',herr:[
+    {id:'markdown',nombre:'Convertir a Markdown',desc:'Convierte PDF, Word, Excel, PowerPoint, imágenes y páginas web a Markdown (.md), un formato de texto simple que facilita el procesamiento de documentos en un chat con IA. La conversión se realiza en la PC con MarkItDown de Microsoft.'}]}];
+const HERR=['armado','remito','informe','llamados','markdown'];
 const secDe=t=>SECTORES.find(s=>s.herr.some(h=>h.id===t));
 /* ícono de información: muestra el consejo al pasar el mouse (o al enfocarlo con el teclado o tocarlo en el celular) */
 const ayuda=t=>`<span class="info" tabindex="0" role="note" aria-label="${esc(t)}" data-tip="${esc(t)}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9.1v4.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="6.3" r="1.05" fill="currentColor"/></svg></span>`;
@@ -650,7 +677,7 @@ async function iniciar(){
   if(modo==='api'){cargarVer();catCargar().catch(()=>{})}
   if(vista==='inicio'){const c=$('#celw');if(c){c.innerHTML=celPanel();qr()}}
   else if(vista==='remito')rmListas();
-  else if(['informe','llamados','conjuntos','clientes','config','productos'].includes(vista))render();
+  else if(['informe','llamados','conjuntos','clientes','config','productos','markdown'].includes(vista))render();
 }
 
 /* ---------- progreso y resumen ---------- */
@@ -678,13 +705,13 @@ function route(){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('reserva-')){vista='reserva';vid=h.slice(8)}else if(h==='remito-conjuntos')vista='conjuntos';else if(h==='remito-clientes')vista='clientes';else if(h==='configuracion')vista='config';else if(h==='productos')vista='productos';else if(SECTORES.some(x=>x.id===h)){vista='sector';vid=h}else if(HERR.includes(h))vista=h;else vista='inicio';
   const ir=()=>{pendRender=false;render();window.scrollTo(0,0)};
-  if(navegado&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(ir);else ir();
+  if(navegado&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(ir).ready.catch(()=>{});else ir();
   navegado=true;
 }
 let navegado=false;
 let abrirPara='';
 addEventListener('hashchange',()=>{abrirDatos=false;cerrarMenu(false,false);route()});
-function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,remito:vRemito,conjuntos:vConjuntos,clientes:vClientes,config:vConfig,productos:vProductos,informe:vInforme,llamados:vLlamados})[vista]();miga()}
+function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,remito:vRemito,conjuntos:vConjuntos,clientes:vClientes,config:vConfig,productos:vProductos,informe:vInforme,llamados:vLlamados,markdown:vMarkdown})[vista]();miga()}
 function refresh(){
   if(vista==='armado')pintarArmado();
   else if(vista==='reserva'){const a=document.activeElement;if(a&&app.contains(a)&&a.matches('input,textarea'))pendRender=true;else vReserva()}
@@ -719,11 +746,13 @@ const ICOS={
   armado:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="6" y="5" width="22" height="26" rx="3" stroke="#0043f0" stroke-width="2.2"/><rect x="12" y="2.5" width="10" height="5" rx="1.5" style="fill:var(--bg)" stroke="#0043f0" stroke-width="2.2"/><path d="M11 15.5l2.2 2.2L17 14M11 23.5l2.2 2.2L17 22" stroke="#24c700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 16h4M20 24h4" style="stroke:var(--gray)" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   remito:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="6" y="3" width="22" height="28" rx="2.5" stroke="#0043f0" stroke-width="2.2"/><path d="M10.5 9.5h7" stroke="#0043f0" stroke-width="2.2" stroke-linecap="round"/><path d="M10.5 15.5h13M10.5 20h13M10.5 24.5h8" style="stroke:var(--gray)" stroke-width="2" stroke-linecap="round"/><path d="M20.5 9l1.8 1.8 3.2-3.3" stroke="#24c700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   informe:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M9 3h11l7 7v19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 3v7h7" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 17h10M12 21.5h10" style="stroke:var(--gray)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 26.5l2 2 4-4" stroke="#24c700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  llamados:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M8.5 5h4.2l2.3 6-3 1.9a15 15 0 0 0 7.1 7.1l1.9-3 6 2.3v4.2A2.5 2.5 0 0 1 24.5 26C15 25.5 8.5 19 8 9.5A2.5 2.5 0 0 1 8.5 5z" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 5.5a8 8 0 0 1 7.5 7.5M21 10a3.6 3.6 0 0 1 3 3" stroke="#24c700" stroke-width="2.2" stroke-linecap="round"/></svg>`};
+  llamados:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M8.5 5h4.2l2.3 6-3 1.9a15 15 0 0 0 7.1 7.1l1.9-3 6 2.3v4.2A2.5 2.5 0 0 1 24.5 26C15 25.5 8.5 19 8 9.5A2.5 2.5 0 0 1 8.5 5z" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 5.5a8 8 0 0 1 7.5 7.5M21 10a3.6 3.6 0 0 1 3 3" stroke="#24c700" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  markdown:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="3" y="7" width="28" height="20" rx="3" stroke="#0043f0" stroke-width="2.2"/><path d="M8 22V12l4 5 4-5v10" stroke="#0043f0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 12v9.5M20.5 18l3.5 3.5 3.5-3.5" stroke="#24c700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
 const ICOS_SEC={
   stock:`<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3.5l11 5.5v14L16 28.5 5 23V9z" stroke="#0043f0" stroke-width="2" stroke-linejoin="round"/><path d="M5 9l11 5.5L27 9M16 14.5v14" stroke="#0043f0" stroke-width="2" stroke-linejoin="round"/><path d="M10.5 6.2l11 5.5" style="stroke:var(--gray)" stroke-width="2" stroke-linecap="round"/><path d="M19.5 21.5l1.8 1.8 3.4-3.6" stroke="#24c700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   'servicio-tecnico':`<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M20.5 4.5a6.5 6.5 0 0 0-6.2 8.6L5.2 22.2a2.6 2.6 0 0 0 3.7 3.7l9.1-9.1a6.5 6.5 0 0 0 8.4-7.4l-3.7 3.7-3.4-.8-.8-3.4 3.7-3.7a6.5 6.5 0 0 0-1.7-.7z" stroke="#0043f0" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="23.6" r="1.3" fill="#24c700"/></svg>`,
-  servicio:`<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 18v-3a10 10 0 0 1 20 0v3" stroke="#0043f0" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="17" width="5" height="8" rx="2" stroke="#0043f0" stroke-width="2"/><rect x="22.5" y="17" width="5" height="8" rx="2" stroke="#0043f0" stroke-width="2"/><path d="M25 25c0 2.2-2.5 3.5-6 3.5" style="stroke:var(--gray)" stroke-width="2" stroke-linecap="round"/><circle cx="17.5" cy="28.5" r="1.6" fill="#24c700"/></svg>`};
+  servicio:`<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 18v-3a10 10 0 0 1 20 0v3" stroke="#0043f0" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="17" width="5" height="8" rx="2" stroke="#0043f0" stroke-width="2"/><rect x="22.5" y="17" width="5" height="8" rx="2" stroke="#0043f0" stroke-width="2"/><path d="M25 25c0 2.2-2.5 3.5-6 3.5" style="stroke:var(--gray)" stroke-width="2" stroke-linecap="round"/><circle cx="17.5" cy="28.5" r="1.6" fill="#24c700"/></svg>`,
+  utilidades:`<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="4" y="10.5" width="24" height="16.5" rx="3" stroke="#0043f0" stroke-width="2"/><path d="M12 10.5V8a2.5 2.5 0 0 1 2.5-2.5h3A2.5 2.5 0 0 1 20 8v2.5" stroke="#0043f0" stroke-width="2"/><path d="M4 17.5h9M19 17.5h9" style="stroke:var(--gray)" stroke-width="2" stroke-linecap="round"/><rect x="13.5" y="15" width="5" height="5" rx="1.3" stroke="#24c700" stroke-width="2"/></svg>`};
 function vSector(){
   const s=SECTORES.find(x=>x.id===vid);
   app.innerHTML=`<section class="band"><div class="wrap"><header class="ph"><h1 class="pt">${esc(s.nombre)}${ayuda(s.desc)}</h1></header><div class="tools">${s.herr.map(h=>`<div class="tool"><div class="tool-ic">${ICOS[h.id]||''}</div><a class="tool-a" href="#${h.id}"><h2>${esc(h.nombre)}</h2>${h.id==='armado'&&ready?`<em>${enCurso()}</em>`:''}</a>${CHEV}${ayuda(h.desc)}</div>`).join('')}</div></div></section>`;
@@ -949,7 +978,7 @@ let TE=null;
 async function cargarEstado(){try{TE=await api('GET','/api/tareas/estado')}catch(_){TE=null}return TE}
 function avisoHerr(nombre,e){
   if(!modo)return'<p class="none">Conectando…</p>';
-  if(modo!=='api')return`<div class="msg info"><b>${nombre} funciona en la PC del trabajo.</b> Usa archivos de esa PC, así que anda cuando abrís esta página desde el servidor local (Iniciar.bat).</div>`;
+  if(modo!=='api')return`<div class="msg azul"><b>${nombre} funciona en la PC del trabajo.</b> Usa archivos de esa PC, así que anda cuando abrís esta página desde el servidor local (Iniciar.bat).</div>`;
   if(!e)return'<div class="msg warn">No se pudo consultar a la PC. Revisá que la ventana del servidor siga abierta y recargá la página.</div>';
   if(e.plantilla===false)return'<div class="msg warn"><b>Falta la plantilla del informe.</b> Tiene que estar en datos\\plantillas\\Informe_de_Control_Tecnico.docx de la PC (no se sube a GitHub porque tiene firma y datos personales).</div>';
   if(e.faltan.length)return`<div class="msg warn"><b>Faltan instalar en la PC: ${esc(e.faltan.join(', '))}.</b> Cerrá la ventana del servidor, ejecutá <b>Instalar_Dependencias.bat</b> y volvé a abrir Iniciar.bat.</div>`;
@@ -1041,7 +1070,7 @@ ${sa?box('Equipos sin abreviatura',`<ul class="al">${r.sinAbreviar.map(x=>{const
 const telLinks=t=>esc(t).replace(/\+?\d[\d\s-]{6,}\d/g,m=>`<a href="tel:${m.replace(/[^\d+]/g,'')}">${m}</a>`);
 function filasLL(r){const q=norm(LL.q),f=r.filas.filter(x=>!q||norm(x.join(' ')).includes(q));return f.map(([o,p,e,t])=>`<tr><td>${esc(o)}</td><td><b>${esc(p)}</b></td><td>${esc(e)}</td><td class="nw">${t?telLinks(t):'<span class="falta">Sin teléfono</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="none">Sin resultados.</td></tr>'}
 function listaLL(){const l=LL.lista||[];return l.length?`<h2 class="sec">Informes anteriores</h2><ul class="fls">${l.map(x=>`<li><button class="lnk" type="button" data-act="ll-bajar" data-n="${esc(x.nombre)}">${esc(x.nombre)}</button><span>${esc(x.fecha)}</span></li>`).join('')}</ul>`:''}
-function cambioHTML(){return LL.cambio?'<div class="msg info cambio"><span>Cambiaste las reglas del informe: volvé a generarlo para aplicarlas.</span><button class="btn sm pri" type="button" data-act="ll-gen">Volver a generar</button></div>':''}
+function cambioHTML(){return LL.cambio?'<div class="msg azul cambio"><span>Cambiaste las reglas del informe: volvé a generarlo para aplicarlas.</span><button class="btn sm pri" type="button" data-act="ll-gen">Volver a generar</button></div>':''}
 function marcarCambio(){LL.cambio=true;const c=$('#cambio');if(c)c.innerHTML=cambioHTML()}
 function reglasHTML(){
   const c=LL.cfg.reglas,sg=LL.cfg.sugerencias,ab=Object.keys(c.abreviaturas).length;
@@ -1081,7 +1110,7 @@ async function generarLL(){
 app.addEventListener('toggle',e=>{const d=e.target;if(d.id==='rgd'){LL.cfgOpen=d.open;if(d.open&&!LL.cfg)cargarReglas()}if(d.id==='lstd')LL.lstOpen=d.open},true);
 app.addEventListener('dragover',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.add('on')});
 app.addEventListener('dragleave',e=>{const d=e.target.closest('.drop');if(d&&!d.contains(e.relatedTarget))d.classList.remove('on')});
-app.addEventListener('drop',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('on');const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;if(d.id==='drop')subirPDF(f);else if(d.dataset.tipo)subirExcel(d.dataset.tipo,f)});
+app.addEventListener('drop',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('on');if(d.id==='mddrop'){mdAgregar(e.dataTransfer&&e.dataTransfer.files);return}const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;if(d.id==='drop')subirPDF(f);else if(d.dataset.tipo)subirExcel(d.dataset.tipo,f)});
 ['dragover','drop'].forEach(t=>addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&!e.target.closest('.drop'))e.preventDefault()}));
 
 /* ---------- diálogo y avisos ---------- */
@@ -1438,7 +1467,7 @@ function vConjuntos(){
   rmTabs('conj');
   const x=$('#cjx');
   if(!modo){x.innerHTML='<p class="none">Conectando…</p>';return}
-  if(modo!=='api'){x.innerHTML='<div class="msg info"><b>Los conjuntos se guardan en la PC del trabajo.</b> Abrí esta página desde el servidor local (Iniciar.bat) para verlos y editarlos.</div>';return}
+  if(modo!=='api'){x.innerHTML='<div class="msg azul"><b>Los conjuntos se guardan en la PC del trabajo.</b> Abrí esta página desde el servidor local (Iniciar.bat) para verlos y editarlos.</div>';return}
   x.innerHTML=`<div class="cjh"><button class="btn pri" type="button" data-cja="nuevo">+ Nuevo conjunto</button><input type="search" id="cjq2" placeholder="Buscar conjunto, código o nombre" value="${esc(CJ.q)}" aria-label="Buscar conjuntos" autocomplete="off"></div><div id="cjlst">${CJ.lista?'':'<p class="none">Cargando conjuntos…</p>'}</div>`;
   if(CJ.lista)cjPintar();
   cjCargar().then(()=>{if(vista==='conjuntos'){rmTabs('conj');if(!CJ.edit)cjPintar()}},e=>{if(vista==='conjuntos'&&!CJ.lista)$('#cjlst').innerHTML=`<div class="msg warn">${esc(e.message)}</div>`});
@@ -1529,7 +1558,7 @@ const temaActual=()=>{const t=ls.get('xipap.tema');return t==='light'||t==='dark
 function temaPoner(t){
   const fx=()=>{if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;ls.set('xipap.tema',t)}else{delete document.documentElement.dataset.theme;ls.del('xipap.tema')}
     app.querySelectorAll('[data-tema]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tema===t))};
-  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(fx);else fx();
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(fx).ready.catch(()=>{});else fx();
 }
 const SOL='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const LUNA='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
@@ -1569,7 +1598,7 @@ function vProductos(){
 <div class="cjh"><button class="btn pri" type="button" data-pra="nuevo">+ Nuevo producto</button><label class="btn prim" tabindex="0"><input type="file" id="prIn" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>Importar desde Excel</label>${ayuda('Planilla de Excel (.xlsx) con dos columnas: código y nombre del producto. La primera fila puede contener los títulos. Antes de importar se muestra un resumen: los códigos nuevos se agregan y los existentes se actualizan con el nombre de la planilla.')}<input type="search" id="prq" placeholder="Buscar por código o nombre" value="${esc(PR.q)}" aria-label="Buscar productos" autocomplete="off" spellcheck="false"></div>
 <div id="prx"></div></div></section>`;
   if(!modo){$('#prx').innerHTML='<p class="none">Conectando…</p>';return}
-  if(modo!=='api'){$('#prx').innerHTML='<div class="msg info"><b>Los productos se guardan en la PC del trabajo.</b> Abrí esta página desde el servidor local (Iniciar.bat) para verlos y editarlos.</div>';app.querySelectorAll('.cjh button,.cjh input,.cjh label').forEach(x=>x.setAttribute('disabled',''));return}
+  if(modo!=='api'){$('#prx').innerHTML='<div class="msg azul"><b>Los productos se guardan en la PC del trabajo.</b> Abrí esta página desde el servidor local (Iniciar.bat) para verlos y editarlos.</div>';app.querySelectorAll('.cjh button,.cjh input,.cjh label').forEach(x=>x.setAttribute('disabled',''));return}
   if(CAT.map)prPintar();else $('#prx').innerHTML='<p class="none">Cargando productos…</p>';
   catCargar(!!CAT.map).then(()=>{if(vista==='productos'&&!PR.edit&&!PR.imp)prPintar()},e=>{if(vista==='productos'&&!CAT.map)$('#prx').innerHTML=`<div class="msg warn">${esc(e.message)}</div>`});
 }
@@ -1703,7 +1732,7 @@ function vClientes(){
   rmTabs('cli');
   const x=$('#clx');
   if(!modo){x.innerHTML='<p class="none">Conectando…</p>';return}
-  if(modo!=='api'){x.innerHTML='<div class="msg info"><b>La cartera se guarda en la PC del trabajo.</b> Abrí esta página desde el servidor local (Iniciar.bat) para verla y editarla.</div>';return}
+  if(modo!=='api'){x.innerHTML='<div class="msg azul"><b>La cartera se guarda en la PC del trabajo.</b> Abrí esta página desde el servidor local (Iniciar.bat) para verla y editarla.</div>';return}
   x.innerHTML=`<div class="cjh"><button class="btn pri" type="button" data-cla="nuevo">+ Nuevo cliente</button><input type="search" id="clq" placeholder="Buscar por nombre, domicilio o C.U.I.T." value="${esc(CL.q)}" aria-label="Buscar clientes" autocomplete="off"></div><div id="cllst">${CL.lista?'':'<p class="none">Cargando la cartera…</p>'}</div><datalist id="rm-iva">${['RESPONSABLE INSCRIPTO','CONSUMIDOR FINAL','EXENTO','MONOTRIBUTO'].map(o=>`<option value="${o}">`).join('')}</datalist>`;
   if(CL.lista)clPintar();
   clCargar().then(()=>{if(vista==='clientes'){rmTabs('cli');if(!CL.edit)clPintar()}},e=>{if(vista==='clientes'&&!CL.lista)$('#cllst').innerHTML=`<div class="msg warn">${esc(e.message)}</div>`});
@@ -1752,6 +1781,131 @@ app.addEventListener('click',async e=>{
     CL.busy=false;if(vista==='clientes'){rmTabs('cli');clPintar(CL.edit?'nombre':'')}
   }
 });
+
+/* utilidades: convertir a markdown (MarkItDown en la PC; los resultados quedan solo en esta página) */
+const MD={modo:'arch',est:null,items:[],busy:false,opAb:false,url:'',t:0,n:0,opc:Object.assign({ocr:true,imagenes:false,complementos:false,tipo:'',codif:''},(()=>{try{return JSON.parse(ls.get('xipap.md.opc'))||{}}catch(_){return{}}})())};
+const MD_TIPOS=[['','Automático'],['pdf','PDF'],['docx','Word (.docx)'],['xlsx','Excel (.xlsx)'],['xls','Excel 97-2003 (.xls)'],['pptx','PowerPoint (.pptx)'],['csv','CSV'],['txt','Texto (.txt)'],['html','HTML'],['json','JSON'],['xml','XML'],['msg','Outlook (.msg)'],['epub','EPUB'],['zip','ZIP'],['jpg','Imagen (.jpg)'],['png','Imagen (.png)']];
+const MD_COD=[['','Automática'],['utf-8','UTF-8'],['cp1252','Windows-1252 (Excel en español)'],['latin-1','ISO-8859-1'],['utf-16','UTF-16']];
+const mdListo=()=>!!(MD.est&&MD.est.markitdown);
+const tam=b=>b<1024?b+' B':b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1).replace('.',',')+' MB';
+function vMarkdown(){
+  cabHerr('Convertir a Markdown','Convierte PDF, Word, Excel, PowerPoint, imágenes, páginas web y otros formatos a Markdown (.md), un formato de texto simple que facilita el procesamiento de documentos en un chat con IA. Utiliza MarkItDown de Microsoft. La conversión se realiza íntegramente en la PC: los archivos no se guardan y no se envían a servicios externos.');
+  if(modo!=='api'){$('#hx').innerHTML=avisoHerr('La conversión a Markdown',null);return}
+  if(MD.est)mdPintar();else $('#hx').innerHTML='<p class="none">Conectando con la PC…</p>';
+  mdEstado();
+}
+async function mdEstado(){
+  clearTimeout(MD.t);
+  let e;try{e=await api('GET','/api/markdown/estado')}catch(x){if(vista==='markdown'&&!MD.est)$('#hx').innerHTML=`<div class="msg warn">${esc(x.message)}</div>`;return}
+  const antes=MD.est;MD.est=e;
+  if(vista!=='markdown')return;
+  if(!antes||!$('#mdav'))mdPintar();else mdRefrescar();
+  if(e.librerias.estado==='instalando'||e.ocr.instalacion.estado==='instalando')MD.t=setTimeout(()=>{if(vista==='markdown')mdEstado()},4000);
+}
+function mdAvisoH(){
+  const e=MD.est;if(!e)return'';const l=e.librerias;
+  if(e.markitdown){
+    if(l.estado==='instalando')return'<div class="msg azul"><span class="spin"></span>Actualizando componentes en la PC…</div>';
+    return e.faltan.length?`<div class="msg azul">Faltan componentes para: ${esc(e.faltan.join(', '))}. <button class="lnk" type="button" data-act="md-inst">Instalar</button></div>`:'';
+  }
+  if(!e.python_ok)return`<div class="msg warn"><b>MarkItDown necesita Python 3.10 o más nuevo.</b> La PC tiene Python ${esc(e.python)}: instalá una versión nueva desde python.org y volvé a abrir Iniciar.bat.</div>`;
+  if(l.estado==='instalando')return'<div class="msg azul"><span class="spin"></span><b>Instalando MarkItDown en la PC.</b> Puede tardar unos minutos; la página se actualiza sola.</div>';
+  if(l.estado==='error')return`<div class="msg warn"><b>No se pudo instalar MarkItDown.</b> ${esc(l.msg)}<div class="row"><button class="btn sm" type="button" data-act="md-inst">Reintentar</button></div></div>`;
+  return'<div class="msg warn"><b>Falta MarkItDown en la PC.</b><div class="row"><button class="btn sm" type="button" data-act="md-inst">Instalar</button></div></div>';
+}
+function mdOcrH(){
+  const o=MD.est&&MD.est.ocr;if(!o)return'';const i=o.instalacion||{};
+  if(i.estado==='instalando')return`<span class="spin"></span><span>${esc(i.msg||'Instalando el OCR…')}</span>`;
+  if(o.listo)return'';
+  return`${i.estado==='error'?`<span class="err-t">${esc(i.msg)}</span>`:`<span>${o.instalado?'Falta el idioma español del OCR.':'El OCR no está instalado en la PC.'}</span>`}<button class="btn sm" type="button" data-act="md-ocr">${i.estado==='error'?'Reintentar':o.instalado?'Completar instalación':'Instalar OCR'}</button>${ayuda('Instala Tesseract, un programa de reconocimiento de texto que funciona sin conexión a internet, junto con los idiomas español e inglés. La instalación se realiza en la PC; si Windows solicita autorización, debe aceptarse en ese equipo.')}`;
+}
+function mdOpcH(){
+  const o=MD.opc,e=MD.est||{},oc=e.ocr||{},cs=e.complementos||[];
+  const sel=(k,L)=>`<select data-mdo="${k}">${L.map(([v,t])=>`<option value="${v}"${o[k]===v?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  return`<label class="chk"><input type="checkbox" data-mdo="ocr"${o.ocr&&oc.listo?' checked':''}${oc.listo?'':' disabled'}> Reconocer texto en fotos y PDF escaneados (OCR)${ayuda('Extrae el texto de imágenes y de las páginas de PDF que no contienen texto seleccionable, como escaneos o fotos de documentos. El reconocimiento se realiza en la PC con Tesseract y puede demorar algunos segundos por página.')}</label><div class="md-oc" id="mdocr">${mdOcrH()}</div>
+<label class="chk"><input type="checkbox" data-mdo="imagenes"${o.imagenes?' checked':''}> Conservar las imágenes incrustadas${ayuda('Incluye las imágenes de los documentos dentro del texto, codificadas en base64. El resultado puede ser considerablemente más grande y no aporta texto legible, por lo que se recomienda mantenerlo desactivado para utilizarlo en un chat.')}</label>
+<label class="chk"><input type="checkbox" data-mdo="complementos"${o.complementos&&cs.length?' checked':''}${cs.length?'':' disabled'}> Usar complementos instalados${ayuda(cs.length?'Habilita los complementos de MarkItDown instalados en la PC: '+cs.join(', ')+'.':'Habilita los complementos de MarkItDown instalados en la PC. Actualmente no hay complementos instalados.')}</label>
+<div class="g2f"><label><span>Tipo de archivo${ayuda('Indica el formato cuando el archivo no tiene extensión o la extensión no corresponde a su contenido. En Automático, el formato se detecta a partir del nombre y del contenido del archivo.')}</span>${sel('tipo',MD_TIPOS)}</label><label><span>Codificación del texto${ayuda('Se aplica a archivos de texto, como CSV, TXT o HTML. En Automática se utiliza UTF-8 y, si el archivo no está en esa codificación, Windows-1252, la habitual en los archivos generados por Excel en español.')}</span>${sel('codif',MD_COD)}</label></div>`;
+}
+function mdEntradaH(){
+  const off=!mdListo();
+  return MD.modo==='url'?`<form class="md-u" id="mdurl"><input type="url" id="mdU" value="${esc(MD.url)}" placeholder="https://…" autocomplete="off" inputmode="url" enterkeyhint="go" aria-label="Dirección de la página web"><button class="btn pri" type="submit"${off?' disabled':''}>Convertir</button></form>`
+    :`<label class="drop${off?' off':''}" id="mddrop"><input type="file" id="mdIn" multiple hidden${off?' disabled':''}><b>Soltá acá los archivos</b><span>o tocá para elegirlos · PDF, Word, Excel, PowerPoint, imágenes y más</span></label>`;
+}
+function mdPintar(){
+  $('#hx').innerHTML=`<div id="mdav">${mdAvisoH()}</div><div class="stp md-s"><div class="row0"><div class="seg" role="group" aria-label="Qué convertir"><button type="button" data-act="md-modo" data-m="arch" aria-pressed="${MD.modo==='arch'}">Archivos</button><button type="button" data-act="md-modo" data-m="url" aria-pressed="${MD.modo==='url'}">Página web</button></div>${ayuda('En Página web se convierte el contenido de una dirección de internet, que la PC descarga en el momento. Admite también videos de YouTube (se obtiene la transcripción), artículos de Wikipedia y canales RSS.')}</div><div id="mdin">${mdEntradaH()}</div></div>
+<details class="dt" id="mdop"${MD.opAb?' open':''}><summary>Opciones</summary><div class="md-o">${mdOpcH()}</div></details><div id="mdres">${mdResH()}</div>`;
+}
+function mdRefrescar(){
+  const a=$('#mdav');if(!a)return;a.innerHTML=mdAvisoH();
+  const o=app.querySelector('.md-o');if(o)o.innerHTML=mdOpcH();
+  const off=!mdListo(),d=$('#mddrop');if(d){d.classList.toggle('off',off);$('#mdIn').disabled=off}
+  const b=app.querySelector('#mdurl button');if(b)b.disabled=off;
+}
+function mdResH(){
+  const L=MD.items;if(!L.length)return'';
+  const n=L.filter(x=>x.st==='ok'&&x.md.trim()).length;
+  return`<div class="md-rh"><h2 class="sec">Resultados</h2><div class="row0">${n>1?'<button class="btn sm" type="button" data-act="md-copiar-todo">Copiar todo</button><button class="btn sm" type="button" data-act="md-bajar-todo">Descargar todo junto</button>':''}<button class="btn sm" type="button" data-act="md-limpiar"${MD.busy?' disabled':''}>Limpiar</button></div></div><ul class="md-l">${L.map(mdItemH).join('')}</ul>`;
+}
+function mdItemH(x){
+  const cab=(t,s)=>`<div class="md-t"><b>${esc(t)}</b><small>${s}</small></div>`;
+  if(x.st==='cola')return`<li class="md-i"><div class="md-h">${cab(x.nombre,'En espera')}</div></li>`;
+  if(x.st==='conv')return`<li class="md-i"><div class="md-h">${cab(x.nombre,`<span class="spin"></span>Convirtiendo…${x.lento?' Si hay que reconocer texto, puede tardar.':''}`)}</div></li>`;
+  if(x.st==='err')return`<li class="md-i err"><div class="md-h">${cab(x.nombre,esc(x.err))}</div></li>`;
+  const hay=!!x.md.trim(),av=(x.avisos||[]).map(a=>`<p class="md-w">${esc(a)}</p>`).join(''),max=200000;
+  const det=[x.nombre,hay?tam(x.bytes):'',hay?plural(x.lineas,'línea','líneas'):'',x.ocr?'con OCR':''].filter(Boolean).map(esc).join(' · ');
+  return`<li class="md-i"><div class="md-h">${cab(x.nombre_md,det)}${hay?`<div class="row0"><button class="btn sm" type="button" data-act="md-ver" data-id="${x.id}" aria-expanded="${!!x.abierto}">${x.abierto?'Ocultar':'Ver'}</button><button class="btn sm" type="button" data-act="md-copiar" data-id="${x.id}">Copiar</button><button class="btn sm pri" type="button" data-act="md-bajar" data-id="${x.id}">Descargar</button></div>`:''}</div>${av}${x.abierto&&hay?`<pre class="md-p" tabindex="0">${esc(x.md.length>max?x.md.slice(0,max):x.md)}</pre>${x.md.length>max?'<p class="md-w">La vista previa muestra solo el comienzo; Copiar y Descargar incluyen el texto completo.</p>':''}`:''}</li>`;
+}
+function mdPintarRes(){const e=$('#mdres');if(e&&vista==='markdown')e.innerHTML=mdResH()}
+function mdAgregar(fs){
+  const L=[...(fs||[])];if(!L.length||!mdListo())return;
+  for(const f of L){
+    const it={id:++MD.n,nombre:f.name,st:'cola',opc:Object.assign({},MD.opc),lento:MD.opc.ocr&&/\.(pdf|jpe?g|png|tiff?|bmp|gif|webp)$/i.test(f.name)};
+    if(!f.size){it.st='err';it.err='El archivo está vacío.'}else if(f.size>100e6){it.st='err';it.err='Es demasiado grande (más de 100 MB).'}else it.file=f;
+    MD.items.push(it);
+  }
+  mdPintarRes();mdCola();
+}
+function mdAgregarUrl(u){if(!mdListo())return;MD.items.push({id:++MD.n,nombre:u,url:u,st:'cola',opc:Object.assign({},MD.opc),lento:MD.opc.ocr});mdPintarRes();mdCola()}
+async function mdCola(){
+  if(MD.busy)return;MD.busy=true;let it;
+  while((it=MD.items.find(x=>x.st==='cola'))){
+    it.st='conv';mdPintarRes();
+    try{
+      const r=it.url?await api('POST','/api/markdown/url',{json:{url:it.url,opciones:it.opc}})
+        :await api('POST','/api/markdown/convertir',{raw:it.file,headers:{'X-Nombre':encodeURIComponent(it.nombre),'X-Opciones':encodeURIComponent(JSON.stringify(it.opc))}});
+      Object.assign(it,r,{st:'ok',bytes:new Blob([r.md]).size});
+    }catch(e){it.st='err';it.err=e.message}
+    it.file=null;mdPintarRes();
+  }
+  MD.busy=false;mdPintarRes();
+}
+function bajarTexto(nombre,t){const u=URL.createObjectURL(new Blob([t],{type:'text/markdown;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=nombre;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+const mdJunto=()=>MD.items.filter(x=>x.st==='ok'&&x.md.trim()).map(x=>`# Archivo: ${x.nombre}\n\n${x.md.trim()}\n`).join('\n---\n\n');
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act^="md-"]');if(!b||vista!=='markdown')return;
+  const act=b.dataset.act,x=MD.items.find(i=>i.id===+b.dataset.id);
+  if(act==='md-modo'){MD.modo=b.dataset.m;app.querySelectorAll('[data-act="md-modo"]').forEach(k=>k.setAttribute('aria-pressed',k.dataset.m===MD.modo));$('#mdin').innerHTML=mdEntradaH();if(MD.modo==='url')$('#mdU').focus();return}
+  if(act==='md-inst'||act==='md-ocr'){b.disabled=true;try{MD.est=await api('POST',act==='md-inst'?'/api/markdown/instalar':'/api/markdown/ocr');mdRefrescar();clearTimeout(MD.t);MD.t=setTimeout(()=>{if(vista==='markdown')mdEstado()},3000)}catch(err){toast(err.message);b.disabled=false}return}
+  if(act==='md-ver'&&x){x.abierto=!x.abierto;mdPintarRes();return}
+  if(act==='md-copiar'&&x){copiar(x.md);return}
+  if(act==='md-bajar'&&x){bajarTexto(x.nombre_md,x.md);return}
+  if(act==='md-copiar-todo'){copiar(mdJunto());return}
+  if(act==='md-bajar-todo'){bajarTexto(`Markdown ${hoy().replace(/\//g,'-')}.md`,mdJunto());return}
+  if(act==='md-limpiar'&&!MD.busy){if(await dialogo({titulo:'¿Limpiar los resultados?',texto:'Se quitan de esta página todos los textos convertidos. Los archivos originales no se modifican y se pueden volver a convertir.',si:'Limpiar',peligro:true})){MD.items=MD.items.filter(i=>i.st==='cola'||i.st==='conv');mdPintarRes()}}
+});
+app.addEventListener('change',e=>{
+  if(vista!=='markdown')return;const el=e.target;
+  if(el.id==='mdIn'){const f=[...el.files];el.value='';mdAgregar(f);return}
+  if(el.dataset.mdo){MD.opc[el.dataset.mdo]=el.type==='checkbox'?el.checked:el.value;ls.set('xipap.md.opc',JSON.stringify(MD.opc))}
+});
+app.addEventListener('input',e=>{if(vista==='markdown'&&e.target.id==='mdU')MD.url=e.target.value});
+app.addEventListener('submit',e=>{
+  if(e.target.id!=='mdurl')return;e.preventDefault();
+  const i=$('#mdU'),u=i.value.trim();if(!u){toast('Escribí la dirección de la página.');i.focus();return}
+  MD.url='';i.value='';mdAgregarUrl(u);
+});
+app.addEventListener('toggle',e=>{if(e.target.id==='mdop')MD.opAb=e.target.open},true);
 
 route();iniciar();
 }

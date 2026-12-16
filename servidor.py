@@ -26,6 +26,7 @@ lock = threading.Lock()
 estado = {"version": 1, "items": {}}
 sys.path.insert(0, os.path.join(BASE, "app"))
 import tareas  # noqa: E402  (Informe técnico y Llamados preventivos)
+import componentes, conversor  # noqa: E402  (instalación automática y Convertir a Markdown)
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -173,6 +174,7 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/remitos/conjuntos": lambda: tareas.conjuntos(),
             "/api/catalogo": lambda: tareas.catalogo(),
             "/api/remitos/clientes": lambda: tareas.clientes(),
+            "/api/markdown/estado": lambda: conversor.estado(),
         }
         if ruta in rutas:
             if self._autorizado():
@@ -208,6 +210,11 @@ class Manejador(SimpleHTTPRequestHandler):
             if not isinstance(d, dict):
                 raise tareas.ErrorUsuario("Datos inválidos.")
             return d
+        def opciones():
+            try:
+                return json.loads(unquote(self.headers.get("X-Opciones", "") or "{}"))
+            except Exception:
+                return {}
         rutas = {
             "/api/informe/leer": lambda: tareas.informe_leer(self._cuerpo(40_000_000), unquote(self.headers.get("X-Nombre", "") or "")[:200]),
             "/api/informe/generar": lambda: tareas.informe_generar(leer_json()),
@@ -225,6 +232,10 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/catalogo/borrar": lambda: tareas.catalogo_borrar(leer_json()),
             "/api/remitos/clientes": lambda: tareas.cliente_guardar(leer_json()),
             "/api/remitos/clientes/borrar": lambda: tareas.cliente_borrar(leer_json()),
+            "/api/markdown/convertir": lambda: conversor.convertir(self._cuerpo(conversor.LIMITE), unquote(self.headers.get("X-Nombre", "") or "")[:200], opciones()),
+            "/api/markdown/url": lambda: conversor.convertir_url(leer_json()),
+            "/api/markdown/instalar": lambda: conversor.instalar_librerias(),
+            "/api/markdown/ocr": lambda: conversor.ocr_instalar(),
         }
         if ruta not in rutas:
             return self._json(404, {"error": "no existe"})
@@ -293,11 +304,17 @@ def main():
     print(f"  Datos guardados en: {ARCHIVO}")
     if CLAVE:
         print("  Acceso con clave: activado")
+    instalando = componentes.revisar_librerias()["estado"] == "instalando"
     est = tareas.estado()
     for nombre, clave in (("Informe técnico", "informe"), ("Llamados preventivos", "llamados")):
         e = est[clave]
         falta = (["la plantilla"] if clave == "informe" and not e["plantilla"] else []) + e["faltan"]
-        print(f"  {nombre}: " + ("listo" if not falta else "falta " + ", ".join(falta) + " (ver LEEME)"))
+        print(f"  {nombre}: " + ("listo" if not falta else "falta " + ", ".join(falta) +
+                                 (" (se está instalando)" if instalando and e["faltan"] else " (ver LEEME)")))
+    md = conversor.estado()
+    print("  Convertir a Markdown: " + ("listo" if md["markitdown"] else "se está instalando" if instalando else
+                                        "falta MarkItDown (necesita Python 3.10 o más nuevo)" if not md["python_ok"] else "falta MarkItDown")
+          + (", con OCR" if md["markitdown"] and md["ocr"]["listo"] else ""))
     print("\n  No cierres esta ventana mientras se use. Para detener: Ctrl+C.")
     print("=" * 62)
     if ABRIR_NAVEGADOR:

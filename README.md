@@ -9,6 +9,7 @@ Portal interno que corre en una PC de la empresa y se usa desde esa PC y desde e
 | Todos | Configuración | Modo claro, oscuro o automático (por dispositivo), Buscar actualizaciones y Productos: la lista interna de códigos y nombres (datos\catalogo\productos.json), que se edita en la app y se puede importar de a muchos desde un Excel de dos columnas (código y nombre). Completa solos los nombres en el Armado de pedidos, los Remitos y los Conjuntos. |
 | Servicio técnico | Informe técnico | Completa el Informe de Control Técnico a partir del PDF de servicio del fabricante (RESMED) y lo une en un solo PDF. |
 | Servicio | Llamados preventivos | Arma el listado mensual de pacientes con equipos alquilados cruzando el cubo de Calipso con los contactos. Las reglas se editan desde la página. |
+| Utilidades | Convertir a Markdown | Pasa PDF, Word, Excel, PowerPoint, imágenes, páginas web y otros formatos a `.md` con [MarkItDown](https://github.com/microsoft/markitdown), con las opciones de su línea de comandos en pantalla (tipo de archivo, codificación, imágenes incrustadas, complementos). Agrega OCR local con Tesseract para fotos y PDF escaneados. Todo se convierte en la PC y no se guarda; no se usan las funciones de MarkItDown que mandan datos a servicios en internet (Azure, descripción de imágenes con IA, transcripción de audio). |
 
 ## Datos sensibles
 
@@ -27,6 +28,8 @@ Para el Informe técnico, la PC necesita Microsoft Word o LibreOffice.
 
 `Iniciar.bat` baja la última versión de GitHub cada vez que se abre, y la página tiene **Menú › Configuración › Buscar actualizaciones**, que la instala y reinicia el servidor sola. La carpeta `datos/` nunca se toca.
 
+Si `requisitos.txt` cambió, el servidor corre `pip install -r requisitos.txt` en segundo plano al iniciar (`app/componentes.py`; la marca queda en `datos/requisitos.instalados`). El OCR (Tesseract, con winget, y los idiomas español e inglés en `datos/ocr/tessdata`) se instala con un botón en Utilidades › Convertir a Markdown › Opciones.
+
 ## Estructura
 
 ```
@@ -34,6 +37,8 @@ servidor.py            servidor local (biblioteca estándar de Python) y API
 app/tareas.py          lo que la página le pide a la PC (archivos, reglas, versión)
 app/informe_tecnico.py Informe técnico
 app/llamados.py        Llamados preventivos
+app/conversor.py       Convertir a Markdown (MarkItDown + OCR)
+app/componentes.py     instalación automática de librerías y del OCR
 app/configuracion_inicial.json  reglas de arranque de Llamados (sin pacientes)
 web/index.html         la página (una sola, sin dependencias de compilación)
 datos/                 solo en la PC, nunca en el repositorio
