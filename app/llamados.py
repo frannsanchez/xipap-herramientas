@@ -27,8 +27,11 @@ from collections import Counter, OrderedDict, defaultdict
 from dataclasses import dataclass
 from typing import Optional
 
+from pathlib import Path
+
 import openpyxl
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Alignment, Border, Color, Font, PatternFill, Side
+from openpyxl.worksheet.table import Table, TableStyleInfo
 
 NO_ENCONTRADO = "__NO_ENCONTRADO__"
 
@@ -456,45 +459,70 @@ def leer_informe(data: bytes):
 
 
 # ------------------------------------------------------------ Excel de salida
+# Formato tomado del Excel modelo del usuario: tablas de Excel con estilo, tema de Office (Calibri) y
+# los colores de la columna Control como los estilos Bueno y Neutral de Excel.
+TEMA_EXCEL = Path(__file__).with_name("tema_excel.xml")
+ENCABEZADO = ["Obra Social", "Paciente", "Equipos", "Telefono", "Ultimo Contacto", "Nota", "Control"]
+ANCHOS = [25, 35, 55, 48.43, 20.14, 30, 20]
+ALTO_FILA = 45
+ESTILO_LISTADO, ESTILO_BAJAS = "TableStyleMedium1", "TableStyleMedium3"
+COLORES_CONTROL = {  # (letra, fondo)
+    EXISTENTE: ("FF006100", "FFC6EFCE"),   # verde, como el estilo "Bueno" de Excel
+    NUEVO: ("FF9C5700", "FFFFEB9C"),       # amarillo, como el estilo "Neutral" de Excel
+}
+
+
+def _tabla(ws, nombre, ref, estilo):
+    ws.add_table(Table(displayName=nombre, ref=ref, tableStyleInfo=TableStyleInfo(
+        name=estilo, showFirstColumn=False, showLastColumn=False, showRowStripes=True, showColumnStripes=False)))
+
+
 def construir_hoja(wb, nombre_hoja, filas, controles=None, bajas=None):
     """filas: lista de (obra, paciente, equipos_str, telefono). controles: valor de la columna Control.
     bajas: (obra, paciente, equipos) del mes anterior que ya no están; van en otra tabla debajo del listado."""
     if nombre_hoja in wb.sheetnames:
         del wb[nombre_hoja]
     ws = wb.create_sheet(nombre_hoja)
-    ws.append(["Obra Social", "Paciente", "Equipos", "Telefono", "Ultimo Contacto", "Nota", "Control"])
-    for cell in ws[1]:
-        cell.font = Font(bold=True, name="Arial", color="FFFFFF")
-        cell.fill = PatternFill("solid", fgColor="4472C4")
-        cell.alignment = Alignment(horizontal="center")
+    ws.append(ENCABEZADO)
     for i, (obra, paciente, equipos_str, telefono) in enumerate(filas):
-        ws.append([obra, paciente, equipos_str, telefono, "", "", controles[i] if controles else ""])
-    for col, ancho in zip("ABCDEFG", [25, 35, 55, 20, 20, 30, 20]):
+        ws.append([obra, paciente, equipos_str, telefono, None, None, (controles[i] or None) if controles else None])
+    for col, ancho in zip("ABCDEFG", ANCHOS):
         ws.column_dimensions[col].width = ancho
-    for row in ws.iter_rows(min_row=2):
-        for cell in row:
-            cell.font = Font(name="Arial", size=10)
-            cell.alignment = Alignment(vertical="top", wrap_text=True)
+    ultima = max(ws.max_row, 2)  # una tabla de Excel necesita al menos una fila de datos
+    for r in range(2, ultima + 1):
+        ws.row_dimensions[r].height = ALTO_FILA
+        for j in range(1, 8):
+            c = ws.cell(row=r, column=j)
+            c.alignment = Alignment(vertical="center", wrap_text=True)
+            if j == 7 and c.value in COLORES_CONTROL:
+                letra, fondo = COLORES_CONTROL[c.value]
+                c.font = Font(name="Calibri", size=11, color=letra, scheme="minor")
+                c.fill = PatternFill("solid", fgColor=fondo)
+    _tabla(ws, "Llamados", f"A1:G{ultima}", ESTILO_LISTADO)
     ws.freeze_panes = "A2"
     if bajas is not None:
-        _tabla_bajas(ws, bajas)
+        _tabla_bajas(ws, bajas, ultima)
     return ws
 
 
-def _tabla_bajas(ws, bajas):
-    """Tabla PACIENTES DADOS DE BAJA, dos filas debajo del listado: obra social, paciente y equipos."""
-    fila = ws.max_row + 3
-    ws.cell(row=fila, column=1, value=TITULO_BAJAS).font = Font(bold=True, name="Arial", size=12)
-    for j, t in enumerate(["Obra Social", "Paciente", "Equipos"], start=1):
-        c = ws.cell(row=fila + 1, column=j, value=t)
-        c.font = Font(bold=True, name="Arial", color="FFFFFF")
-        c.fill = PatternFill("solid", fgColor="4472C4")
-        c.alignment = Alignment(horizontal="center")
+def _tabla_bajas(ws, bajas, ultima):
+    """Título PACIENTES DADOS DE BAJA y su tabla, dos filas debajo del listado: obra social, paciente y equipos."""
+    fila = ultima + 3
+    ws.merge_cells(start_row=fila, start_column=1, end_row=fila, end_column=3)
+    linea = Side(style="thin", color=Color(theme=5, tint=0.3999755851924192))
+    for j in range(1, 4):
+        ws.cell(row=fila, column=j).border = Border(top=linea, bottom=linea)
+    t = ws.cell(row=fila, column=1, value=TITULO_BAJAS)
+    t.font = Font(name="Calibri", size=14, bold=True, color=Color(theme=1), family=2, scheme="minor")
+    t.fill = PatternFill("solid", fgColor=Color(theme=5), bgColor=Color(theme=5))
+    t.alignment = Alignment(horizontal="center")
+    ws.row_dimensions[fila].height = 18.75
+    for j, v in enumerate(["Obra Social", "Paciente", "Equipos"], start=1):
+        ws.cell(row=fila + 1, column=j, value=v)
     for i, valores in enumerate(bajas or [("", "Ninguno", "")], start=fila + 2):
         for j, v in enumerate(valores, start=1):
-            c = ws.cell(row=i, column=j, value=v or None)
-            c.font = Font(name="Arial", size=10)
-            c.alignment = Alignment(vertical="top", wrap_text=True)
+            ws.cell(row=i, column=j, value=v or None)
+    _tabla(ws, "DadosDeBaja", f"A{fila + 1}:C{fila + 1 + max(len(bajas), 1)}", ESTILO_BAJAS)
 
 
 def construir_hoja_control(wb, lineas):
@@ -519,6 +547,10 @@ def generar(path_alquilados, path_contactos, path_salida, cfg: dict, anterior=No
     pacientes, sin_abreviar = procesar(rows, r)
     wb = openpyxl.Workbook()
     wb.remove(wb.active)
+    try:
+        wb.loaded_theme = TEMA_EXCEL.read_bytes()  # tema de Office: los colores de las tablas salen como en el modelo
+    except OSError:
+        pass
     alertas = None
     base = [(o, p, ", ".join(eq)) for (o, p), eq in pacientes.items()]
     if path_contactos is not None:
