@@ -487,7 +487,7 @@ def llamados_procesar():
         try:
             res = ll.generar(str(entrada), str(contactos) if contactos.exists() else None, str(salida), cfg,
                              anterior=base["pacientes"] if base else None,
-                             mes_anterior=_mes_nombre(base["mes"]) if base else "")
+                             hoja=MESES[int(mes[5:]) - 1].upper())
         except PermissionError as ex:
             raise _ocupado(Path(getattr(ex, "filename", "") or salida).name)
         except ValueError as ex:

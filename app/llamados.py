@@ -14,7 +14,7 @@ Proceso:
   4. Excluye equipos con palabras excluidas (anestesia, monitor).
   5. Quita el número de serie y abrevia el nombre del equipo.
   6. Agrupa por paciente, cruza el teléfono con Contactos.xlsx y arma la
-     hoja de Control con la verificación.
+     verificación que se muestra en la página.
   7. Si hay un informe del mes anterior, completa la columna Control con
      PACIENTE EXISTENTE o NUEVO PACIENTE, y debajo del listado agrega la
      tabla PACIENTES DADOS DE BAJA (los que estaban y ya no están).
@@ -148,7 +148,7 @@ def procesar(rows, r: Reglas):
     return pacientes, sin_abreviar
 
 
-# ------------------------------------------------------------ verificación (hoja Control)
+# ------------------------------------------------------------ verificación (se muestra en la página)
 def auditar(rows, r: Reglas):
     total_equipo = 0
     ubicacion_mal_formada = []
@@ -197,43 +197,6 @@ def auditar(rows, r: Reglas):
 def hay_alertas(rep) -> bool:
     return bool(rep["ubicacion_mal_formada"] or rep["variantes_conflictivas"]
                 or sum(rep["balde"].values()) != rep["total_equipo"])
-
-
-def armar_lineas_reporte(rep):
-    L = ["=" * 70, "REPORTE DE VERIFICACION - ALQUILADOS", "=" * 70,
-         f"Total filas con equipo (XQP/XQT): {rep['total_equipo']}", "Distribucion por destino:"]
-    for k, v in rep["balde"].most_common():
-        L.append(f"   {v:5d}  {k}")
-    suma = sum(rep["balde"].values())
-    L.append(f"   {suma:5d}  TOTAL (debe coincidir con el total de arriba)")
-    if suma != rep["total_equipo"]:
-        L.append("   *** ATENCION: no coincide, revisar logica de conteo ***")
-    L += ["", "-" * 70, "1) UBICACIONES MAL FORMADAS (sin '-' para separar obra/paciente)", "-" * 70]
-    if rep["ubicacion_mal_formada"]:
-        for codigo, producto, ubic in rep["ubicacion_mal_formada"]:
-            L.append(f"   [{codigo}] {producto[:60]!r:62} -> Ubicacion={ubic!r}")
-    else:
-        L.append("   OK - ninguna encontrada.")
-    L += ["", "-" * 70, "2) OBRAS SOCIALES FUERA DE ALCANCE (revisar si alguna es un typo)", "-" * 70,
-          "   (No entran al reporte porque no estan en las obras sociales incluidas",
-          "    ni tienen equipos o pacientes forzados; si ves algo que en",
-          "    realidad SI deberia entrar, es un typo)"]
-    for obra, cant in sorted(rep["obras_no_principal"].items()):
-        L.append(f"   {cant:4d}  {obra}")
-    L += ["", "-" * 70, "3) VARIANTES DE ESCRITURA (mismo paciente/obra escrito distinto)", "-" * 70]
-    if rep["variantes_conflictivas"]:
-        for _, v in rep["variantes_conflictivas"].items():
-            L.append(f"   Posible duplicado: {sorted(v)}")
-    else:
-        L.append("   OK - no se detectaron variantes conflictivas.")
-    L += ["", "-" * 70, "4) EQUIPOS SIN ABREVIATURA", "-" * 70]
-    if rep["sin_abreviar"]:
-        for e in sorted(rep["sin_abreviar"]):
-            L.append(f"   {e}")
-    else:
-        L.append("   OK - todos los equipos tienen abreviatura.")
-    L.append("=" * 70)
-    return L
 
 
 # ------------------------------------------------------------ contactos (teléfonos)
@@ -328,18 +291,6 @@ def completar_telefonos(pacientes_filas, contactos):
     return filas, alertas
 
 
-def armar_lineas_alertas(alertas):
-    L = ["", "-" * 70, "5) CRUCE CON CONTACTOS.XLSX (telefono)", "-" * 70]
-    if not alertas:
-        return L + ["   OK - todos los pacientes tuvieron coincidencia exacta y",
-                    "   telefono de Paciente identificado sin ambiguedad."]
-    L.append("   Revisar los siguientes casos (no se completaron 'a ciegas'):")
-    for a in alertas:
-        L.append(f"   [{a['obra']}] {a['paciente']}")
-        L.append(f"        {a['problema']} -> {a['detalle']}")
-    return L
-
-
 # ------------------------------------------------------------ comparación con el mes anterior
 EXISTENTE, NUEVO = "PACIENTE EXISTENTE", "NUEVO PACIENTE"
 TITULO_BAJAS = "PACIENTES DADOS DE BAJA"
@@ -396,27 +347,9 @@ def comparar(filas, anteriores):
             "bajas": bajas}
 
 
-def armar_lineas_comparacion(comp, mes_anterior):
-    L = ["", "-" * 70, f"6) COMPARACION CON EL INFORME ANTERIOR{f' ({mes_anterior})' if mes_anterior else ''}", "-" * 70]
-    if comp is None:
-        return L + ["   No habia informe del mes anterior guardado: la columna Control quedo vacia."]
-    L += [f"   Pacientes existentes:   {comp['existentes']}", f"   Pacientes nuevos:       {len(comp['nuevos'])}",
-          f"   Pacientes dados de baja: {len(comp['bajas'])}"]
-    if comp["nuevos"]:
-        L.append("   Nuevos:")
-        L += [f"   [{o}] {p}" for o, p in comp["nuevos"]]
-    if comp["bajas"]:
-        L.append("   Dados de baja (estaban el mes anterior y ya no estan):")
-        L += [f"   [{o}] {p}" for o, p, _ in comp["bajas"]]
-    if comp["parecidos"]:
-        L += ["", "   Revisar: nombre parecido a uno del mes anterior (quedo como NUEVO PACIENTE",
-              "   y el del mes anterior, como dado de baja). Si es la misma persona, corregir la escritura en Calipso:"]
-        L += [f"   [{o}] {p!r}  ->  mes anterior: {a!r}" for o, p, a in comp["parecidos"]]
-    return L
-
-
 def leer_informe(data: bytes):
-    """Pacientes [(obra, paciente, equipos)] de un informe de llamados ya generado (hoja Equipos por Paciente).
+    """Pacientes [(obra, paciente, equipos)] de un informe de llamados ya generado (la hoja del mes o, en los
+    informes viejos, "Equipos por Paciente").
     Se detiene en la tabla de pacientes dados de baja, que no forma parte del listado del mes."""
     wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     try:
@@ -454,8 +387,8 @@ def leer_informe(data: bytes):
                     return out
     finally:
         wb.close()
-    raise ValueError("No se encontró la columna Paciente con pacientes. Tiene que ser un informe de llamados "
-                     "(hoja «Equipos por Paciente»).")
+    raise ValueError("No se encontró la columna Paciente con pacientes. Tiene que ser el Excel de un informe de llamados "
+                     "(con las columnas Obra Social, Paciente y Equipos).")
 
 
 # ------------------------------------------------------------ Excel de salida
@@ -525,23 +458,9 @@ def _tabla_bajas(ws, bajas, ultima):
     _tabla(ws, "DadosDeBaja", f"A{fila + 1}:C{fila + 1 + max(len(bajas), 1)}", ESTILO_BAJAS)
 
 
-def construir_hoja_control(wb, lineas):
-    """Vuelca el reporte de verificación. Las líneas que empiezan con = - + @
-    llevan un espacio adelante para que Excel no las tome como fórmula."""
-    if "Control" in wb.sheetnames:
-        del wb["Control"]
-    ws = wb.create_sheet("Control")
-    for i, linea in enumerate(lineas, start=1):
-        if linea.startswith(("=", "-", "+", "@")):
-            linea = " " + linea
-        ws.cell(row=i, column=1, value=linea).font = Font(name="Consolas", size=10)
-    ws.column_dimensions["A"].width = 100
-    return ws
-
-
-def generar(path_alquilados, path_contactos, path_salida, cfg: dict, anterior=None, mes_anterior=""):
-    """Arma el Excel completo y devuelve un resumen para la página.
-    anterior: pacientes (obra, paciente) del informe del mes anterior, para la columna Control."""
+def generar(path_alquilados, path_contactos, path_salida, cfg: dict, anterior=None, hoja="Equipos por Paciente"):
+    """Arma el Excel (una sola hoja, con el nombre del mes) y devuelve un resumen para la página.
+    anterior: pacientes (obra, paciente, equipos) del informe del mes anterior, para la columna Control y las bajas."""
     r = Reglas.desde(cfg)
     rows = leer_filas(path_alquilados)
     pacientes, sin_abreviar = procesar(rows, r)
@@ -558,13 +477,8 @@ def generar(path_alquilados, path_contactos, path_salida, cfg: dict, anterior=No
     else:
         filas = [(o, p, e, "") for o, p, e in base]
     comp = comparar(filas, anterior) if anterior is not None else None
-    construir_hoja(wb, "Equipos por Paciente", filas, comp["controles"] if comp else None, comp["bajas"] if comp else None)
+    construir_hoja(wb, hoja[:31], filas, comp["controles"] if comp else None, comp["bajas"] if comp else None)
     rep = auditar(rows, r)
-    lineas = armar_lineas_reporte(rep)
-    if alertas is not None:
-        lineas += armar_lineas_alertas(alertas)
-    lineas += armar_lineas_comparacion(comp, mes_anterior)
-    construir_hoja_control(wb, lineas)
     wb.save(path_salida)
     return {"pacientes": pacientes, "sin_abreviar": sin_abreviar | rep["sin_abreviar"], "filas": filas,
             "alertas": alertas, "reporte": rep, "comparacion": comp,
