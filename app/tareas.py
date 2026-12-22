@@ -348,6 +348,129 @@ def llamados_subir(tipo, data: bytes):
     return {"archivo": _info(destino), "aviso": aviso}
 
 
+# ---------- llamados: informes guardados para comparar mes a mes ----------
+HISTORIAL = CARPETA_LLAMADOS / "Historial"
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+         "noviembre", "diciembre"]
+_lock_hist = threading.Lock()
+
+
+def _mes_actual():
+    return f"{date.today():%Y-%m}"
+
+
+def _mes_previo(mes):
+    a, m = map(int, mes.split("-"))
+    return f"{a - 1}-12" if m == 1 else f"{a}-{m - 1:02d}"
+
+
+def _mes_nombre(mes):
+    a, m = mes.split("-")
+    return f"{MESES[int(m) - 1]} {a}"
+
+
+def _hist_leer(mes):
+    try:
+        d = json.loads((HISTORIAL / f"{mes}.json").read_text(encoding="utf-8"))
+        return d if isinstance(d.get("pacientes"), list) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _hist_resumen(d):
+    return None if not d else {"mes": d["mes"], "nombre": _mes_nombre(d["mes"]), "origen": d.get("origen", ""),
+                               "archivo": d.get("archivo", ""), "guardado": d.get("guardado", ""),
+                               "pacientes": len(d["pacientes"])}
+
+
+def _hist_meses():
+    if not HISTORIAL.exists():
+        return []
+    return sorted((p.stem for p in HISTORIAL.glob("*.json") if re.fullmatch(r"\d{4}-\d{2}", p.stem)), reverse=True)
+
+
+def _hist_base(mes):
+    """El informe guardado más reciente de un mes anterior a `mes`."""
+    for m in _hist_meses():
+        if m < mes:
+            d = _hist_leer(m)
+            if d:
+                return d
+    return None
+
+
+def _hist_guardar(mes, pacientes, origen, archivo):
+    HISTORIAL.mkdir(parents=True, exist_ok=True)
+    destino = HISTORIAL / f"{mes}.json"
+    if destino.exists():
+        shutil.copy2(destino, destino.with_name(f"{mes}.anterior.json"))
+    tmp = destino.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"mes": mes, "origen": origen, "archivo": archivo,
+                               "guardado": datetime.now().strftime("%d/%m/%Y %H:%M"),
+                               "pacientes": [[str(o or ""), str(p or "")] for o, p in pacientes]},
+                              ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, destino)
+
+
+def _guardado(mes, filas):
+    """Si el informe de `mes` ya está guardado con estos mismos pacientes: si · distinto · no."""
+    d = _hist_leer(mes) if mes else None
+    if not d:
+        return "no"
+    ll = _ll()
+    claves = lambda L: {k for k in (ll.clave_paciente(x) for x in L) if k}
+    return "si" if claves(p for _, p in d["pacientes"]) == claves(f[1] for f in filas) else "distinto"
+
+
+def llamados_historial():
+    mes = _mes_actual()
+    return {"actual": mes, "base": _hist_resumen(_hist_base(mes)), "previo": _mes_previo(mes),
+            "previoNombre": _mes_nombre(_mes_previo(mes))}
+
+
+def llamados_guardar(d):
+    """Guarda los pacientes del informe generado del mes para compararlos con el informe del mes siguiente."""
+    nombre = str(d.get("archivo") or "")
+    m = re.fullmatch(r"Equipos_Alquilados_(\d{4}-\d{2})\.xlsx", nombre)
+    p = CARPETA_LLAMADOS / nombre
+    if not m or not p.exists():
+        raise ErrorUsuario("No se encontró el informe generado. Volvé a generarlo.")
+    try:
+        pacientes = _ll().leer_informe(p.read_bytes())
+    except PermissionError:
+        raise _ocupado(nombre)
+    except ValueError as ex:
+        raise ErrorUsuario(str(ex))
+    with _lock_hist:
+        _hist_guardar(m.group(1), pacientes, "app", nombre)
+    if _ultimo and _ultimo.get("archivo") == nombre:
+        _ultimo["guardado"] = _guardado(_ultimo.get("mes"), _ultimo["filas"])
+    return {"guardado": "si", "mes": m.group(1), "nombre": _mes_nombre(m.group(1)), "pacientes": len(pacientes),
+            "historial": llamados_historial()}
+
+
+def llamados_anterior(data: bytes, nombre: str, confirmar: bool):
+    """Carga a mano el informe del mes anterior (Excel) cuando no se guardó desde la app."""
+    if not data.startswith(b"PK"):
+        raise ErrorUsuario("El archivo no es un Excel (.xlsx).")
+    try:
+        pacientes = _ll().leer_informe(data)
+    except ValueError as ex:
+        raise ErrorUsuario(str(ex))
+    except Exception:
+        raise ErrorUsuario("No se pudo abrir el Excel. Revisá que sea un archivo .xlsx válido.")
+    actual = _mes_actual()
+    m = re.search(r"(20\d\d)[-_ .](0[1-9]|1[0-2])", nombre or "")
+    mes = f"{m.group(1)}-{m.group(2)}" if m and f"{m.group(1)}-{m.group(2)}" < actual else _mes_previo(actual)
+    with _lock_hist:
+        previo = _hist_leer(mes)
+        if previo and not confirmar:
+            return {"confirmar": True, "mes": mes, "nombre": _mes_nombre(mes), "pacientes": len(pacientes),
+                    "existente": _hist_resumen(previo)}
+        _hist_guardar(mes, pacientes, "excel", Path(nombre or "").name[:120])
+    return {"mes": mes, "nombre": _mes_nombre(mes), "pacientes": len(pacientes), "historial": llamados_historial()}
+
+
 def llamados_procesar():
     global _ultimo
     entrada = CARPETA_LLAMADOS / NOMBRES_EXCEL["alquilados"]
@@ -355,12 +478,16 @@ def llamados_procesar():
         raise ErrorUsuario("Primero subí el ALQUILADOS.xlsx del mes (cubo del depósito ALQUILADOS de Calipso).")
     ll = _ll()
     contactos = CARPETA_LLAMADOS / NOMBRES_EXCEL["contactos"]
-    salida = CARPETA_LLAMADOS / f"Equipos_Alquilados_{date.today():%Y-%m}.xlsx"
+    mes = _mes_actual()
+    salida = CARPETA_LLAMADOS / f"Equipos_Alquilados_{mes}.xlsx"
+    base = _hist_base(mes)
     with _lock_cfg:
         cfg = _cfg_leer()
     with _lock_ll:
         try:
-            res = ll.generar(str(entrada), str(contactos) if contactos.exists() else None, str(salida), cfg)
+            res = ll.generar(str(entrada), str(contactos) if contactos.exists() else None, str(salida), cfg,
+                             anterior=base["pacientes"] if base else None,
+                             mes_anterior=_mes_nombre(base["mes"]) if base else "")
         except PermissionError as ex:
             raise _ocupado(Path(getattr(ex, "filename", "") or salida).name)
         except ValueError as ex:
@@ -369,8 +496,13 @@ def llamados_procesar():
             traceback.print_exc()
             raise ErrorUsuario(f"No se pudo generar el informe: {ex}")
     rep, s = res["reporte"], (lambda x: "" if x is None else str(x))
+    comp = res["comparacion"]
     _ultimo = {
         "archivo": salida.name, "generado": datetime.now().strftime("%d/%m/%Y %H:%M"),
+        "mes": mes, "mesNombre": _mes_nombre(mes),
+        "comparacion": {"mes": base["mes"], "nombre": _mes_nombre(base["mes"]), "nuevos": len(comp["nuevos"]),
+                        "existentes": comp["existentes"],
+                        "parecidos": [[s(o), s(p), s(a)] for o, p, a in comp["parecidos"]]} if comp else None,
         "pacientes": len(res["pacientes"]),
         "excepciones": {"equipos": res["forzados"][0], "pacientes": res["forzados"][1]},
         "contactos": contactos.exists(),
@@ -381,13 +513,16 @@ def llamados_procesar():
         "obrasFuera": sorted([[s(o), n] for o, n in rep["obras_no_principal"].items()]),
         "variantes": [[" — ".join(s(x) for x in par) for par in sorted(v)] for v in rep["variantes_conflictivas"].values()],
         "hayAlertas": bool(res["hay_alertas"]),
-        "filas": [[s(x) for x in f] for f in res["filas"]],
+        "filas": [[s(x) for x in f] + ([comp["controles"][i]] if comp else []) for i, f in enumerate(res["filas"])],
     }
-    return dict(_ultimo, lista=llamados_lista())
+    _ultimo["guardado"] = _guardado(mes, _ultimo["filas"])
+    return dict(_ultimo, lista=llamados_lista(), historial=llamados_historial())
 
 
 def llamados_ultimo():
-    return {"ultimo": _ultimo, "lista": llamados_lista()}
+    if _ultimo:
+        _ultimo["guardado"] = _guardado(_ultimo.get("mes"), _ultimo["filas"])
+    return {"ultimo": _ultimo, "lista": llamados_lista(), "historial": llamados_historial()}
 
 
 def llamados_lista():

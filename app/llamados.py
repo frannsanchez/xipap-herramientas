@@ -15,7 +15,11 @@ Proceso:
   5. Quita el número de serie y abrevia el nombre del equipo.
   6. Agrupa por paciente, cruza el teléfono con Contactos.xlsx y arma la
      hoja de Control con la verificación.
+  7. Si hay un informe del mes anterior, completa la columna Control con
+     PACIENTE EXISTENTE o NUEVO PACIENTE.
 """
+import difflib
+import io
 import re
 import unicodedata
 from collections import Counter, OrderedDict, defaultdict
@@ -332,9 +336,111 @@ def armar_lineas_alertas(alertas):
     return L
 
 
+# ------------------------------------------------------------ comparación con el mes anterior
+EXISTENTE, NUEVO = "PACIENTE EXISTENTE", "NUEVO PACIENTE"
+
+
+def clave_paciente(s) -> str:
+    """Nombre comparable entre meses: sin acentos, anotaciones ni puntuación, y con las palabras ordenadas."""
+    return " ".join(sorted(normalizar_nombre(s).split()))
+
+
+def _parecido(clave, previos):
+    """Un paciente del mes anterior con un nombre muy parecido (una palabra de más o de menos, o un error de tipeo)."""
+    if not clave:
+        return None
+    mejor, puntaje = None, 0.0
+    for k, original in previos.items():
+        if _es_match_por_palabras(clave, k):
+            return original
+        m = difflib.SequenceMatcher(None, clave, k)
+        if m.real_quick_ratio() >= 0.88 and m.quick_ratio() >= 0.88:
+            r = m.ratio()
+            if r >= 0.88 and r > puntaje:
+                mejor, puntaje = original, r
+    return mejor
+
+
+def comparar(filas, anteriores):
+    """filas: (obra, paciente, ...) de este mes; anteriores: (obra, paciente) del informe anterior.
+    Devuelve el valor de la columna Control de cada fila y el resumen."""
+    previos = {}
+    for _, pac in anteriores:
+        k = clave_paciente(pac)
+        if k:
+            previos.setdefault(k, str(pac))
+    controles, nuevos, parecidos = [], [], []
+    for fila in filas:
+        obra, pac = fila[0], fila[1]
+        if not clave_paciente(pac):  # sin nombre (ubicación mal cargada en Calipso): no se puede comparar
+            controles.append("")
+            continue
+        if clave_paciente(pac) in previos:
+            controles.append(EXISTENTE)
+            continue
+        controles.append(NUEVO)
+        nuevos.append((obra, pac))
+        sim = _parecido(clave_paciente(pac), previos)
+        if sim:
+            parecidos.append((obra, pac, sim))
+    return {"controles": controles, "nuevos": nuevos, "existentes": controles.count(EXISTENTE), "parecidos": parecidos}
+
+
+def armar_lineas_comparacion(comp, mes_anterior):
+    L = ["", "-" * 70, f"6) COMPARACION CON EL INFORME ANTERIOR{f' ({mes_anterior})' if mes_anterior else ''}", "-" * 70]
+    if comp is None:
+        return L + ["   No habia informe del mes anterior guardado: la columna Control quedo vacia."]
+    L += [f"   Pacientes existentes: {comp['existentes']}", f"   Pacientes nuevos:     {len(comp['nuevos'])}"]
+    if comp["nuevos"]:
+        L.append("   Nuevos:")
+        L += [f"   [{o}] {p}" for o, p in comp["nuevos"]]
+    if comp["parecidos"]:
+        L += ["", "   Revisar: nombre parecido a uno del mes anterior (quedo como NUEVO PACIENTE).",
+              "   Si es la misma persona, corregir la escritura en Calipso:"]
+        L += [f"   [{o}] {p!r}  ->  mes anterior: {a!r}" for o, p, a in comp["parecidos"]]
+    return L
+
+
+def leer_informe(data: bytes):
+    """Pacientes [(obra, paciente)] de un informe de llamados ya generado (hoja Equipos por Paciente)."""
+    wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    try:
+        hojas = wb.worksheets
+        if "Equipos por Paciente" in wb.sheetnames:
+            hojas = [wb["Equipos por Paciente"]] + [h for h in hojas if h.title != "Equipos por Paciente"]
+        for ws in hojas:
+            filas = []
+            for i, fila in enumerate(ws.iter_rows(values_only=True)):
+                filas.append(fila)
+                if i >= 20000:
+                    break
+            for i, fila in enumerate(filas[:15]):
+                enc = [normalizar_paciente(c) for c in (fila or ())]
+                if "PACIENTE" not in enc and "PACIENTES" not in enc:
+                    continue
+                cp = enc.index("PACIENTE") if "PACIENTE" in enc else enc.index("PACIENTES")
+                co = next((j for j, c in enumerate(enc) if c.startswith("OBRA")), None)
+                vistos, out = set(), []
+                for f in filas[i + 1:]:
+                    if not f or cp >= len(f) or f[cp] is None or not str(f[cp]).strip():
+                        continue
+                    pac = re.sub(r"\s+", " ", str(f[cp])).strip()
+                    obra = re.sub(r"\s+", " ", str(f[co] or "")).strip() if co is not None and co < len(f) else ""
+                    k = clave_paciente(pac)
+                    if k and k not in vistos:
+                        vistos.add(k)
+                        out.append((obra, pac))
+                if out:
+                    return out
+    finally:
+        wb.close()
+    raise ValueError("No se encontró la columna Paciente con pacientes. Tiene que ser un informe de llamados "
+                     "(hoja «Equipos por Paciente»).")
+
+
 # ------------------------------------------------------------ Excel de salida
-def construir_hoja(wb, nombre_hoja, filas):
-    """filas: lista de (obra, paciente, equipos_str, telefono)."""
+def construir_hoja(wb, nombre_hoja, filas, controles=None):
+    """filas: lista de (obra, paciente, equipos_str, telefono). controles: valor de la columna Control."""
     if nombre_hoja in wb.sheetnames:
         del wb[nombre_hoja]
     ws = wb.create_sheet(nombre_hoja)
@@ -343,8 +449,8 @@ def construir_hoja(wb, nombre_hoja, filas):
         cell.font = Font(bold=True, name="Arial", color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="4472C4")
         cell.alignment = Alignment(horizontal="center")
-    for obra, paciente, equipos_str, telefono in filas:
-        ws.append([obra, paciente, equipos_str, telefono, "", "", ""])
+    for i, (obra, paciente, equipos_str, telefono) in enumerate(filas):
+        ws.append([obra, paciente, equipos_str, telefono, "", "", controles[i] if controles else ""])
     for col, ancho in zip("ABCDEFG", [25, 35, 55, 20, 20, 30, 20]):
         ws.column_dimensions[col].width = ancho
     for row in ws.iter_rows(min_row=2):
@@ -369,8 +475,9 @@ def construir_hoja_control(wb, lineas):
     return ws
 
 
-def generar(path_alquilados, path_contactos, path_salida, cfg: dict):
-    """Arma el Excel completo y devuelve un resumen para la página."""
+def generar(path_alquilados, path_contactos, path_salida, cfg: dict, anterior=None, mes_anterior=""):
+    """Arma el Excel completo y devuelve un resumen para la página.
+    anterior: pacientes (obra, paciente) del informe del mes anterior, para la columna Control."""
     r = Reglas.desde(cfg)
     rows = leer_filas(path_alquilados)
     pacientes, sin_abreviar = procesar(rows, r)
@@ -382,15 +489,18 @@ def generar(path_alquilados, path_contactos, path_salida, cfg: dict):
         filas, alertas = completar_telefonos(base, cargar_contactos(path_contactos))
     else:
         filas = [(o, p, e, "") for o, p, e in base]
-    construir_hoja(wb, "Equipos por Paciente", filas)
+    comp = comparar(filas, anterior) if anterior is not None else None
+    construir_hoja(wb, "Equipos por Paciente", filas, comp["controles"] if comp else None)
     rep = auditar(rows, r)
     lineas = armar_lineas_reporte(rep)
     if alertas is not None:
         lineas += armar_lineas_alertas(alertas)
+    lineas += armar_lineas_comparacion(comp, mes_anterior)
     construir_hoja_control(wb, lineas)
     wb.save(path_salida)
     return {"pacientes": pacientes, "sin_abreviar": sin_abreviar | rep["sin_abreviar"], "filas": filas,
-            "alertas": alertas, "reporte": rep, "hay_alertas": hay_alertas(rep) or bool(alertas),
+            "alertas": alertas, "reporte": rep, "comparacion": comp,
+            "hay_alertas": hay_alertas(rep) or bool(alertas) or bool(comp and comp["parecidos"]),
             "forzados": (len(r.equipos_forzados), len(r.pacientes_forzados))}
 
 

@@ -221,6 +221,8 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/informe/abrir": lambda: tareas.abrir_carpeta("informe"),
             "/api/llamados/subir": lambda: tareas.llamados_subir(q.get("tipo"), self._cuerpo(40_000_000)),
             "/api/llamados/procesar": lambda: tareas.llamados_procesar(),
+            "/api/llamados/guardar": lambda: tareas.llamados_guardar(leer_json()),
+            "/api/llamados/anterior": lambda: tareas.llamados_anterior(self._cuerpo(40_000_000), unquote(self.headers.get("X-Nombre", "") or ""), q.get("confirmar") == "1"),
             "/api/llamados/reglas": lambda: tareas.reglas_cambiar(leer_json()),
             "/api/llamados/abrir": lambda: tareas.abrir_carpeta("llamados"),
             "/api/sistema/actualizar": lambda: tareas.actualizar(),

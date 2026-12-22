@@ -172,6 +172,9 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 .st1 b{display:block;font-size:clamp(30px,4vw,42px);line-height:1;font-weight:600;letter-spacing:-.03em;color:var(--blue)}
 .st1 span{display:block;margin-top:8px;font-size:14px;color:var(--mute);line-height:1.3}
 .st1.ok b{color:var(--green)}.st1.bad b{color:var(--danger)}
+.res.c4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.res.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ll-g{display:inline-flex;align-items:center;min-height:40px;font-size:14px;font-weight:500;color:var(--green)}
+.tbl .nuevo{font-weight:600;color:var(--green)}.tbl .exis{color:var(--mute)}
 @media(max-width:560px){.res{gap:8px}.st1{padding:12px 14px}.st1 span{font-size:12.5px}}
 @media(max-width:699px){.aa .chk{display:none}.res{margin-top:16px}}
 .chk{display:flex;gap:9px;align-items:center;font-size:14px;min-height:44px;cursor:pointer;color:var(--ink)}
@@ -289,8 +292,9 @@ details[open]::details-content{height:auto}
 .fls li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:13px 18px;border-top:1px solid var(--line)}
 .fls li:first-child{border-top:0}
 .fls li span{color:var(--mute);font-size:14px}
-.xls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media(max-width:700px){.xls{grid-template-columns:minmax(0,1fr)}}
+.xls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.xls{grid-template-columns:minmax(0,1fr)}}
+.xl-t b.tx{font-family:inherit;letter-spacing:-.01em}
 .xl{position:relative;align-items:flex-start;text-align:left;min-height:0;gap:8px;padding:20px 22px;background:var(--bg);border:1.5px dashed var(--line);box-shadow:var(--sh)}
 .xl .info{position:absolute;top:16px;right:16px;margin:0}
 .xl-t b{display:block;font:600 17px var(--mono);color:var(--ink)}
@@ -917,6 +921,7 @@ app.addEventListener('click',async e=>{
   if(act==='inf-ver'||act==='inf-abrir'){const n=act==='inf-ver'?INF.res:b.dataset.n;bajarArchivo('/api/informe/pdf?nombre='+encodeURIComponent(n),n,true)}
   if(act==='inf-carpeta'||act==='ll-carpeta')api('POST',act==='inf-carpeta'?'/api/informe/abrir':'/api/llamados/abrir').then(()=>toast('Se abrió la carpeta en la PC.'),er=>toast(er.message));
   if(act==='ll-gen')generarLL();
+  if(act==='ll-guardar')guardarLL();
   if(act==='ll-bajar')bajarArchivo('/api/llamados/excel?nombre='+encodeURIComponent(b.dataset.n),b.dataset.n,false);
   if(act==='rg-a'){const l=b.dataset.l,i=$('#rg-'+l),v=i.value.trim();if(!v){i.focus();return}if(await regla({lista:l,accion:'agregar',texto:v},'Agregado. Se aplica al generar el informe.')){const n=$('#rg-'+l);n&&n.focus()}}
   if(act==='rg-q'&&await dialogo({titulo:'¿Quitar de la lista?',texto:`Se quita "${b.dataset.t}" de las reglas del informe.`,si:'Sí, quitar',peligro:true}))regla({lista:b.dataset.l,accion:'quitar',texto:b.dataset.t},'Quitado. Se aplica al generar el informe.');
@@ -1032,18 +1037,19 @@ async function generarInforme(){
 }
 
 /* llamados preventivos */
-const LL={res:null,lista:null,busy:'',err:'',cfg:null,cfgOpen:false,lstOpen:false,q:'',cq:'',cambio:false,saOk:{},msgs:{}};
+const LL={res:null,lista:null,hist:null,busy:'',err:'',cfg:null,cfgOpen:false,lstOpen:false,q:'',cq:'',cambio:false,saOk:{},msgs:{}};
+const cap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):'';
 function vLlamados(){
   cabHerr('Llamados preventivos','Genera el listado mensual de pacientes con equipos en alquiler, combinando el cubo ALQUILADOS de Calipso con la base de contactos para incorporar los teléfonos.');
   if(modo!=='api'){$('#hx').innerHTML=avisoHerr('Llamados preventivos',null);return}
   $('#hx').innerHTML='<p class="none">Conectando con la PC…</p>';
-  Promise.all([cargarEstado(),api('GET','/api/llamados/ultimo').then(u=>{if(u.ultimo&&!LL.res)LL.res=u.ultimo;LL.lista=u.lista}).catch(()=>{})]).then(([e])=>{if(vista!=='llamados')return;const a=avisoHerr('Llamados preventivos',e&&e.llamados);if(a){$('#hx').innerHTML=a;return}pintarLlamados();if(LL.cfgOpen&&!LL.cfg)cargarReglas()});
+  Promise.all([cargarEstado(),api('GET','/api/llamados/ultimo').then(u=>{if(u.ultimo&&(!LL.res||LL.res.archivo===u.ultimo.archivo))LL.res=u.ultimo;LL.lista=u.lista;LL.hist=u.historial}).catch(()=>{})]).then(([e])=>{if(vista!=='llamados')return;const a=avisoHerr('Llamados preventivos',e&&e.llamados);if(a){$('#hx').innerHTML=a;return}pintarLlamados();if(LL.cfgOpen&&!LL.cfg)cargarReglas()});
 }
 function pintarLlamados(){
   const e=TE.llamados,r=LL.res;
   const card=(tipo,tit,desc)=>{const a=e[tipo],d=a?Math.floor((Date.now()-a.ts)/864e5):0,m=LL.msgs[tipo];
     return`<label class="xl drop" data-tipo="${tipo}"><input type="file" data-xl="${tipo}" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><span class="xl-t"><b>${tit}</b></span>${ayuda(desc)}${a?`<span class="xl-e${d>25?' viejo':''}">Actualizado el ${esc(a.fecha)}${d>=1?` · hace ${plural(d,'día','días')}`:''}</span>`:'<span class="xl-e falta">Todavía no se subió</span>'}<span class="btn sm">${LL.busy===tipo?'Subiendo…':a?'Subir el nuevo':'Subir archivo'}</span>${m?`<span class="xl-m ${m.ok?'ok':'bad'}">${esc(m.t)}</span>`:''}</label>`};
-  $('#hx').innerHTML=`<h2 class="sec">Archivos del mes${ayuda('Seleccione cada archivo haciendo clic en el recuadro correspondiente o arrastrándolo sobre él. Se guarda con el nombre requerido aunque el archivo original tenga otro nombre.')}</h2><div class="xls">${card('alquilados','ALQUILADOS.xlsx','Cubo del depósito ALQUILADOS exportado desde Calipso.')}${card('contactos','Contactos.xlsx','Planilla de pacientes exportada desde Clientes y Proveedores. Se utiliza para incorporar los teléfonos de contacto.')}</div>
+  $('#hx').innerHTML=`<h2 class="sec">Archivos del mes${ayuda('Seleccione cada archivo haciendo clic en el recuadro correspondiente o arrastrándolo sobre él. Se guarda con el nombre requerido aunque el archivo original tenga otro nombre.')}</h2><div class="xls">${card('alquilados','ALQUILADOS.xlsx','Cubo del depósito ALQUILADOS exportado desde Calipso.')}${card('contactos','Contactos.xlsx','Planilla de pacientes exportada desde Clientes y Proveedores. Se utiliza para incorporar los teléfonos de contacto.')}${cardAnt()}</div>
 ${LL.err?`<div class="msg warn" role="alert">${esc(LL.err)}</div>`:''}
 <div class="acts"><button class="btn pri big" type="button" data-act="ll-gen"${e.alquilados&&!LL.busy?'':' disabled'}>${LL.busy==='gen'?'Generando…':'Generar informe del mes'}</button>${ayuda(`El informe se guarda como Equipos_Alquilados_${hoyISO().slice(0,7)}.xlsx en la carpeta datos\\Llamados preventivos de la PC.`)}</div>
 <div id="cambio">${cambioHTML()}</div>
@@ -1051,24 +1057,36 @@ ${LL.err?`<div class="msg warn" role="alert">${esc(LL.err)}</div>`:''}
 <details class="dt" id="rgd"${LL.cfgOpen?' open':''}><summary>Reglas del informe${ayuda('Las reglas se guardan en la PC (datos\\Llamados preventivos\\configuracion.json) y se aplican la próxima vez que se genere el informe.')}</summary><div class="dx" id="rgb">${LL.cfg?reglasHTML():'<p class="none">Cargando…</p>'}</div></details>
 <div id="lll">${listaLL()}</div>`;
 }
+function cardAnt(){
+  const h=LL.hist||{},b=h.base,m=LL.msgs.anterior;
+  return`<label class="xl drop" data-tipo="anterior"><input type="file" data-xl="anterior" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden><span class="xl-t"><b class="tx">Informe del mes anterior</b></span>${ayuda('Informe de llamados de un mes anterior (planilla con la hoja «Equipos por Paciente»). Se utiliza para completar la columna Control con PACIENTE EXISTENTE o NUEVO PACIENTE. Solo es necesario cargarlo a mano cuando no se guardó desde la app al generarlo.')}${b?`<span class="xl-e">${esc(cap(b.nombre))} · ${plural(b.pacientes,'paciente','pacientes')} · ${b.origen==='excel'?'cargado a mano':'guardado'} el ${esc(b.guardado.slice(0,10))}</span>`:`<span class="xl-e falta">Todavía no hay${h.previoNombre?': subí el de '+esc(h.previoNombre):''}</span>`}<span class="btn sm">${LL.busy==='anterior'?'Subiendo…':b?'Subir otro':'Subir archivo'}</span>${m?`<span class="xl-m ${m.ok?'ok':'bad'}">${esc(m.t)}</span>`:''}</label>`;
+}
+function guardadoLL(r){
+  if(!r.mes)return'';
+  if(r.guardado==='si')return`<span class="ll-g">✓ Guardado como informe de ${esc(r.mesNombre)}</span>`;
+  return`<button class="btn" type="button" data-act="ll-guardar">${r.guardado==='distinto'?'Actualizar el informe guardado':'Guardar informe de '+esc(r.mesNombre)}</button>${ayuda('Guarda el listado de pacientes de este informe para compararlo con el informe del mes siguiente y completar su columna Control.')}`;
+}
 function resLL(r){
-  const ac=r.alertasContactos||[],nRev=ac.length+r.malFormadas.length+r.variantes.length,sa=r.sinAbreviar.length;
+  const c=r.comparacion,pa=c?c.parecidos:[];
+  const ac=r.alertasContactos||[],nRev=ac.length+r.malFormadas.length+r.variantes.length+pa.length,sa=r.sinAbreviar.length;
   const box=(t,b,i)=>`<div class="stp rv"><h3>${t}${i?ayuda(i):''}</h3>${b}</div>`;
-  return`<div class="rhd"><div><h2>Informe generado</h2><p class="hint">${esc(r.generado)} · ${esc(r.archivo)}</p></div><div class="row"><button class="btn pri" type="button" data-act="ll-bajar" data-n="${esc(r.archivo)}">Descargar Excel</button>${enPC()?'<button class="btn" type="button" data-act="ll-carpeta">Abrir carpeta en la PC</button>':''}</div></div>
-<div class="res"><div class="st1"><b>${r.pacientes}</b><span>${r.pacientes===1?'paciente en el informe':'pacientes en el informe'}</span></div><div class="st1 ${nRev?'bad':'ok'}"><b>${nRev}</b><span>${nRev===1?'punto para revisar':'puntos para revisar'}</span></div><div class="st1 ${sa?'bad':'ok'}"><b>${sa}</b><span>${sa===1?'equipo sin abreviatura':'equipos sin abreviatura'}</span></div></div>
+  return`<div class="rhd"><div><h2>Informe generado</h2><p class="hint">${esc(r.generado)} · ${esc(r.archivo)}</p></div><div class="row"><button class="btn pri" type="button" data-act="ll-bajar" data-n="${esc(r.archivo)}">Descargar Excel</button>${enPC()?'<button class="btn" type="button" data-act="ll-carpeta">Abrir carpeta en la PC</button>':''}${guardadoLL(r)}</div></div>
+<div class="res${c?' c4':''}"><div class="st1"><b>${r.pacientes}</b><span>${r.pacientes===1?'paciente en el informe':'pacientes en el informe'}</span></div><div class="st1 ${nRev?'bad':'ok'}"><b>${nRev}</b><span>${nRev===1?'punto para revisar':'puntos para revisar'}</span></div><div class="st1 ${sa?'bad':'ok'}"><b>${sa}</b><span>${sa===1?'equipo sin abreviatura':'equipos sin abreviatura'}</span></div>${c?`<div class="st1"><b>${c.nuevos}</b><span>${c.nuevos===1?'paciente nuevo':'pacientes nuevos'}</span></div>`:''}</div>
 ${r.hayAlertas?'<div class="msg warn"><b>Hay puntos para revisar antes de enviar el reporte.</b> Están acá abajo y también en la hoja "Control" del Excel.</div>':'<div class="msg ok"><b>Verificación OK:</b> no se encontraron alertas.</div>'}
 ${r.contactos?'':'<div class="msg warn">No se encontró Contactos.xlsx: la columna Teléfono quedó vacía.</div>'}
+${c?`<p class="hint">Comparado con el informe de ${esc(c.nombre)}: ${plural(c.existentes,'paciente existente','pacientes existentes')} y ${plural(c.nuevos,'nuevo','nuevos')}. Quedan marcados en la columna Control del Excel.</p>`:'<div class="msg warn">No hay informe del mes anterior para comparar: la columna Control quedó vacía. Subilo en «Informe del mes anterior» y volvé a generar.</div>'}
 ${r.excepciones.equipos||r.excepciones.pacientes?`<p class="hint">Se aplicaron ${plural(r.excepciones.equipos,'equipo forzado','equipos forzados')} y ${plural(r.excepciones.pacientes,'paciente forzado','pacientes forzados')}.</p>`:''}
 ${ac.length?box('Contactos para revisar',`<ul class="al">${ac.map(a=>{const sin=/SIN COINC/i.test(a.problema);return`<li class="${sin?'n':'a'}"><b>${esc(a.paciente||'(sin nombre)')}</b> <small>${esc(a.obra)}</small><span>${sin?'No está en Contactos: agregalo a mano si corresponde.':esc(a.problema)+'. '+esc(a.detalle)}</span></li>`}).join('')}</ul>`):''}
+${pa.length?box('Nombres parecidos al mes anterior',`<ul class="al">${pa.map(([o,p,a])=>`<li class="a"><b>${esc(p)}</b> <small>${esc(o)}</small><span>En ${esc(c.nombre)} figuraba como «${esc(a)}». Quedó como NUEVO PACIENTE.</span></li>`).join('')}</ul>`,'Estos pacientes no figuraban con el mismo nombre en el informe anterior, pero sí con uno muy parecido. Si se trata de la misma persona, se recomienda corregir la escritura en Calipso.'):''}
 ${r.malFormadas.length?box('Ubicaciones mal cargadas en Calipso',`<ul class="al">${r.malFormadas.map(([c,p,u])=>`<li class="n"><b>${esc(u||'(vacía)')}</b><span>[${esc(c)}] ${esc(p)}</span></li>`).join('')}</ul>`,'Estas ubicaciones no incluyen el guion que separa la obra social del nombre del paciente. Se recomienda corregirlas en Calipso.'):''}
 ${r.variantes.length?box('Posibles duplicados',`<ul class="al">${r.variantes.map(v=>`<li class="a"><span>${esc(v.join('   ·   '))}</span></li>`).join('')}</ul>`,'Un mismo paciente registrado con dos escrituras distintas genera filas duplicadas en el listado.'):''}
 ${sa?box('Equipos sin abreviatura',`<ul class="al">${r.sinAbreviar.map(x=>{const h=LL.saOk[x];return`<li class="a sa${h!==undefined?' hecho':''}"><b class="mono">${esc(x)}</b>${h!==undefined?`<span class="ok">${h===null?'No se va a incluir.':'Guardado como '+esc(h)+'.'}</span>`:`<div class="saf"><input data-sa="${esc(x)}" placeholder="Abreviatura" aria-label="Abreviatura" autocomplete="off"><button class="btn sm" type="button" data-act="sa-g" data-k="${esc(x)}">Guardar</button><button class="btn sm" type="button" data-act="sa-x" data-k="${esc(x)}">No incluir</button></div>`}</li>`}).join('')}</ul>`,'Estos equipos figuran con su nombre completo. Indique la abreviatura con la que deben aparecer, o márquelos para excluirlos, y vuelva a generar el informe.'):''}
 <details class="dt"><summary>Obras sociales que quedaron afuera (${r.obrasFuera.length})${ayuda('Si alguna corresponde a Garrahan, PAMI o una Región con un error de escritura, se trata de un error de carga en Calipso y esos pacientes quedan fuera del listado. Para incorporar una obra social nueva, utilice Incluir.')}</summary><div class="dx"><ul class="cnt">${r.obrasFuera.map(([o,n])=>`<li><span>${esc(o)}</span><span class="cnt-a"><b>${n}</b><button class="btn sm" type="button" data-act="of-i" data-o="${esc(o)}">Incluir</button></span></li>`).join('')||'<li class="none">Ninguna.</li>'}</ul></div></details>
 <details class="dt"><summary>Control de cantidades (${r.total} equipos)</summary><div class="dx"><ul class="cnt">${r.baldes.map(([k,v])=>`<li><span>${esc(k)}</span><b>${v}</b></li>`).join('')}<li class="tot"><span>Total (tiene que dar ${r.total})</span><b>${r.baldes.reduce((a,b)=>a+b[1],0)}</b></li></ul></div></details>
-<details class="dt" id="lstd"${LL.lstOpen?' open':''}><summary>Listado del informe (${r.filas.length} pacientes)</summary><div class="dx"><input type="search" id="llq" placeholder="Buscar paciente, obra social o equipo" value="${esc(LL.q)}" aria-label="Buscar en el listado"><div class="scroll"><table class="tbl"><thead><tr><th>Obra social</th><th>Paciente</th><th>Equipos</th><th>Teléfono</th></tr></thead><tbody id="llt">${filasLL(r)}</tbody></table></div></div></details>`;
+<details class="dt" id="lstd"${LL.lstOpen?' open':''}><summary>Listado del informe (${r.filas.length} pacientes)</summary><div class="dx"><input type="search" id="llq" placeholder="Buscar paciente, obra social o equipo" value="${esc(LL.q)}" aria-label="Buscar en el listado"><div class="scroll"><table class="tbl"><thead><tr><th>Obra social</th><th>Paciente</th><th>Equipos</th><th>Teléfono</th>${c?'<th>Control</th>':''}</tr></thead><tbody id="llt">${filasLL(r)}</tbody></table></div></div></details>`;
 }
 const telLinks=t=>esc(t).replace(/\+?\d[\d\s-]{6,}\d/g,m=>`<a href="tel:${m.replace(/[^\d+]/g,'')}">${m}</a>`);
-function filasLL(r){const q=norm(LL.q),f=r.filas.filter(x=>!q||norm(x.join(' ')).includes(q));return f.map(([o,p,e,t])=>`<tr><td>${esc(o)}</td><td><b>${esc(p)}</b></td><td>${esc(e)}</td><td class="nw">${t?telLinks(t):'<span class="falta">Sin teléfono</span>'}</td></tr>`).join('')||'<tr><td colspan="4" class="none">Sin resultados.</td></tr>'}
+function filasLL(r){const q=norm(LL.q),cc=!!r.comparacion,f=r.filas.filter(x=>!q||norm(x.join(' ')).includes(q));return f.map(([o,p,e,t,c])=>`<tr><td>${esc(o)}</td><td><b>${esc(p)}</b></td><td>${esc(e)}</td><td class="nw">${t?telLinks(t):'<span class="falta">Sin teléfono</span>'}</td>${cc?`<td class="nw">${c==='NUEVO PACIENTE'?'<span class="nuevo">Nuevo</span>':c?'<span class="exis">Existente</span>':''}</td>`:''}</tr>`).join('')||`<tr><td colspan="${cc?5:4}" class="none">Sin resultados.</td></tr>`}
 function listaLL(){const l=LL.lista||[];return l.length?`<h2 class="sec">Informes anteriores</h2><ul class="fls">${l.map(x=>`<li><button class="lnk" type="button" data-act="ll-bajar" data-n="${esc(x.nombre)}">${esc(x.nombre)}</button><span>${esc(x.fecha)}</span></li>`).join('')}</ul>`:''}
 function cambioHTML(){return LL.cambio?'<div class="msg azul cambio"><span>Cambiaste las reglas del informe: volvé a generarlo para aplicarlas.</span><button class="btn sm pri" type="button" data-act="ll-gen">Volver a generar</button></div>':''}
 function marcarCambio(){LL.cambio=true;const c=$('#cambio');if(c)c.innerHTML=cambioHTML()}
@@ -1094,17 +1112,38 @@ async function regla(d,ok,repintar=true){
 }
 async function subirExcel(tipo,file){
   if(!file)return;
+  if(tipo==='anterior')return subirAnterior(file);
   if(!/\.xlsx$/i.test(file.name)){LL.msgs[tipo]={ok:false,t:'Tiene que ser un archivo .xlsx.'};pintarLlamados();return}
   LL.busy=tipo;LL.msgs[tipo]=null;pintarLlamados();
   try{const r=await api('POST','/api/llamados/subir?tipo='+tipo,{raw:file});TE.llamados[tipo]=r.archivo;LL.msgs[tipo]=r.aviso?{ok:false,t:r.aviso}:{ok:true,t:file.name===r.archivo.nombre?'Listo: archivo actualizado.':`Listo: se guardó ${file.name} como ${r.archivo.nombre}.`};if(tipo==='alquilados')LL.cfg=null}
   catch(e){LL.msgs[tipo]={ok:false,t:e.message}}
   LL.busy='';if(vista==='llamados'){pintarLlamados();if(LL.cfgOpen&&!LL.cfg)cargarReglas()}
 }
+async function subirAnterior(file,confirmar){
+  if(!/\.xlsx$/i.test(file.name)){LL.msgs.anterior={ok:false,t:'Tiene que ser un archivo .xlsx.'};pintarLlamados();return}
+  LL.busy='anterior';LL.msgs.anterior=null;pintarLlamados();
+  try{
+    const r=await api('POST','/api/llamados/anterior'+(confirmar?'?confirmar=1':''),{raw:file,headers:{'X-Nombre':encodeURIComponent(file.name)}});
+    if(r.confirmar){
+      LL.busy='';if(vista==='llamados')pintarLlamados();const x=r.existente;
+      if(await dialogo({titulo:`¿Reemplazar el informe de ${r.nombre}?`,texto:`Ya hay un informe de ${r.nombre} ${x.origen==='excel'?'cargado a mano':'guardado desde la app'} el ${x.guardado} (${plural(x.pacientes,'paciente','pacientes')}). Se reemplaza por ${file.name} (${plural(r.pacientes,'paciente','pacientes')}).`,si:'Reemplazar',peligro:true}))return subirAnterior(file,true);
+      return;
+    }
+    LL.hist=r.historial;LL.msgs.anterior={ok:true,t:`Listo: se guardó como informe de ${r.nombre} (${plural(r.pacientes,'paciente','pacientes')}).${LL.res?' Volvé a generar para comparar.':''}`};
+  }catch(e){LL.msgs.anterior={ok:false,t:e.message}}
+  LL.busy='';if(vista==='llamados')pintarLlamados();
+}
+async function guardarLL(){
+  const r=LL.res;if(!r)return;
+  if(r.guardado==='distinto'&&!await dialogo({titulo:`¿Actualizar el informe guardado de ${r.mesNombre}?`,texto:'Ya hay un informe de este mes guardado con otros pacientes. Se reemplaza por el que acabás de generar.',si:'Actualizar'}))return;
+  try{const g=await api('POST','/api/llamados/guardar',{json:{archivo:r.archivo}});r.guardado='si';LL.hist=g.historial;toast(`Listo: el mes que viene se compara con este informe.`)}catch(e){toast(e.message)}
+  if(vista==='llamados')pintarLlamados();
+}
 async function generarLL(){
   const a=TE.llamados.alquilados,d=a?Math.floor((Date.now()-a.ts)/864e5):0;
   if(d>25&&!await dialogo({titulo:'¿Generar con este ALQUILADOS.xlsx?',texto:`El archivo se actualizó hace ${d} días. Si es de otro mes, subí primero el cubo nuevo de Calipso.`,si:'Generar igual'}))return;
   LL.busy='gen';LL.err='';LL.msgs={};pintarLlamados();
-  try{const r=await api('POST','/api/llamados/procesar');LL.lista=r.lista;delete r.lista;LL.res=r;LL.q='';LL.cambio=false;LL.saOk={}}catch(e){LL.err=e.message}
+  try{const r=await api('POST','/api/llamados/procesar');LL.lista=r.lista;LL.hist=r.historial;delete r.lista;delete r.historial;LL.res=r;LL.q='';LL.cambio=false;LL.saOk={}}catch(e){LL.err=e.message}
   LL.busy='';if(vista==='llamados'){pintarLlamados();const x=$('#llr .rhd');if(x&&!LL.err)x.scrollIntoView({behavior:'smooth',block:'start'})}
 }
 app.addEventListener('toggle',e=>{const d=e.target;if(d.id==='rgd'){LL.cfgOpen=d.open;if(d.open&&!LL.cfg)cargarReglas()}if(d.id==='lstd')LL.lstOpen=d.open},true);
