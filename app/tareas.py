@@ -3,7 +3,7 @@
 Todo queda dentro de la app: la lógica en app/, la plantilla en
 app/plantillas y lo que se genera en datos/.
 """
-import json, os, re, shutil, subprocess, sys, threading, time, traceback, unicodedata, uuid
+import io, json, os, re, shutil, subprocess, sys, threading, time, traceback, unicodedata, uuid
 from datetime import date, datetime
 from importlib.util import find_spec
 from pathlib import Path
@@ -297,6 +297,13 @@ def reglas_cambiar(d: dict):
 
 
 # ---------------------------------------------------------------- llamados: archivos y proceso
+def _borrar(p):
+    try:
+        p.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
 def llamados_subir(tipo, data: bytes):
     if tipo not in NOMBRES_EXCEL:
         raise ErrorUsuario("Tipo de archivo desconocido.")
@@ -305,30 +312,38 @@ def llamados_subir(tipo, data: bytes):
     ll = _ll()
     import openpyxl
     CARPETA_LLAMADOS.mkdir(parents=True, exist_ok=True)
+    for viejo in CARPETA_LLAMADOS.glob("_subiendo_*.xlsx"):  # restos de intentos anteriores
+        _borrar(viejo)
     destino = CARPETA_LLAMADOS / NOMBRES_EXCEL[tipo]
-    tmp = CARPETA_LLAMADOS / f"_subiendo_{tipo}.xlsx"
-    tmp.write_bytes(data)
+    tmp = CARPETA_LLAMADOS / f"_subiendo_{tipo}_{uuid.uuid4().hex[:8]}.xlsx"
     aviso = ""
     try:
         if tipo == "contactos":
+            tmp.write_bytes(data)
             ll.cargar_contactos(str(tmp))
         else:
-            ws = openpyxl.load_workbook(str(tmp), read_only=True, data_only=True).active
-            enc = [_norm(x) for x in list(next(ws.iter_rows(max_row=1, values_only=True), ()))[:3]] + ["", "", ""]
+            # El encabezado se lee de la memoria y el libro se cierra: en Windows un archivo abierto no se puede mover.
+            wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+            try:
+                fila = next(wb.active.iter_rows(max_row=1, values_only=True), ())
+            finally:
+                wb.close()
+            enc = [_norm(x) for x in list(fila)[:3]] + ["", "", ""]
             if not (enc[0].startswith("COD") and enc[1].startswith("PROD") and enc[2].startswith("UBIC")):
                 aviso = "Las primeras columnas no son Código, Producto y Ubicación. Revisá que sea el cubo del depósito ALQUILADOS antes de generar."
+            tmp.write_bytes(data)
     except ValueError as ex:
-        tmp.unlink(missing_ok=True)
+        _borrar(tmp)
         raise ErrorUsuario(str(ex))
     except Exception:
-        tmp.unlink(missing_ok=True)
+        _borrar(tmp)
         raise ErrorUsuario("No se pudo abrir el Excel. Revisá que sea un archivo .xlsx válido.")
     try:
         if destino.exists():
             shutil.copy2(destino, destino.with_name(destino.stem + ".anterior.xlsx"))
         os.replace(tmp, destino)
     except PermissionError:
-        tmp.unlink(missing_ok=True)
+        _borrar(tmp)
         raise _ocupado(destino.name)
     return {"archivo": _info(destino), "aviso": aviso}
 
