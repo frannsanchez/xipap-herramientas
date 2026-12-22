@@ -16,7 +16,8 @@ Proceso:
   6. Agrupa por paciente, cruza el teléfono con Contactos.xlsx y arma la
      hoja de Control con la verificación.
   7. Si hay un informe del mes anterior, completa la columna Control con
-     PACIENTE EXISTENTE o NUEVO PACIENTE.
+     PACIENTE EXISTENTE o NUEVO PACIENTE, y debajo del listado agrega la
+     tabla PACIENTES DADOS DE BAJA (los que estaban y ya no están).
 """
 import difflib
 import io
@@ -338,6 +339,7 @@ def armar_lineas_alertas(alertas):
 
 # ------------------------------------------------------------ comparación con el mes anterior
 EXISTENTE, NUEVO = "PACIENTE EXISTENTE", "NUEVO PACIENTE"
+TITULO_BAJAS = "PACIENTES DADOS DE BAJA"
 
 
 def clave_paciente(s) -> str:
@@ -362,13 +364,16 @@ def _parecido(clave, previos):
 
 
 def comparar(filas, anteriores):
-    """filas: (obra, paciente, ...) de este mes; anteriores: (obra, paciente) del informe anterior.
-    Devuelve el valor de la columna Control de cada fila y el resumen."""
-    previos = {}
-    for _, pac in anteriores:
+    """filas: (obra, paciente, ...) de este mes; anteriores: (obra, paciente, equipos) del informe anterior.
+    Devuelve el valor de la columna Control de cada fila, los dados de baja y el resumen."""
+    previos, bajas_previas = {}, {}
+    for a in anteriores:
+        obra, pac, equipos = (list(a) + ["", "", ""])[:3]
         k = clave_paciente(pac)
-        if k:
-            previos.setdefault(k, str(pac))
+        if k and k not in previos:
+            previos[k] = str(pac)
+            bajas_previas[k] = (str(obra or ""), str(pac), str(equipos or ""))
+    actuales = {clave_paciente(f[1]) for f in filas}
     controles, nuevos, parecidos = [], [], []
     for fila in filas:
         obra, pac = fila[0], fila[1]
@@ -383,26 +388,33 @@ def comparar(filas, anteriores):
         sim = _parecido(clave_paciente(pac), previos)
         if sim:
             parecidos.append((obra, pac, sim))
-    return {"controles": controles, "nuevos": nuevos, "existentes": controles.count(EXISTENTE), "parecidos": parecidos}
+    bajas = [b for k, b in bajas_previas.items() if k not in actuales]
+    return {"controles": controles, "nuevos": nuevos, "existentes": controles.count(EXISTENTE), "parecidos": parecidos,
+            "bajas": bajas}
 
 
 def armar_lineas_comparacion(comp, mes_anterior):
     L = ["", "-" * 70, f"6) COMPARACION CON EL INFORME ANTERIOR{f' ({mes_anterior})' if mes_anterior else ''}", "-" * 70]
     if comp is None:
         return L + ["   No habia informe del mes anterior guardado: la columna Control quedo vacia."]
-    L += [f"   Pacientes existentes: {comp['existentes']}", f"   Pacientes nuevos:     {len(comp['nuevos'])}"]
+    L += [f"   Pacientes existentes:   {comp['existentes']}", f"   Pacientes nuevos:       {len(comp['nuevos'])}",
+          f"   Pacientes dados de baja: {len(comp['bajas'])}"]
     if comp["nuevos"]:
         L.append("   Nuevos:")
         L += [f"   [{o}] {p}" for o, p in comp["nuevos"]]
+    if comp["bajas"]:
+        L.append("   Dados de baja (estaban el mes anterior y ya no estan):")
+        L += [f"   [{o}] {p}" for o, p, _ in comp["bajas"]]
     if comp["parecidos"]:
-        L += ["", "   Revisar: nombre parecido a uno del mes anterior (quedo como NUEVO PACIENTE).",
-              "   Si es la misma persona, corregir la escritura en Calipso:"]
+        L += ["", "   Revisar: nombre parecido a uno del mes anterior (quedo como NUEVO PACIENTE",
+              "   y el del mes anterior, como dado de baja). Si es la misma persona, corregir la escritura en Calipso:"]
         L += [f"   [{o}] {p!r}  ->  mes anterior: {a!r}" for o, p, a in comp["parecidos"]]
     return L
 
 
 def leer_informe(data: bytes):
-    """Pacientes [(obra, paciente)] de un informe de llamados ya generado (hoja Equipos por Paciente)."""
+    """Pacientes [(obra, paciente, equipos)] de un informe de llamados ya generado (hoja Equipos por Paciente).
+    Se detiene en la tabla de pacientes dados de baja, que no forma parte del listado del mes."""
     wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     try:
         hojas = wb.worksheets
@@ -420,16 +432,21 @@ def leer_informe(data: bytes):
                     continue
                 cp = enc.index("PACIENTE") if "PACIENTE" in enc else enc.index("PACIENTES")
                 co = next((j for j, c in enumerate(enc) if c.startswith("OBRA")), None)
+                ce = next((j for j, c in enumerate(enc) if c.startswith("EQUIPO")), None)
+                celda = lambda f, j: re.sub(r"\s+", " ", str(f[j] or "")).strip() if j is not None and j < len(f) else ""
                 vistos, out = set(), []
                 for f in filas[i + 1:]:
+                    if f and any(normalizar_paciente(c).startswith(TITULO_BAJAS) for c in f):
+                        break
                     if not f or cp >= len(f) or f[cp] is None or not str(f[cp]).strip():
                         continue
-                    pac = re.sub(r"\s+", " ", str(f[cp])).strip()
-                    obra = re.sub(r"\s+", " ", str(f[co] or "")).strip() if co is not None and co < len(f) else ""
+                    pac = celda(f, cp)
                     k = clave_paciente(pac)
+                    if normalizar_paciente(pac) in ("PACIENTE", "PACIENTES"):
+                        break  # otra tabla con encabezado propio
                     if k and k not in vistos:
                         vistos.add(k)
-                        out.append((obra, pac))
+                        out.append((celda(f, co), pac, celda(f, ce)))
                 if out:
                     return out
     finally:
@@ -439,8 +456,9 @@ def leer_informe(data: bytes):
 
 
 # ------------------------------------------------------------ Excel de salida
-def construir_hoja(wb, nombre_hoja, filas, controles=None):
-    """filas: lista de (obra, paciente, equipos_str, telefono). controles: valor de la columna Control."""
+def construir_hoja(wb, nombre_hoja, filas, controles=None, bajas=None):
+    """filas: lista de (obra, paciente, equipos_str, telefono). controles: valor de la columna Control.
+    bajas: (obra, paciente, equipos) del mes anterior que ya no están; van en otra tabla debajo del listado."""
     if nombre_hoja in wb.sheetnames:
         del wb[nombre_hoja]
     ws = wb.create_sheet(nombre_hoja)
@@ -458,7 +476,25 @@ def construir_hoja(wb, nombre_hoja, filas, controles=None):
             cell.font = Font(name="Arial", size=10)
             cell.alignment = Alignment(vertical="top", wrap_text=True)
     ws.freeze_panes = "A2"
+    if bajas is not None:
+        _tabla_bajas(ws, bajas)
     return ws
+
+
+def _tabla_bajas(ws, bajas):
+    """Tabla PACIENTES DADOS DE BAJA, dos filas debajo del listado: obra social, paciente y equipos."""
+    fila = ws.max_row + 3
+    ws.cell(row=fila, column=1, value=TITULO_BAJAS).font = Font(bold=True, name="Arial", size=12)
+    for j, t in enumerate(["Obra Social", "Paciente", "Equipos"], start=1):
+        c = ws.cell(row=fila + 1, column=j, value=t)
+        c.font = Font(bold=True, name="Arial", color="FFFFFF")
+        c.fill = PatternFill("solid", fgColor="4472C4")
+        c.alignment = Alignment(horizontal="center")
+    for i, valores in enumerate(bajas or [("", "Ninguno", "")], start=fila + 2):
+        for j, v in enumerate(valores, start=1):
+            c = ws.cell(row=i, column=j, value=v or None)
+            c.font = Font(name="Arial", size=10)
+            c.alignment = Alignment(vertical="top", wrap_text=True)
 
 
 def construir_hoja_control(wb, lineas):
@@ -490,7 +526,7 @@ def generar(path_alquilados, path_contactos, path_salida, cfg: dict, anterior=No
     else:
         filas = [(o, p, e, "") for o, p, e in base]
     comp = comparar(filas, anterior) if anterior is not None else None
-    construir_hoja(wb, "Equipos por Paciente", filas, comp["controles"] if comp else None)
+    construir_hoja(wb, "Equipos por Paciente", filas, comp["controles"] if comp else None, comp["bajas"] if comp else None)
     rep = auditar(rows, r)
     lineas = armar_lineas_reporte(rep)
     if alertas is not None:

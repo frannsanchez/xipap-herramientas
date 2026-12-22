@@ -407,7 +407,7 @@ def _hist_guardar(mes, pacientes, origen, archivo):
     tmp = destino.with_suffix(".tmp")
     tmp.write_text(json.dumps({"mes": mes, "origen": origen, "archivo": archivo,
                                "guardado": datetime.now().strftime("%d/%m/%Y %H:%M"),
-                               "pacientes": [[str(o or ""), str(p or "")] for o, p in pacientes]},
+                               "pacientes": [[str(x or "") for x in (list(f) + ["", "", ""])[:3]] for f in pacientes]},
                               ensure_ascii=False, indent=1), encoding="utf-8")
     os.replace(tmp, destino)
 
@@ -419,7 +419,7 @@ def _guardado(mes, filas):
         return "no"
     ll = _ll()
     claves = lambda L: {k for k in (ll.clave_paciente(x) for x in L) if k}
-    return "si" if claves(p for _, p in d["pacientes"]) == claves(f[1] for f in filas) else "distinto"
+    return "si" if claves(f[1] for f in d["pacientes"] if len(f) > 1) == claves(f[1] for f in filas) else "distinto"
 
 
 def llamados_historial():
@@ -502,7 +502,9 @@ def llamados_procesar():
         "mes": mes, "mesNombre": _mes_nombre(mes),
         "comparacion": {"mes": base["mes"], "nombre": _mes_nombre(base["mes"]), "nuevos": len(comp["nuevos"]),
                         "existentes": comp["existentes"],
-                        "parecidos": [[s(o), s(p), s(a)] for o, p, a in comp["parecidos"]]} if comp else None,
+                        "parecidos": [[s(o), s(p), s(a)] for o, p, a in comp["parecidos"]],
+                        "bajas": [[s(x) for x in b] for b in comp["bajas"]],
+                        "sinEquipos": any(len(f) < 3 for f in base["pacientes"])} if comp else None,
         "pacientes": len(res["pacientes"]),
         "excepciones": {"equipos": res["forzados"][0], "pacientes": res["forzados"][1]},
         "contactos": contactos.exists(),
