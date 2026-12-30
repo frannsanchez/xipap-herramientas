@@ -175,17 +175,20 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/catalogo": lambda: tareas.catalogo(),
             "/api/remitos/clientes": lambda: tareas.clientes(),
             "/api/markdown/estado": lambda: conversor.estado(),
+            "/api/mantenimiento/estado": lambda: tareas.mantenimiento_estado(),
         }
         if ruta in rutas:
             if self._autorizado():
                 self._tarea(rutas[ruta])
             return
-        if ruta in ("/api/informe/pdf", "/api/llamados/excel"):
+        if ruta in ("/api/informe/pdf", "/api/llamados/excel", "/api/mantenimiento/excel"):
             if not self._autorizado():
                 return
             try:
                 if ruta == "/api/informe/pdf":
                     return self._archivo(tareas.ruta_archivo("informe", q.get("nombre")), "application/pdf", False)
+                if ruta == "/api/mantenimiento/excel":
+                    return self._archivo(tareas.ruta_archivo("mantenimiento", q.get("nombre")), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", True)
                 return self._archivo(tareas.ruta_archivo("llamados", q.get("nombre")), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", True)
             except tareas.ErrorUsuario as e:
                 return self._json(404, {"error": str(e)})
@@ -234,6 +237,13 @@ class Manejador(SimpleHTTPRequestHandler):
             "/api/catalogo/borrar": lambda: tareas.catalogo_borrar(leer_json()),
             "/api/remitos/clientes": lambda: tareas.cliente_guardar(leer_json()),
             "/api/remitos/clientes/borrar": lambda: tareas.cliente_borrar(leer_json()),
+            "/api/mantenimiento/subir": lambda: tareas.mantenimiento_subir(q.get("tipo"), self._cuerpo(60_000_000), unquote(self.headers.get("X-Nombre", "") or "")),
+            "/api/mantenimiento/ruta": lambda: tareas.mantenimiento_ruta(leer_json()),
+            "/api/mantenimiento/aceptar": lambda: tareas.mantenimiento_aceptar(leer_json()),
+            "/api/mantenimiento/marca": lambda: tareas.mantenimiento_marca(leer_json()),
+            "/api/mantenimiento/analizar": lambda: tareas.mantenimiento_analizar(leer_json()),
+            "/api/mantenimiento/generar-excel": lambda: tareas.mantenimiento_excel(leer_json()),
+            "/api/mantenimiento/abrir": lambda: tareas.abrir_carpeta("mantenimiento"),
             "/api/markdown/convertir": lambda: conversor.convertir(self._cuerpo(conversor.LIMITE), unquote(self.headers.get("X-Nombre", "") or "")[:200], opciones()),
             "/api/markdown/url": lambda: conversor.convertir_url(leer_json()),
             "/api/markdown/instalar": lambda: conversor.instalar_librerias(),

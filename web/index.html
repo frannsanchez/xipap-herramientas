@@ -179,7 +179,7 @@ body[data-v=inicio] .tb-logo{visibility:hidden;width:0;overflow:hidden}
 @media(max-width:699px){.aa .chk{display:none}.res{margin-top:16px}}
 .chk{display:flex;gap:9px;align-items:center;font-size:14px;min-height:44px;cursor:pointer;color:var(--ink)}
 .sec{font-size:22px;margin:32px 0 14px;display:flex;align-items:center;gap:10px;letter-spacing:-.02em}
-.sec span{font-size:13px;font-weight:600;background:var(--fill);border-radius:20px;padding:2px 10px;color:var(--mute);letter-spacing:0}
+.sec span:not(.info){font-size:13px;font-weight:600;background:var(--fill);border-radius:20px;padding:2px 10px;color:var(--mute);letter-spacing:0}
 .sec .info{margin-left:0}
 .msg{border-radius:var(--r2);padding:13px 16px;margin:12px 0;font-size:15px;line-height:1.45;border:0;background:var(--fill)}
 .msg.azul{background:var(--blueBg)}
@@ -448,6 +448,17 @@ details[open]::details-content{height:auto}
 .cbx-o:hover{background:var(--fill)}.cbx-o.on{background:var(--blueBg)}
 .clc .cjc-h small{display:block;margin-top:2px}.clc .cjc-h{margin:0}
 
+/* ---------- servicio técnico: mantenimiento preventivo ---------- */
+.xls.dos{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:900px){.xls.dos{grid-template-columns:minmax(0,1fr)}}
+.xl-r{font:12.5px/1.4 var(--mono);color:var(--mute);overflow-wrap:anywhere}
+.xl .row0{flex-wrap:wrap;gap:8px}
+.mt-ruta{display:flex;flex-wrap:wrap;gap:8px;width:100%}.mt-ruta input{flex:1 1 260px;min-width:0}
+.mt-f{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 20px;margin-top:18px}
+.mt-f label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:var(--mute)}.mt-f label>span{display:flex;align-items:center}
+.mt-ins input{width:90px;text-align:center}.mt-ins td,.mt-ins th{text-align:center}
+.mt-prev{overflow:auto;max-height:560px;padding:18px;border-radius:var(--r2);background:#fff;color:#000;border:1px solid var(--edge);box-shadow:var(--sh)}
+.al li .btn{margin-left:auto}.al li span.mt-e{flex:1 1 300px;flex-basis:auto;color:var(--ink);font-size:15px}
+
 /* ---------- utilidades: convertir a markdown ---------- */
 .md-s .row0{align-items:center;margin-bottom:16px}
 .md-u{display:flex;gap:8px}.md-u input{flex:1;min-width:0}
@@ -525,13 +536,14 @@ const SECTORES=[
   {id:'stock',nombre:'Stock',desc:'Gestión del depósito: preparación de los pedidos reservados y emisión de remitos manuales.',herr:[
     {id:'armado',nombre:'Armado de pedidos',desc:'Permite incorporar las tablas de reserva recibidas por correo, registrar números de serie, lotes y número de reserva, e imprimir la planilla de armado.'},
     {id:'remito',nombre:'Remitos',desc:'Permite completar el remito manual (RMT) e imprimirlo directamente sobre el formulario preimpreso.'}]},
-  {id:'servicio-tecnico',nombre:'Servicio técnico',desc:'Documentación técnica de los equipos: generación del Informe de Control Técnico.',herr:[
-    {id:'informe',nombre:'Informe técnico',desc:'Genera el Informe de Control Técnico a partir del informe de servicio emitido por el fabricante.'}]},
+  {id:'servicio-tecnico',nombre:'Servicio técnico',desc:'Documentación técnica de los equipos: Informe de Control Técnico y análisis mensual de mantenimientos preventivos.',herr:[
+    {id:'informe',nombre:'Informe técnico',desc:'Genera el Informe de Control Técnico a partir del informe de servicio emitido por el fabricante.'},
+    {id:'mantenimiento',nombre:'Mantenimiento preventivo',desc:'Valida la planilla de mantenimientos contra las ubicaciones del sistema y arma el análisis del mes: equipos con cambio de filtro o de trampa de agua e insumos necesarios.'}]},
   {id:'servicio',nombre:'Servicio',desc:'Seguimiento de pacientes con equipos en alquiler: listado mensual de llamados preventivos.',herr:[
     {id:'llamados',nombre:'Llamados preventivos',desc:'Genera el listado mensual de pacientes a contactar a partir del cubo de alquilados de Calipso y de la base de contactos.'}]},
   {id:'utilidades',nombre:'Utilidades',desc:'Herramientas de uso general para el trabajo con archivos.',herr:[
     {id:'markdown',nombre:'Convertir a Markdown',desc:'Convierte PDF, Word, Excel, PowerPoint, imágenes y páginas web a Markdown (.md), un formato de texto simple que facilita el procesamiento de documentos en un chat con IA. La conversión se realiza en la PC con MarkItDown de Microsoft.'}]}];
-const HERR=['armado','remito','informe','llamados','markdown'];
+const HERR=['armado','remito','informe','mantenimiento','llamados','markdown'];
 const secDe=t=>SECTORES.find(s=>s.herr.some(h=>h.id===t));
 /* ícono de información: muestra el consejo al pasar el mouse (o al enfocarlo con el teclado o tocarlo en el celular) */
 const ayuda=t=>`<span class="info" tabindex="0" role="note" aria-label="${esc(t)}" data-tip="${esc(t)}"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9.1v4.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="6.3" r="1.05" fill="currentColor"/></svg></span>`;
@@ -681,7 +693,7 @@ async function iniciar(){
   if(modo==='api'){cargarVer();catCargar().catch(()=>{})}
   if(vista==='inicio'){const c=$('#celw');if(c){c.innerHTML=celPanel();qr()}}
   else if(vista==='remito')rmListas();
-  else if(['informe','llamados','conjuntos','clientes','config','productos','markdown'].includes(vista))render();
+  else if(['informe','mantenimiento','llamados','conjuntos','clientes','config','productos','markdown'].includes(vista))render();
 }
 
 /* ---------- progreso y resumen ---------- */
@@ -715,7 +727,7 @@ function route(){
 let navegado=false;
 let abrirPara='';
 addEventListener('hashchange',()=>{abrirDatos=false;cerrarMenu(false,false);route()});
-function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,remito:vRemito,conjuntos:vConjuntos,clientes:vClientes,config:vConfig,productos:vProductos,informe:vInforme,llamados:vLlamados,markdown:vMarkdown})[vista]();miga()}
+function render(){({inicio:vInicio,sector:vSector,armado:vArmado,reserva:vReserva,remito:vRemito,conjuntos:vConjuntos,clientes:vClientes,config:vConfig,productos:vProductos,informe:vInforme,mantenimiento:vMantenimiento,llamados:vLlamados,markdown:vMarkdown})[vista]();miga()}
 function refresh(){
   if(vista==='armado')pintarArmado();
   else if(vista==='reserva'){const a=document.activeElement;if(a&&app.contains(a)&&a.matches('input,textarea'))pendRender=true;else vReserva()}
@@ -749,6 +761,7 @@ function qr(){
 const ICOS={
   armado:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="6" y="5" width="22" height="26" rx="3" stroke="#0043f0" stroke-width="2.2"/><rect x="12" y="2.5" width="10" height="5" rx="1.5" style="fill:var(--bg)" stroke="#0043f0" stroke-width="2.2"/><path d="M11 15.5l2.2 2.2L17 14M11 23.5l2.2 2.2L17 22" stroke="#24c700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 16h4M20 24h4" style="stroke:var(--gray)" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   remito:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="6" y="3" width="22" height="28" rx="2.5" stroke="#0043f0" stroke-width="2.2"/><path d="M10.5 9.5h7" stroke="#0043f0" stroke-width="2.2" stroke-linecap="round"/><path d="M10.5 15.5h13M10.5 20h13M10.5 24.5h8" style="stroke:var(--gray)" stroke-width="2" stroke-linecap="round"/><path d="M20.5 9l1.8 1.8 3.2-3.3" stroke="#24c700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  mantenimiento:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="4" y="6.5" width="26" height="23.5" rx="3.5" stroke="#0043f0" stroke-width="2.2"/><path d="M4 13h26M11 4v5M23 4v5" stroke="#0043f0" stroke-width="2.2" stroke-linecap="round"/><path d="M12 21.5l3.5 3.5 7-7" stroke="#24c700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   informe:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M9 3h11l7 7v19a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 3v7h7" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 17h10M12 21.5h10" style="stroke:var(--gray)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 26.5l2 2 4-4" stroke="#24c700" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   llamados:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M8.5 5h4.2l2.3 6-3 1.9a15 15 0 0 0 7.1 7.1l1.9-3 6 2.3v4.2A2.5 2.5 0 0 1 24.5 26C15 25.5 8.5 19 8 9.5A2.5 2.5 0 0 1 8.5 5z" stroke="#0043f0" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 5.5a8 8 0 0 1 7.5 7.5M21 10a3.6 3.6 0 0 1 3 3" stroke="#24c700" stroke-width="2.2" stroke-linecap="round"/></svg>`,
   markdown:`<svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><rect x="3" y="7" width="28" height="20" rx="3" stroke="#0043f0" stroke-width="2.2"/><path d="M8 22V12l4 5 4-5v10" stroke="#0043f0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 12v9.5M20.5 18l3.5 3.5 3.5-3.5" stroke="#24c700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
@@ -1150,7 +1163,7 @@ async function generarLL(){
 app.addEventListener('toggle',e=>{const d=e.target;if(d.id==='rgd'){LL.cfgOpen=d.open;if(d.open&&!LL.cfg)cargarReglas()}if(d.id==='lstd')LL.lstOpen=d.open},true);
 app.addEventListener('dragover',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.add('on')});
 app.addEventListener('dragleave',e=>{const d=e.target.closest('.drop');if(d&&!d.contains(e.relatedTarget))d.classList.remove('on')});
-app.addEventListener('drop',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('on');if(d.id==='mddrop'){mdAgregar(e.dataTransfer&&e.dataTransfer.files);return}const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;if(d.id==='drop')subirPDF(f);else if(d.dataset.tipo)subirExcel(d.dataset.tipo,f)});
+app.addEventListener('drop',e=>{const d=e.target.closest('.drop');if(!d)return;e.preventDefault();d.classList.remove('on');if(d.id==='mddrop'){mdAgregar(e.dataTransfer&&e.dataTransfer.files);return}if(d.dataset.mt){const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)mtSubir(d.dataset.mt,f);return}const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;if(d.id==='drop')subirPDF(f);else if(d.dataset.tipo)subirExcel(d.dataset.tipo,f)});
 ['dragover','drop'].forEach(t=>addEventListener(t,e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&!e.target.closest('.drop'))e.preventDefault()}));
 
 /* ---------- diálogo y avisos ---------- */
@@ -1820,6 +1833,134 @@ app.addEventListener('click',async e=>{
     try{const r=await api('POST','/api/remitos/clientes',{json:E});CL.lista=r.clientes;CL.edit=null;CL.dirty=false;toast('Cliente guardado.')}catch(er){CL.err=er.message}
     CL.busy=false;if(vista==='clientes'){rmTabs('cli');clPintar(CL.edit?'nombre':'')}
   }
+});
+
+/* servicio técnico: mantenimiento preventivo (planilla R-IO-06-01 contra el reporte de ubicaciones de Calipso) */
+const MT={est:null,res:null,busy:'',msgs:{},fecha:'',act:{},rutaAb:false,err:''};
+const fmtF=iso=>iso?iso.split('-').reverse().join('/'):'';
+const MT_ERR={ubicacion:['Ubicación distinta a la del sistema','La ubicación cargada en la planilla para esa serie no coincide con la del reporte del sistema. Debe corregirse en la planilla de mantenimientos.'],
+  falta_planilla:['Están en el sistema y no en la planilla','Series que figuran en el reporte de ubicaciones y no están cargadas en ninguna tabla de la planilla.'],
+  falta_sistema:['Están en la planilla y no en el sistema','Equipos de la planilla que no figuran en el reporte del sistema y no tienen una marca de exclusión. Si el motivo es válido (por ejemplo, un equipo de terceros en servicio de mantenimiento), puede indicarse que es correcto: la excepción queda guardada y no vuelve a reportarse.'],
+  repetida:['Series repetidas','Una misma serie cargada más de una vez puede generar un mantenimiento duplicado o erróneo.'],
+  marca:['Marcas desconocidas en la columna Analisis','Textos escritos a mano en la columna Analisis que la herramienta no reconoce. Si la marca indica que el equipo no lleva mantenimiento, puede excluirse: queda guardada para los próximos análisis.'],
+  modelo:['Modelos sin insumo asignado','Equipos alquilados con mantenimiento vencido cuyo modelo no tiene un insumo asociado.']};
+function vMantenimiento(){
+  cabHerr('Mantenimiento preventivo','Valida serie por serie la planilla de mantenimientos contra el reporte de ubicaciones de Calipso. Si no hay errores, arma el análisis del mes: equipos alquilados con cambio de filtro (6 meses) o de trampa de agua (3 meses), insumos necesarios, equipos vendidos, equipos en XIPAP con la fecha vencida y mesas de anestesia con mantenimiento por vencer.');
+  if(modo!=='api'){$('#hx').innerHTML=avisoHerr('El análisis de mantenimientos',null);return}
+  if(MT.est)mtPintar();else $('#hx').innerHTML='<p class="none">Conectando con la PC…</p>';
+  api('GET','/api/mantenimiento/estado').then(e=>{MT.est=e;if(!MT.fecha)MT.fecha=e.fecha;if(e.ultimo&&!MT.res){MT.res=e.ultimo;MT.act=Object.assign({},e.ultimo.actuales||{})}if(vista==='mantenimiento')mtPintar()})
+    .catch(er=>{if(vista==='mantenimiento'&&!MT.est)$('#hx').innerHTML=`<div class="msg warn">${esc(er.message)}</div>`});
+}
+function mtCards(){
+  const e=MT.est,p=e.planilla,u=e.ubicaciones,mp=MT.msgs.planilla,mu=MT.msgs.ubicaciones,od=p&&p.origen==='onedrive';
+  const est=p?(od?(p.falta?'<span class="xl-e falta">No se encuentra el archivo en OneDrive</span>':`<span class="xl-e">OneDrive · modificada el ${esc(p.modificado)}</span>`)+`<span class="xl-r">${esc(p.ruta)}</span>`:`<span class="xl-e">Subida el ${esc(p.modificado)}</span>`):'<span class="xl-e falta">Todavía no hay</span>';
+  const ruta=MT.rutaAb?`<form class="mt-ruta" id="mtRuta"><input id="mtRutaI" value="${esc(od?p.ruta:'')}" placeholder="C:\\Users\\…\\OneDrive - XIPAP\\…\\Mantenimientos.xlsx" autocomplete="off" spellcheck="false" aria-label="Ruta del archivo en OneDrive"><button class="btn sm pri" type="submit"${MT.busy==='ruta'?' disabled':''}>${MT.busy==='ruta'?'Revisando…':'Guardar'}</button><button class="btn sm" type="button" data-act="mt-ruta-cerrar">Cancelar</button></form>`:'';
+  return`<div class="xls dos"><div class="xl drop" data-mt="planilla"><span class="xl-t"><b class="tx">Planilla de mantenimientos</b></span>${ayuda('Planilla de mantenimientos preventivos con las hojas CPAP, BIPAP, RESPIRADORES, ANESTESIA y MONITOR. Puede subirse cada vez o leerse directamente desde la carpeta de OneDrive sincronizada en la PC: en ese caso cada análisis usa la versión más reciente sin necesidad de descargarla. Para obtener la ruta, en el Explorador de archivos mantenga presionada la tecla Shift, haga clic derecho sobre el archivo y elija «Copiar como ruta de acceso».')}${est}
+<div class="row0"><label class="btn sm">${MT.busy==='planilla'?'Subiendo…':'Subir archivo'}<input type="file" data-mt="planilla" accept=".xlsx,.xlsm" hidden></label><button class="btn sm" type="button" data-act="mt-ruta">${od?'Cambiar ruta':'Usar OneDrive'}</button>${od?'<button class="btn sm" type="button" data-act="mt-ruta-quitar">Dejar de usar OneDrive</button>':''}</div>${ruta}${mp?`<span class="xl-m ${mp.ok?'ok':'bad'}">${esc(mp.t)}</span>`:''}</div>
+<label class="xl drop" data-mt="ubicaciones"><input type="file" data-mt="ubicaciones" accept=".xlsx" hidden><span class="xl-t"><b class="tx">Reporte de ubicaciones</b></span>${ayuda('Reporte de Calipso con las columnas «Nro de Serie» y «Ubicacion» de cada equipo, con el mismo formato que la hoja UBICACIONES de la planilla. Puede tener uno o varios bloques de columnas. Se reemplaza cada vez que se sube uno nuevo.')}${u?`<span class="xl-e">Subido el ${esc(u.modificado)}</span>`:'<span class="xl-e falta">Todavía no hay</span>'}<span class="btn sm">${MT.busy==='ubicaciones'?'Subiendo…':u?'Subir otro':'Subir archivo'}</span>${mu?`<span class="xl-m ${mu.ok?'ok':'bad'}">${esc(mu.t)}</span>`:''}</label></div>`;
+}
+function mtPintar(){
+  const e=MT.est,listo=e.planilla&&!e.planilla.falta&&e.ubicaciones;
+  $('#hx').innerHTML=`<h2 class="sec">Archivos${ayuda('Se necesitan los dos archivos. Seleccione cada uno haciendo clic en el recuadro o arrastrándolo sobre él.')}</h2>${mtCards()}
+<div class="mt-f"><label><span>Fecha de análisis${ayuda('Se incluyen los mantenimientos que vencen hasta esta fecha. Por defecto es el último día del mes siguiente, para coordinar las visitas de todo ese mes; puede modificarse para casos puntuales.')}</span><input type="date" id="mtF" value="${esc(MT.fecha)}"></label><button class="btn pri" type="button" data-act="mt-analizar"${MT.busy||!listo?' disabled':''}>${MT.busy==='analizar'?'Validando…':MT.res&&!MT.res.ok?'Volver a validar':'Validar y armar el análisis'}</button></div>
+${MT.err?`<div class="msg warn" role="alert">${esc(MT.err)}</div>`:''}<div id="mtr">${mtRes()}</div><div id="mtExc">${mtExcepciones()}</div>`;
+}
+function mtLista(L,acc){return`<ul class="al">${L.map(x=>{const t=x.texto,i=x.sn&&t.indexOf(x.sn);return`<li class="n"><span class="mt-e">${i>=0&&x.sn?`${esc(t.slice(0,i))}<b>${esc(x.sn)}</b>${esc(t.slice(i+x.sn.length))}`:esc(t)}</span>${acc?acc(x):''}</li>`}).join('')}</ul>`}
+function mtAvisos(r){
+  const av=r.avisos||[];if(!av.length)return'';
+  const acl=av.filter(a=>a.tipo==='aclaracion'),sf=av.filter(a=>a.tipo==='sin_fecha');
+  return(acl.length?`<details class="dt"><summary>Aclaraciones distintas en la ubicación (${acl.length})${ayuda('La ubicación coincide con la del sistema, pero la aclaración entre paréntesis es distinta. No frena el análisis; se muestra para revisar los casos especiales.')}</summary><div class="dx"><ul class="al">${acl.map(a=>`<li>${esc(a.texto)}</li>`).join('')}</ul></div></details>`:'')+
+    sf.map(a=>`<details class="dt"><summary>${esc(a.texto)}${ayuda('Filas sin una fecha válida en la columna del próximo mantenimiento (vacía, con texto o sin la última fecha cargada). No frenan el análisis.')}</summary><div class="dx"><ul class="al">${a.detalle.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></details>`).join('');
+}
+function mtRes(){
+  const r=MT.res;if(!r)return'';
+  if(!r.ok){
+    const g={};for(const x of r.errores)(g[x.tipo]=g[x.tipo]||[]).push(x);
+    const acc={falta_sistema:x=>`<button class="btn sm" type="button" data-act="mt-aceptar" data-sn="${esc(x.sn)}" data-ub="${esc(x.ub||'')}">Es correcto</button>`,
+      marca:x=>`<button class="btn sm" type="button" data-act="mt-marca" data-m="${esc(x.marca)}">Excluir «${esc(x.marca)}»</button>`};
+    return`<div class="msg warn" role="alert"><b>No se armó el análisis: ${plural(r.errores.length,'error','errores')} para corregir.</b> Corregilos en la planilla y tocá «Volver a validar».</div>`+
+      Object.keys(MT_ERR).filter(k=>g[k]).map(k=>`<div class="stp rv"><h3>${MT_ERR[k][0]} (${g[k].length})${ayuda(MT_ERR[k][1])}</h3>${mtLista(g[k],acc[k])}</div>`).join('')+mtAvisos(r);
+  }
+  const n=r.principal.length;
+  return`<div class="rhd"><div><h2>Análisis de ${esc(cap(r.mes.toLowerCase()))}</h2><p class="hint">Fecha de análisis ${fmtF(r.fecha)} · ${esc(r.generado)}</p></div><div class="row"><button class="btn pri" type="button" data-act="mt-copiar">Copiar para el mail</button><button class="btn" type="button" data-act="mt-bajar">Descargar Excel</button>${enPC()?'<button class="btn" type="button" data-act="mt-carpeta">Abrir carpeta en la PC</button>':''}</div></div>
+<div class="res c4"><div class="st1"><b>${r.equipos}</b><span>${r.equipos===1?'equipo a mantener':'equipos a mantener'}</span></div><div class="st1"><b>${r.vendidos.length}</b><span>${r.vendidos.length===1?'equipo vendido':'equipos vendidos'}</span></div><div class="st1"><b>${r.xipap.length}</b><span>en XIPAP para actualizar</span></div><div class="st1"><b>${r.anestesia.length}</b><span>${r.anestesia.length===1?'mesa de anestesia':'mesas de anestesia'}</span></div></div>
+<div class="msg ok"><b>Validación OK:</b> las ${esc(String(r.resumen.series))} series del sistema coinciden con la planilla.</div>
+<div class="stp rv"><h3>Insumos totales necesarios${ayuda('Cantidad de insumos para los equipos alquilados del análisis (uno por equipo; los vendidos no suman). Cargue el stock actual de la ubicación A-3 para calcular cuánto hay que transferir.')}</h3><div class="scroll"><table class="tbl mt-ins"><thead><tr><th>Ref.</th><th>Equipo</th><th>Cant. a entregar</th><th>Actual A-3</th><th>A transferir</th></tr></thead><tbody>${r.insumos.map(x=>`<tr><td><b>${esc(x.ref)}</b></td><td>${esc(x.equipo)}</td><td>${x.cant}</td><td><input type="number" min="0" inputmode="numeric" data-mtact="${esc(x.ref)}" value="${MT.act[x.ref]??''}" aria-label="Actual A-3 de ${esc(x.ref)}"></td><td id="mtt-${esc(x.ref)}">${mtTransf(x)}</td></tr>`).join('')}</tbody></table></div></div>
+<h2 class="sec">Vista previa${ayuda('Así se pegan las tablas en el mail con «Copiar para el mail». El Excel tiene el mismo contenido con el formato de la hoja ANALISIS.')}</h2><div class="mt-prev" id="mtPrev">${mtHTML(r)}</div>${mtAvisos(r)}`;
+}
+const mtTransf=x=>{const a=MT.act[x.ref];return a===''||a==null?'—':String(x.cant-(+a))};
+function mtHTML(r){
+  const f='font-family:Calibri,Arial,sans-serif;font-size:11pt;',tit=(t,n)=>`<tr><td colspan="${n}" style="${f}background:#000;color:#fff;font-weight:bold;text-align:center;padding:3px 6px">${esc(t)}</td></tr>`;
+  const tabla=(t,enc,filas,c)=>`<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:0 0 16px;${f}">${tit(t,enc.length)}<tr>${enc.map(h=>`<th style="${f}background:#000;color:#fff;font-weight:bold;text-align:left;padding:3px 8px;border:1px solid #000;white-space:nowrap">${esc(h)}</th>`).join('')}</tr>${filas.map((x,i)=>`<tr>${x.map((v,j)=>`<td style="${f}padding:3px 8px;border:1px solid #000;background:${i%2?'#fff':'#d9d9d9'};${c&&c[j]?'text-align:center;':''}${j?'white-space:nowrap;':'min-width:240px;'}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+  let h=tabla('EQUIPOS ALQUILADOS',['EQUIPO','EMPRESA / CLIENTE','NOMBRE'],r.principal.length?r.principal:[['Ninguno','','']]);
+  h+=tabla('INSUMOS TOTALES NECESARIOS',['REF','CANT A ENTREGAR','ACTUAL A-3','A TRANSFERIR'],r.insumos.map(x=>{const a=MT.act[x.ref];return[x.ref,String(x.cant),a===''||a==null?'':String(a),a===''||a==null?'':String(x.cant-(+a))]}),[1,1,1,1]);
+  if(r.vendidos.length)h+=tabla('EQUIPOS VENDIDOS',['EQUIPO','EMPRESA / CLIENTE','NOMBRE'],r.vendidos);
+  if(r.xipap.length)h+=tabla('EQUIPOS EN XIPAP - ACTUALIZAR FECHA DE MANTENIMIENTO',['EQUIPO','MANTENIMIENTO','VENCIÓ'],r.xipap);
+  if(r.anestesia.length)h+=tabla('MESAS DE ANESTESIA - MANTENIMIENTO',['EQUIPO','EMPRESA / CLIENTE','NOMBRE','MANTENIMIENTO'],r.anestesia);
+  return h;
+}
+function mtTexto(r){
+  const t=(tit,enc,filas)=>[tit,enc.join('\t'),...filas.map(x=>x.join('\t'))].join('\n');
+  return[t('EQUIPOS ALQUILADOS',['EQUIPO','EMPRESA / CLIENTE','NOMBRE'],r.principal),
+    t('INSUMOS TOTALES NECESARIOS',['REF','CANT A ENTREGAR','ACTUAL A-3','A TRANSFERIR'],r.insumos.map(x=>{const a=MT.act[x.ref];return[x.ref,x.cant,a??'',a===''||a==null?'':x.cant-(+a)]})),
+    r.vendidos.length?t('EQUIPOS VENDIDOS',['EQUIPO','EMPRESA / CLIENTE','NOMBRE'],r.vendidos):'',
+    r.xipap.length?t('EQUIPOS EN XIPAP - ACTUALIZAR FECHA DE MANTENIMIENTO',['EQUIPO','MANTENIMIENTO','VENCIÓ'],r.xipap):'',
+    r.anestesia.length?t('MESAS DE ANESTESIA - MANTENIMIENTO',['EQUIPO','EMPRESA / CLIENTE','NOMBRE','MANTENIMIENTO'],r.anestesia):''].filter(Boolean).join('\n\n');
+}
+async function mtCopiar(){
+  const html=mtHTML(MT.res),txt=mtTexto(MT.res);
+  try{if(window.isSecureContext&&window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);toast('Copiado: pegalo en el mail.');return}}catch(_){}
+  const d=document.createElement('div');d.contentEditable='true';d.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';d.innerHTML=html;document.body.append(d);
+  const sel=getSelection(),rg=document.createRange();rg.selectNodeContents(d);sel.removeAllRanges();sel.addRange(rg);
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}sel.removeAllRanges();d.remove();toast(ok?'Copiado: pegalo en el mail.':'No se pudo copiar. Usá el Excel.');
+}
+function mtExcepciones(){
+  const e=MT.est,a=e.aceptadas||[],m=e.marcas||[];if(!a.length&&!m.length)return'';
+  return`<details class="dt"><summary>Excepciones guardadas (${a.length+m.length})${ayuda('Series aceptadas aunque no figuren en el sistema y marcas agregadas a las de exclusión. Pueden quitarse si ya no corresponden.')}</summary><div class="dx"><ul class="al">${a.map(x=>`<li><b>${esc(x.sn)}</b> <small>${esc(x.ub)} · aceptada el ${esc(x.fecha)}</small><button class="btn sm" type="button" data-act="mt-aceptar-quitar" data-sn="${esc(x.sn)}">Quitar</button></li>`).join('')}${m.map(x=>`<li><b>Marca «${esc(x)}»</b> <small>excluye la fila del análisis</small><button class="btn sm" type="button" data-act="mt-marca-quitar" data-m="${esc(x)}">Quitar</button></li>`).join('')}</ul></div></details>`;
+}
+async function mtSubir(tipo,file){
+  if(!file)return;if(!/\.xls[xm]$/i.test(file.name)){MT.msgs[tipo]={ok:false,t:'Tiene que ser un archivo .xlsx.'};mtPintar();return}
+  MT.busy=tipo;MT.msgs[tipo]=null;mtPintar();
+  try{MT.est=await api('POST','/api/mantenimiento/subir?tipo='+tipo,{raw:file,headers:{'X-Nombre':encodeURIComponent(file.name)}});MT.msgs[tipo]={ok:true,t:'Listo: se cargó '+file.name+'.'};if(tipo==='planilla')MT.rutaAb=false}
+  catch(e){MT.msgs[tipo]={ok:false,t:e.message}}
+  MT.busy='';if(vista==='mantenimiento')mtPintar();
+}
+async function mtAnalizar(){
+  const f=$('#mtF').value;if(!f){toast('Elegí la fecha de análisis.');$('#mtF').focus();return}
+  MT.fecha=f;MT.busy='analizar';MT.err='';mtPintar();
+  try{const r=await api('POST','/api/mantenimiento/analizar',{json:{fecha:f}});MT.res=r;if(r.ok)MT.act={}}catch(e){MT.err=e.message}
+  MT.busy='';if(vista==='mantenimiento'){mtPintar();const t=$('#mtr');if(t&&MT.res)t.scrollIntoView({behavior:'smooth',block:'start'})}
+}
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act^="mt-"]');if(!b||vista!=='mantenimiento')return;const act=b.dataset.act;
+  if(act==='mt-analizar')return mtAnalizar();
+  if(act==='mt-ruta'){MT.rutaAb=true;mtPintar();const i=$('#mtRutaI');if(i)i.focus();return}
+  if(act==='mt-ruta-cerrar'){MT.rutaAb=false;mtPintar();return}
+  if(act==='mt-ruta-quitar'){if(!await dialogo({titulo:'¿Dejar de usar OneDrive?',texto:'La planilla se va a tener que subir a mano en cada análisis. El archivo de OneDrive no se modifica.',si:'Dejar de usar'}))return;try{MT.est=await api('POST','/api/mantenimiento/ruta',{json:{ruta:''}})}catch(er){toast(er.message)}mtPintar();return}
+  if(act==='mt-aceptar'){try{MT.est=await api('POST','/api/mantenimiento/aceptar',{json:{sn:b.dataset.sn,ub:b.dataset.ub}});$('#mtExc').innerHTML=mtExcepciones();const li=b.closest('li');if(li){li.classList.replace('n','hecho');b.replaceWith(Object.assign(document.createElement('small'),{textContent:'Aceptada: no se vuelve a reportar.'}))}}catch(er){toast(er.message)}return}
+  if(act==='mt-marca'){try{MT.est=await api('POST','/api/mantenimiento/marca',{json:{marca:b.dataset.m}});$('#mtExc').innerHTML=mtExcepciones();const li=b.closest('li');if(li){li.classList.replace('n','hecho');b.replaceWith(Object.assign(document.createElement('small'),{textContent:'Marca agregada: esas filas quedan fuera del análisis.'}))}}catch(er){toast(er.message)}return}
+  if(act==='mt-aceptar-quitar'||act==='mt-marca-quitar'){const m=act==='mt-marca-quitar';
+    if(!await dialogo({titulo:m?`¿Quitar la marca «${b.dataset.m}»?`:`¿Quitar la excepción de ${b.dataset.sn}?`,texto:m?'Las filas con esa marca vuelven a reportarse como marca desconocida.':'Si esa serie sigue sin figurar en el sistema, se va a volver a reportar como error.',si:'Quitar',peligro:true}))return;
+    try{MT.est=await api('POST',m?'/api/mantenimiento/marca':'/api/mantenimiento/aceptar',{json:m?{marca:b.dataset.m,quitar:true}:{sn:b.dataset.sn,quitar:true}})}catch(er){toast(er.message)}mtPintar();return}
+  if(act==='mt-copiar')return mtCopiar();
+  if(act==='mt-bajar'){try{const r=await api('POST','/api/mantenimiento/generar-excel',{json:{actuales:MT.act}});bajarArchivo('/api/mantenimiento/excel?nombre='+encodeURIComponent(r.archivo),r.archivo,false)}catch(er){toast(er.message)}return}
+  if(act==='mt-carpeta')api('POST','/api/mantenimiento/abrir').then(()=>toast('Se abrió la carpeta en la PC.'),er=>toast(er.message));
+});
+app.addEventListener('change',e=>{
+  if(vista!=='mantenimiento')return;const el=e.target;
+  if(el.matches('input[type=file][data-mt]')){const f=el.files[0];el.value='';mtSubir(el.dataset.mt,f);return}
+  if(el.id==='mtF')MT.fecha=el.value;
+});
+app.addEventListener('input',e=>{
+  if(vista!=='mantenimiento'||!e.target.dataset.mtact)return;const ref=e.target.dataset.mtact;MT.act[ref]=e.target.value;
+  const x=MT.res.insumos.find(i=>i.ref===ref),c=document.getElementById('mtt-'+ref);if(c&&x)c.textContent=mtTransf(x);
+  const p=$('#mtPrev');if(p)p.innerHTML=mtHTML(MT.res);
+});
+app.addEventListener('submit',async e=>{
+  if(e.target.id!=='mtRuta')return;e.preventDefault();const v=$('#mtRutaI').value.trim();if(!v){toast('Pegá la ruta del archivo.');return}
+  MT.busy='ruta';mtPintar();$('#mtRutaI').value=v;
+  try{MT.est=await api('POST','/api/mantenimiento/ruta',{json:{ruta:v}});MT.rutaAb=false;MT.msgs.planilla={ok:true,t:'Listo: la planilla se lee desde OneDrive.'}}catch(er){MT.msgs.planilla={ok:false,t:er.message}}
+  MT.busy='';mtPintar();
 });
 
 /* utilidades: convertir a markdown (MarkItDown en la PC; los resultados quedan solo en esta página) */

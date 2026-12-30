@@ -66,7 +66,7 @@ def estado():
 
 
 def abrir_carpeta(cual):
-    carpeta = CARPETA_INFORMES if cual == "informe" else CARPETA_LLAMADOS
+    carpeta = {"informe": CARPETA_INFORMES, "mantenimiento": CARPETA_MANT}.get(cual, CARPETA_LLAMADOS)
     carpeta.mkdir(parents=True, exist_ok=True)
     if not hasattr(os, "startfile"):
         raise ErrorUsuario("Abrir la carpeta solo funciona en la PC con Windows.")
@@ -81,6 +81,13 @@ def _listar(carpeta: Path, patron, limite=40):
     return [_info(p) for p in fs[:limite]]
 
 
+CARPETA_MANT = DATOS / "Mantenimiento preventivo"
+CFG_MANT = CARPETA_MANT / "configuracion.json"
+ARCH_MANT = {"planilla": "Planilla de mantenimientos.xlsx", "ubicaciones": "Reporte de ubicaciones.xlsx"}
+_lock_mant = threading.Lock()
+_mant = None  # último análisis generado (para volver a escribir el Excel con lo que hay en A-3)
+
+
 def ruta_archivo(cual, nombre):
     """Solo entrega archivos generados por la app (nunca otra ruta)."""
     nombre = str(nombre or "")
@@ -88,6 +95,8 @@ def ruta_archivo(cual, nombre):
         raise ErrorUsuario("Archivo inválido.")
     if cual == "informe":
         p, ok = CARPETA_INFORMES / nombre, nombre.lower().endswith(".pdf")
+    elif cual == "mantenimiento":
+        p, ok = CARPETA_MANT / nombre, re.fullmatch(r"Analisis mantenimiento .+\.xlsx", nombre) is not None
     else:
         p, ok = CARPETA_LLAMADOS / nombre, re.fullmatch(r"Equipos_Alquilados_.+\.xlsx", nombre) is not None
     if not ok or not p.is_file():
@@ -851,3 +860,192 @@ def actualizar():
         raise ErrorUsuario("Git no está instalado en esta PC.")
     threading.Timer(1.5, lambda: os._exit(3)).start()  # código 3 = Iniciar.bat vuelve a abrir el servidor
     return {"hay": True, "cambios": cambios, "reinicio": True}
+
+
+# ---------------------------------------------------------------- mantenimiento preventivo
+def _mt():
+    import mantenimiento
+    return mantenimiento
+
+
+def _mt_cfg():
+    try:
+        c = json.loads(CFG_MANT.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        c = {}
+    return {"ruta": str(c.get("ruta") or ""), "marcas": [str(x) for x in c.get("marcas") or []],
+            "aceptadas": dict(c.get("aceptadas") or {})}
+
+
+def _mt_cfg_escribir(c):
+    CARPETA_MANT.mkdir(parents=True, exist_ok=True)
+    tmp = CFG_MANT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(c, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, CFG_MANT)
+
+
+def _mt_info(p):
+    try:
+        st = p.stat()
+    except OSError:
+        return None
+    return {"nombre": p.name, "modificado": datetime.fromtimestamp(st.st_mtime).strftime("%d/%m/%Y %H:%M"), "ts": int(st.st_mtime * 1000)}
+
+
+def _mt_leer(p, que):
+    try:
+        return p.read_bytes()
+    except FileNotFoundError:
+        raise ErrorUsuario(f"No se encuentra {que} en «{p}». Si está en OneDrive, revisá que la carpeta esté sincronizada en la PC.")
+    except PermissionError:
+        raise ErrorUsuario(f"No se pudo leer {que}: Windows no deja abrirla. Probá de nuevo en unos segundos.")
+    except OSError as ex:
+        raise ErrorUsuario(f"No se pudo leer {que} ({ex}).")
+
+
+def _mt_planilla():
+    c = _mt_cfg()
+    return (Path(c["ruta"]), "onedrive") if c["ruta"] else (CARPETA_MANT / ARCH_MANT["planilla"], "archivo")
+
+
+def mantenimiento_estado():
+    c, (p, origen) = _mt_cfg(), _mt_planilla()
+    info = _mt_info(p)
+    pl = dict(info, origen=origen, ruta=str(p) if origen == "onedrive" else "") if info else (
+        {"origen": origen, "ruta": str(p), "falta": True} if origen == "onedrive" else None)
+    return {"planilla": pl, "ubicaciones": _mt_info(CARPETA_MANT / ARCH_MANT["ubicaciones"]),
+            "fecha": _mt().fecha_sugerida().isoformat(), "marcas": c["marcas"],
+            "aceptadas": [dict(v, sn=k) for k, v in sorted(c["aceptadas"].items())], "ultimo": _mant}
+
+
+def mantenimiento_subir(tipo, data: bytes, nombre=""):
+    if tipo not in ARCH_MANT:
+        raise ErrorUsuario("Tipo de archivo desconocido.")
+    if not data.startswith(b"PK"):
+        raise ErrorUsuario("El archivo no es un Excel (.xlsx).")
+    m = _mt()
+    try:
+        (m.leer_planilla if tipo == "planilla" else m.leer_ubicaciones)(data)
+    except ValueError as ex:
+        raise ErrorUsuario(str(ex))
+    CARPETA_MANT.mkdir(parents=True, exist_ok=True)
+    destino = CARPETA_MANT / ARCH_MANT[tipo]
+    tmp = CARPETA_MANT / f"_subiendo_{uuid.uuid4().hex[:8]}.xlsx"
+    tmp.write_bytes(data)
+    try:
+        os.replace(tmp, destino)
+    except PermissionError:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise _ocupado(destino.name)
+    if tipo == "planilla":
+        with _lock_mant:
+            c = _mt_cfg()
+            if c["ruta"]:
+                c["ruta"] = ""  # el archivo subido reemplaza al de OneDrive
+                _mt_cfg_escribir(c)
+    return mantenimiento_estado()
+
+
+def mantenimiento_ruta(d):
+    """Lee la planilla directo de la carpeta de OneDrive sincronizada en la PC (siempre la versión más nueva)."""
+    ruta = str(d.get("ruta") or "").strip().strip('"').strip()
+    if ruta:
+        p = Path(ruta)
+        if p.suffix.lower() not in (".xlsx", ".xlsm"):
+            raise ErrorUsuario("Tiene que ser la ruta completa de un archivo de Excel (.xlsx), por ejemplo C:\\Users\\…\\OneDrive - XIPAP\\Mantenimientos.xlsx.")
+        try:
+            _mt().leer_planilla(_mt_leer(p, "la planilla"))
+        except ValueError as ex:
+            raise ErrorUsuario(str(ex))
+    with _lock_mant:
+        c = _mt_cfg()
+        c["ruta"] = ruta
+        _mt_cfg_escribir(c)
+    return mantenimiento_estado()
+
+
+def mantenimiento_aceptar(d):
+    """Una serie que está en la planilla y no en el sistema, y es correcto (por ejemplo, un equipo de terceros)."""
+    sn = str(d.get("sn") or "").strip()
+    if not sn:
+        raise ErrorUsuario("Falta la serie.")
+    with _lock_mant:
+        c = _mt_cfg()
+        if d.get("quitar"):
+            c["aceptadas"].pop(sn, None)
+        else:
+            c["aceptadas"][sn] = {"ub": str(d.get("ub") or "")[:200], "fecha": datetime.now().strftime("%d/%m/%Y")}
+        _mt_cfg_escribir(c)
+    return mantenimiento_estado()
+
+
+def mantenimiento_marca(d):
+    """Suma (o quita) una marca de la columna Analisis que excluye el equipo del análisis."""
+    marca = re.sub(r"\s+", " ", str(d.get("marca") or "")).strip()[:60]
+    if not marca:
+        raise ErrorUsuario("Falta la marca.")
+    with _lock_mant:
+        c = _mt_cfg()
+        c["marcas"] = [x for x in c["marcas"] if x.upper() != marca.upper()] + ([] if d.get("quitar") else [marca])
+        _mt_cfg_escribir(c)
+    return mantenimiento_estado()
+
+
+def mantenimiento_analizar(d):
+    global _mant
+    m = _mt()
+    try:
+        fecha = date.fromisoformat(str(d.get("fecha") or ""))
+    except ValueError:
+        raise ErrorUsuario("Elegí la fecha de análisis.")
+    p, _ = _mt_planilla()
+    pu = CARPETA_MANT / ARCH_MANT["ubicaciones"]
+    if not p.exists() and _mt_cfg()["ruta"] == "":
+        raise ErrorUsuario("Falta la planilla de mantenimientos.")
+    if not pu.exists():
+        raise ErrorUsuario("Falta el reporte de ubicaciones de Calipso.")
+    c = _mt_cfg()
+    try:
+        equipos = m.leer_planilla(_mt_leer(p, "la planilla"))
+        sistema = m.leer_ubicaciones(_mt_leer(pu, "el reporte de ubicaciones"))
+    except ValueError as ex:
+        raise ErrorUsuario(str(ex))
+    errores, avisos = m.validar(equipos, sistema, c["marcas"], c["aceptadas"].keys())
+    resumen = {"equipos": len(equipos), "series": len(sistema), "planilla": _mt_info(p)}
+    if errores:
+        return {"ok": False, "errores": errores, "avisos": avisos, "resumen": resumen}
+    res, errores, av2 = m.analizar(equipos, fecha, c["marcas"])
+    avisos += av2
+    if errores:
+        return {"ok": False, "errores": errores, "avisos": avisos, "resumen": resumen}
+    CARPETA_MANT.mkdir(parents=True, exist_ok=True)
+    nombre = f"Analisis mantenimiento {res['mes']}.xlsx"
+    try:
+        m.escribir_excel(res, CARPETA_MANT / nombre)
+    except PermissionError:
+        raise _ocupado(nombre)
+    _mant = dict(res, ok=True, archivo=nombre, avisos=avisos, resumen=resumen,
+                 generado=datetime.now().strftime("%d/%m/%Y %H:%M"))
+    return _mant
+
+
+def mantenimiento_excel(d):
+    """Vuelve a escribir el Excel del último análisis con las cantidades actuales de A-3."""
+    if not _mant:
+        raise ErrorUsuario("Primero generá el análisis.")
+    act = {}
+    for k, v in (d.get("actuales") or {}).items():
+        try:
+            act[str(k)] = int(v) if str(v).strip() != "" else None
+        except (TypeError, ValueError):
+            pass
+    try:
+        _mt().escribir_excel(_mant, CARPETA_MANT / _mant["archivo"], act)
+    except PermissionError:
+        raise _ocupado(_mant["archivo"])
+    _mant["actuales"] = act
+    return {"archivo": _mant["archivo"]}
+

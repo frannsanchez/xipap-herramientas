@@ -43,6 +43,7 @@ DÓNDE QUEDAN LOS DATOS (C:\XIPAP\datos)
    - Informes tecnicos\ ............... informes técnicos generados
    - Llamados preventivos\ ............ Excel del mes, listados y reglas
    - Llamados preventivos\Historial\ .. pacientes de cada mes, para comparar
+   - Mantenimiento preventivo\ ........ archivos, excepciones y análisis
    - plantillas\ ...................... plantilla Word del informe
    - remitos\conjuntos.json ........... conjuntos de ítems de Remitos
    - remitos\clientes.json ............ cartera de clientes de Remitos
@@ -58,6 +59,17 @@ OPCIONES (abrir C:\XIPAP\datos\servidor.json con el Bloc de notas)
    Después de cambiar algo, cerrá la ventana negra y volvé a abrir la app.
    No modifiques los archivos de la app a mano (servidor.py, app, web):
    eso frena las actualizaciones automáticas.
+
+
+MANTENIMIENTO PREVENTIVO (Servicio técnico)
+   - Necesita la planilla de mantenimientos y el reporte de ubicaciones de
+     Calipso (Nro de Serie y Ubicacion de cada equipo).
+   - La planilla se puede leer directo de OneDrive: en OneDrive web, sobre
+     el archivo, «Agregar acceso directo a Mis archivos»; en la PC, Shift +
+     clic derecho sobre el archivo › «Copiar como ruta de acceso», y pegar
+     esa ruta en «Usar OneDrive». Así siempre usa la última versión.
+   - Si alguna serie no coincide con el sistema, no arma el análisis:
+     corregí la planilla y tocá «Volver a validar».
 
 
 CONVERTIR A MARKDOWN (Utilidades)
